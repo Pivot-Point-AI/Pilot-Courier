@@ -169,6 +169,7 @@ export interface Rate {
   transitDays: number | null; // null = the carrier gave no transit time
   estimatedDelivery?: string;
   mode?: number;
+  dropOffOnly?: boolean; // FedEx: a carrier pickup cannot be arranged, the parcel must be dropped off
   isCheapest?: boolean;
   isFastest?: boolean;
   isBestValue?: boolean;

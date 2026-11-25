@@ -686,8 +686,8 @@ export default function BookingClient() {
               <div className="bg-white border border-gray-200 rounded-lg p-4 text-sm">
                 <p className="font-semibold text-gray-700 mb-2">Shipping Details</p>
                 <div className="grid grid-cols-2 gap-2 text-gray-600">
-                  <div><span className="text-gray-400">Method:</span> {pickupMethod === 'schedule_pickup' ? `Pickup on ${pickupDate}` : 'Drop Off at Carrier'}</div>
-                  {pickupMethod === 'schedule_pickup' && <div><span className="text-gray-400">Window:</span> {readyHour}:{readyMin} – {closeHour}:{closeMin}</div>}
+                  <div><span className="text-gray-400">Method:</span> {selectedRate?.dropOffOnly ? 'Drop Off at Carrier (FedEx does not offer pickup)' : pickupMethod === 'schedule_pickup' ? `Pickup on ${pickupDate}` : 'Drop Off at Carrier'}</div>
+                  {pickupMethod === 'schedule_pickup' && !selectedRate?.dropOffOnly && <div><span className="text-gray-400">Window:</span> {readyHour}:{readyMin} – {closeHour}:{closeMin}</div>}
                   {signatureType !== 'none' && <div><span className="text-gray-400">Signature:</span> {signatureType.replace(/_/g, ' ')}</div>}
                   {saturdayDelivery && <div className="text-brand-orange font-medium">Saturday Delivery</div>}
                   {holdForPickup && <div className="text-brand-orange font-medium">Hold For Pickup</div>}

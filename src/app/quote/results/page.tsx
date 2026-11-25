@@ -193,6 +193,9 @@ export default function QuoteResultsPage() {
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap mb-1">
                           <span className="font-bold text-gray-800 text-sm leading-tight">{rate.serviceName}</span>
+                          {rate.dropOffOnly && (
+                            <span className="bg-red-50 text-red-600 ring-1 ring-inset ring-red-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">Drop-off only</span>
+                          )}
                         </div>
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {rate.isCheapest && (
