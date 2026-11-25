@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { CheckCircle2, Download, Package, Printer, ArrowRight } from 'lucide-react';
+import { COMPANY, COMPANY_MAILTO } from '@/lib/company';
 
 function BookingSuccessContent() {
   const params = useSearchParams();
@@ -69,8 +70,8 @@ function BookingSuccessContent() {
 
           <div className="mt-6 text-xs text-gray-400">
             Need help? Contact us at{' '}
-            <a href="mailto:support@pilotcourier.com" className="text-brand-orange hover:underline">
-              support@pilotcourier.com
+            <a href={COMPANY_MAILTO} className="text-brand-orange hover:underline">
+              {COMPANY.email}
             </a>
           </div>
         </div>

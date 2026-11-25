@@ -1,4 +1,4 @@
-import { formatDeliveryDate } from '@/lib/rate-display';
+import { formatDeliveryDate, formatTransit } from '@/lib/rate-display';
 import CarrierLogo from '@/components/CarrierLogo';
 import type { Rate } from '@/lib/api';
 
@@ -9,7 +9,7 @@ export function RateCard({ rate, selected, onSelect }: { rate: Rate; selected: b
       <CarrierLogo carrier={rate.carrierName} service={rate.serviceName} className="w-24 h-10" />
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-gray-800 text-sm">{rate.serviceName}</p>
-        <p className="text-xs text-gray-400">{rate.transitDays} business day{rate.transitDays !== 1 ? 's' : ''}{rate.estimatedDelivery ? ` · Est. ${formatDeliveryDate(rate.estimatedDelivery)}` : ''}</p>
+        <p className="text-xs text-gray-400">{[formatTransit(rate.transitDays, rate.serviceName), rate.estimatedDelivery ? `Est. ${formatDeliveryDate(rate.estimatedDelivery)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
       </div>
       <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap flex-shrink-0 w-full sm:w-auto justify-between sm:justify-end">
         <div className="flex items-center gap-2">

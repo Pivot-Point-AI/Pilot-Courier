@@ -3,6 +3,7 @@ import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
 import { Phone, Mail, ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import { COMPANY, COMPANY_MAILTO } from '@/lib/company';
 
 export const metadata: Metadata = {
   title: 'Support — Pilot Courier Canada',
@@ -57,8 +58,8 @@ export default function SupportPage() {
             </div>
             <div>
               <h3 className="font-display font-700 text-xl text-brand-navy mb-1">Email Us</h3>
-              <a href="mailto:support@pilotcourier.com" className="font-semibold text-brand-orange hover:underline text-lg">
-                support@pilotcourier.com
+              <a href={COMPANY_MAILTO} className="font-semibold text-brand-orange hover:underline text-lg">
+                {COMPANY.email}
               </a>
               <p className="text-gray-500 text-sm mt-1">We respond to all emails within 24 business hours.</p>
             </div>

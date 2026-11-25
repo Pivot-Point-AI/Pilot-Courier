@@ -5,6 +5,7 @@ import Footer from '@/components/layout/Footer';
 import { Mail, Phone, MapPin, Send, Loader2, Clock, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formsApi } from '@/lib/api';
+import { COMPANY, COMPANY_ADDRESS_LINE1, COMPANY_MAILTO } from '@/lib/company';
 
 export default function ContactClient() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
@@ -15,10 +16,10 @@ export default function ContactClient() {
     setLoading(true);
     try {
       await formsApi.contact(form);
-      toast.success('Message sent! We\'ll get back to you within 24 hours.');
+      toast.success('Message sent! We\'ll get back to you within 24 business hours.');
       setForm({ name: '', email: '', subject: '', message: '', website: '' });
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Your message could not be sent. Please try again or email support@pilotcourier.com.');
+      toast.error(err?.response?.data?.message || 'Your message could not be sent. Please try again or email ' + COMPANY.email + '.');
     } finally {
       setLoading(false);
     }
@@ -90,7 +91,7 @@ export default function ContactClient() {
                   },
                   {
                     icon: Mail, label: 'Email',
-                    content: <a href="mailto:support@pilotcourier.com" className="font-semibold text-brand-navy hover:text-brand-orange transition-colors">support@pilotcourier.com</a>,
+                    content: <a href={COMPANY_MAILTO} className="font-semibold text-brand-navy hover:text-brand-orange transition-colors">{COMPANY.email}</a>,
                   },
                   {
                     icon: Clock, label: 'Office Hours',
@@ -100,8 +101,8 @@ export default function ContactClient() {
                     icon: MapPin, label: 'Administrative Head Office',
                     content: (
                       <>
-                        <p className="font-semibold text-brand-navy">350 Burnhamthorpe Road West, Unit #200</p>
-                        <p className="text-gray-600 text-sm">Mississauga, ON L5B 3J1</p>
+                        <p className="font-semibold text-brand-navy">{COMPANY_ADDRESS_LINE1}</p>
+                        <p className="text-gray-600 text-sm">{COMPANY.address.city}, {COMPANY.address.region} {COMPANY.address.postal}, {COMPANY.address.country}</p>
                       </>
                     ),
                   },

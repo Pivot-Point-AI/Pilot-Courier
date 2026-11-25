@@ -166,7 +166,7 @@ export interface Rate {
   totalCharge: number;
   tariffPrice?: number;
   currency: string;
-  transitDays: number;
+  transitDays: number | null; // null = the carrier gave no transit time
   estimatedDelivery?: string;
   mode?: number;
   isCheapest?: boolean;

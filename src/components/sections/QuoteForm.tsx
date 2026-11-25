@@ -178,6 +178,7 @@ export default function QuoteForm() {
         })),
       } as any);
       sessionStorage.setItem('pc_rates', JSON.stringify(data.rates));
+      sessionStorage.setItem('pc_rates_at', String(Date.now()));
       sessionStorage.setItem('pc_quote_form', JSON.stringify({
         originPostal, originCity, originCountry,
         destPostal, destCity, destCountry,

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { prepareRates, formatDeliveryDate } from '@/lib/rate-display';
+import { prepareRates, formatDeliveryDate, formatTransit } from '@/lib/rate-display';
 import { shipmentApi, paymentApi, authApi } from '@/lib/api';
 import type { Rate, Address } from '@/lib/api';
 import { Loader2, CheckCircle2, Download, ArrowRight } from 'lucide-react';
@@ -136,6 +136,8 @@ export default function BookingClient() {
       }));
       if (f.weightUnit) setWeightUnit(f.weightUnit);
       if (f.dimensionUnit) setDimUnit(f.dimensionUnit);
+      // Without this the booking page re-rates an envelope quote as "My Packaging" (parcel prices, wrong carriers).
+      if (f.packagingType) setPackagingType(f.packagingType);
       if (f.packages?.length) {
         setPackages(f.packages.map((p: any) => ({
           id: p.id || Math.random().toString(36).slice(2),
@@ -196,7 +198,10 @@ export default function BookingClient() {
     }
 
     // If we have a rate already selected (from quick quote flow), jump to review
-    if (savedRate) {
+    const quotedAt = Number(sessionStorage.getItem('pc_rates_at'));
+    const rateIsFresh = quotedAt > 0 && Date.now() - quotedAt <= 10 * 60 * 1000;
+    if (savedRate && !rateIsFresh) sessionStorage.removeItem('pc_selected_rate'); // old price: customer must re-quote
+    if (savedRate && rateIsFresh) {
       const rate = JSON.parse(savedRate);
       setSelectedRate(rate);
       // Don't auto-advance; let them fill in the full form first
@@ -634,7 +639,7 @@ export default function BookingClient() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <p className="font-bold text-brand-navy text-lg">{selectedRate.carrierName} — {selectedRate.serviceName}</p>
-                    <p className="text-sm text-gray-500">{selectedRate.transitDays} business days · Est. {selectedRate.estimatedDelivery ? formatDeliveryDate(selectedRate.estimatedDelivery) : 'Pending'}</p>
+                    <p className="text-sm text-gray-500">{[formatTransit(selectedRate.transitDays, selectedRate.serviceName), selectedRate.estimatedDelivery ? `Est. ${formatDeliveryDate(selectedRate.estimatedDelivery)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
                   </div>
                   <p className="font-bold text-2xl text-brand-orange">${selectedRate.totalCharge.toFixed(2)} <span className="text-sm text-gray-400 font-normal">{selectedRate.currency}</span></p>
                 </div>

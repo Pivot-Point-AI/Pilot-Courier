@@ -1,155 +1,187 @@
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
+import LegalDocument, { type LegalBlock, type LegalSection } from '@/components/legal/LegalDocument';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Terms & Conditions — Pilot Courier Canada',
-  description: 'Read the terms and conditions for using Pilot Courier\'s shipping rate comparison and booking platform.',
+  title: 'Terms and Conditions — Pilot Courier',
+  description: `The terms and conditions for using pilotcourier.com and booking courier and shipping services with Pilot Courier Ltd.`,
   alternates: { canonical: '/terms' },
   robots: { index: false, follow: true },
 };
 
-const sections = [
+const p = (text: string): LegalBlock => ({ type: 'p', text });
+const ul = (...items: string[]): LegalBlock => ({ type: 'ul', items });
+
+const intro: LegalBlock[] = [
+  p(`These Terms and Conditions ("Terms") govern your use of the website pilotcourier.com (the "Website") and the courier and shipping services provided by Pilot Courier Ltd. ("Pilot Courier", "we", "us", "our"). By using the Website or booking a shipment with us, you agree to these Terms. If you do not agree, please do not use the Website or our services.`),
+];
+
+const sections: LegalSection[] = [
   {
-    n: 1,
-    title: 'Carrier Terms & Conditions',
-    body: 'All shipments processed through Pilot Courier Canada are subjected and conditions of the assigned Customer terms and conditions prior. Customs are reviewed to the relevant panicies prior to booking.',
-    highlight: null,
+    title: 'Who we are',
+    blocks: [
+      p(`Pilot Courier Ltd. is a courier company based in Mississauga, Ontario, Canada. Our office is at 30 Eglinton Ave W, Unit 401, Mississauga, ON L5R 3E7, Canada. Phone: 647-701-7778 and 1-888-200-1845. Email: pilotcourier@live.com. Website: pilotcourier.com.`),
+      p(`We arrange the carriage of documents and parcels within Canada and around the world through third-party carriers, including FedEx, UPS, DHL, Purolator, Canpar, Canada Post, ICS Courier, Loomis Express and GLS (each a "Carrier"). We are not the Carrier. The Carrier carries your shipment; we arrange the booking, the label and the payment on your behalf.`),
+    ],
   },
   {
-    n: 2,
-    title: 'Delivery Timeframes',
-    body: 'We operate on a "day-deffinity" or time-definite policy delivery timeframe where an ',
-    highlight: 'force delivery conditions',
-    bodyAfter: ' depends on the services level and vary vary factors beyond controll, but not still unformed coditons, processing, cerner delays, sesional ronir or other unforewwers. Pilot Courier Canada assumes for delays arising from each factors.',
+    title: 'Your agreement with us and with the Carrier',
+    blocks: [
+      p(`By booking a shipment you agree to these Terms and to the terms and conditions of the Carrier that carries your shipment. If there is a conflict between these Terms and the Carrier's terms about the carriage itself (for example, liability for loss or damage), the Carrier's terms will apply to the carriage.`),
+      p(`We may change these Terms from time to time. The version on the Website at the time you book is the version that applies to your booking.`),
+    ],
   },
   {
-    n: 3,
-    title: 'Packaging & Labeling Responsibility',
-    body: 'The shipper is enably responsible for ensuring that all shipments accurately that sillments accuratuly labeled and adequately packaged for oanrirements and applicable packaging. Pilot Courier Canada hart lable for damage or damage or resulting from improper packaging or leatting.',
-    highlight: null,
+    title: 'Quotes and prices',
+    blocks: [
+      p(`A quote is an estimate based on the information you give us: the weight, the size, the pickup and delivery addresses, and the contents. The final charge is based on the higher of the actual (scale) weight and the dimensional (volumetric) weight, using the Carrier's formula.`),
+      p(`Prices on the Website are in Canadian dollars (CAD) and include applicable taxes unless we say otherwise. Duties and taxes for international shipments are not included unless you have selected a service that includes them (for example, DDP).`),
+      p(`If the Carrier measures or weighs your shipment and finds it heavier or larger than you declared, the Carrier may charge an adjustment. You agree to pay any such adjustment, even after the shipment has been delivered. The Carrier's measurement is final for billing.`),
+      p(`Delivery times shown on the Website are estimates given by the Carrier. They are not guarantees. We are not liable for delays caused by the Carrier, customs, weather, or events outside our control.`),
+    ],
   },
   {
-    n: 4,
-    title: 'Right to Refuse Service',
-    body: 'Pilot Courier Canada ceevres the right to refoerse, or cancel at at adequately and mmivirize an arts its discretion, including to limited silgments, pobrichted, or hazardous tems, in any circumconce devament to warrant refarant.',
-    highlight: null,
+    title: 'Booking, labels and pickup',
+    blocks: [
+      p(`A booking is complete when you have paid and we have issued a shipping label (air waybill). Labels are for one shipment only and cannot be reused.`),
+      p(`You must print the label and attach it securely to the parcel, or drop the parcel at the location we tell you. If you ask for a pickup, please make the parcel ready at the agreed time and place. If the Carrier cannot collect the parcel because it is not ready, or the address is wrong, a further pickup charge may apply.`),
+      p(`You are responsible for the information on the label. Please check it before the parcel is collected. If the information is wrong, please tell us at once.`),
+    ],
   },
   {
-    n: 5,
-    title: 'Payment Terms',
-    body: 'Unless offiesse communicated in writing by ourice, ',
-    highlight: 'full payment',
-    bodyAfter: ' hor the processing of the team. Pilot Courier Canada aaserves are resert to hold owners pending recept of any payment.',
+    title: 'Payment',
+    blocks: [
+      p(`Payment is due when you book, unless we have agreed otherwise in writing.`),
+      p(`We accept Interac e-Transfer, bank deposit, and card payment through the Website.`),
+      p(`If a payment is not made on time, we may charge interest of 1.5% per month (19.56% per year) on the amount owed, or the highest rate allowed by law, whichever is lower. We may also suspend your account until the amount is paid. You will pay our reasonable costs of collecting an overdue amount, including collection and legal fees.`),
+    ],
   },
   {
-    n: 6,
-    title: 'Customs Duties & Import',
-    body: 'Customs durtiers, tastes, import ports, or relatived relaivament charget charges imperce e.cam as as the sole rresonsability of the consigner. Applicable Counter Canada Canada does not assrum an charger libility of your circumstances.',
-    highlight: null,
+    title: 'Your responsibilities',
+    blocks: [
+      p(`You must give us complete, accurate and truthful information, including:`),
+      ul(
+        `the true weight and size of each parcel after packing;`,
+        `the number of parcels and the type of packaging;`,
+        `a clear description of the contents, what each item is made of, and its intended use. Generic words such as "gift", "samples" or "parts" are not enough;`,
+        `the true value of the goods, in the correct currency;`,
+        `the country where the goods were made, and any claim for preferential treatment under a free trade agreement;`,
+        `the correct Harmonized System (HS) code for each item;`,
+        `the reason for export (for example, sale, gift, sample or return);`,
+        `the correct duties and taxes terms (for example, DDP or DAP) and who will pay them; and`,
+        `complete and correct sender, receiver and importer details, including any tax or business identification number required by the destination country.`,
+      ),
+      p(`You must pack the goods properly so they can travel safely, and you must follow the Carrier's packaging rules. We are not responsible for damage caused by poor packaging.`),
+      p(`You are responsible for knowing the import and export rules of the country you are shipping to. If a shipment is delayed, held, seized or destroyed by customs or another authority because the information was wrong or incomplete, you are responsible for all costs, including return charges, duties, taxes, fines and storage.`),
+    ],
   },
   {
-    n: 7,
-    title: 'Weight Discrepancies & Carrier Charges',
-    body: 'Any additional charges arians from weight reported by the carrier, any additional are iuested by the carrier, or any other shipment related orsinges asssing, remain responsibility of the slreper acnersions in this regard, verified poot of settlement will be required the matter formally on our end.',
-    highlight: null,
+    title: 'Items we do not carry (prohibited and restricted items)',
+    blocks: [
+      p(`We do not carry:`),
+      ul(
+        `dangerous goods or hazardous materials regulated by IATA, ICAO or the Canada Transportation of Dangerous Goods Act, including lithium batteries shipped on their own, flammable liquids, explosives, gases and corrosive substances;`,
+        `illegal goods or counterfeit goods;`,
+        `cash, coins, bank cards, cheques or negotiable instruments;`,
+        `jewellery, precious stones or precious metals above the Carrier's limit, unless declared and accepted in writing;`,
+        `live animals;`,
+        `perishable goods, unless packed to the Carrier's rules and accepted in writing;`,
+        `firearms, ammunition or weapons;`,
+        `human or animal remains; or`,
+        `any item that breaks the law of Canada or the law of the destination country.`,
+      ),
+      p(`If you ship a prohibited item, we may refuse, hold, return or dispose of the shipment. You will pay all costs. We will not be liable for any loss or damage to a prohibited item.`),
+    ],
   },
   {
-    n: 8,
-    title: 'Contact & Support',
-    body: 'By mmwiesing PilotCourier f Cannrier Canada.\n\nFor Inquiries, concerns, or assistance, contact our team at ',
-    highlight: 'support@pilotcourier.com',
-    isEmail: true,
-    bodyAfter: '',
+    title: 'Customs, duties and taxes',
+    blocks: [
+      p(`For international shipments, you (or the receiver, as agreed) must pay all customs duties, taxes, brokerage fees and other charges. If you choose a service where duties and taxes are paid in advance (DDP), the amount we quote is an estimate. If the actual duties or taxes are higher, you must pay the difference.`),
+      p(`We do not guarantee that a shipment will clear customs. Customs may inspect, hold, delay, return or destroy a shipment. We are not liable for any such action, or for any duties, taxes, fines or penalties.`),
+    ],
+  },
+  {
+    title: 'Delivery, delays and undeliverable shipments',
+    blocks: [
+      p(`Delivery times are estimates. A delivery date is not a guarantee unless the Carrier's service is expressly guaranteed and we have told you so in writing.`),
+      p(`If a shipment cannot be delivered (for example, the receiver refuses it, the address is wrong, or customs will not release it), we will tell you. The shipment may be returned to you. You will pay the return charges and any storage charges.`),
+      p(`If a shipment is refused at the border or returned, you are still responsible for the original shipping charge.`),
+    ],
+  },
+  {
+    title: 'Cancellations and refunds',
+    blocks: [
+      p(`If you cancel a shipment on the same day the label was created and the label has not been used, we will refund the full shipping charge.`),
+      p(`After the Carrier has collected the parcel, or after the label has been used, the shipping charge is not refundable.`),
+      p(`If a shipment is delayed, the Carrier's terms decide whether any refund applies. Delivery times are estimates, and a delay alone does not give a right to a refund unless the service was guaranteed.`),
+      p(`Carrier adjustments (section 3) may still be charged after a cancellation if the Carrier has already measured or moved the parcel.`),
+    ],
+  },
+  {
+    title: 'Loss, damage and claims',
+    blocks: [
+      p(`If a shipment is damaged, please tell us within 7 days of delivery. If a shipment is lost, please tell us within 30 days of the ship date. Please send photos of the damage and the packaging, the shipping label, the invoice for the goods, and the packing list. If you do not tell us in time, we may not be able to claim from the Carrier, and your claim may be refused.`),
+      p(`We will file the claim with the Carrier on your behalf. The Carrier's terms decide the claim, including how much is paid and how long it takes. We do not offer insurance of our own. If you buy insurance through the Carrier, the Carrier's insurance terms apply.`),
+      p(`The value you declare is not insurance. Declaring a higher value does not insure the shipment unless you have bought insurance and the Carrier has accepted it.`),
+    ],
+  },
+  {
+    title: 'Our liability',
+    blocks: [
+      p(`We arrange carriage through third-party Carriers. We are not liable for loss, damage, delay or failure to deliver caused by the Carrier, customs, weather, or any event outside our reasonable control.`),
+      p(`In no case will our total liability to you for any shipment be more than the amount you paid us for that shipment.`),
+      p(`We will not be liable for any indirect, special, incidental or consequential loss, including loss of profits, loss of business, or loss of use, even if we were told such a loss might happen.`),
+      p(`Nothing in these Terms limits any liability that cannot be limited by law.`),
+    ],
+  },
+  {
+    title: 'Your indemnity (you protect us)',
+    blocks: [
+      p(`You agree to compensate us, our officers, employees and agents for any loss, cost, fine, penalty, duty, tax or legal fee that arises because the information you gave us was wrong or incomplete, or because you broke these Terms, the Carrier's terms, or any customs, export, sanctions or dangerous goods law.`),
+    ],
+  },
+  {
+    title: 'Force majeure',
+    blocks: [
+      p(`We will not be liable for any delay or failure to perform our obligations if it is caused by an event outside our reasonable control, including a natural disaster, war, terrorism, pandemic, strike, government action, or a failure of the Carrier.`),
+    ],
+  },
+  {
+    title: 'Changes to the Website and the services',
+    blocks: [
+      p(`We may change the Website, the services or the prices at any time. We will post the current prices and terms on the Website. A booking you have already paid for will not be affected by a later price change.`),
+    ],
+  },
+  {
+    title: 'Ending the service',
+    blocks: [
+      p(`We may suspend or end your account at once, without notice, if you break these Terms, give false information, or do not pay an amount you owe. Any amount you owe remains due. Sections that should continue after the end (including liability, indemnity and payment) will continue.`),
+    ],
+  },
+  {
+    title: 'Disputes',
+    blocks: [
+      p(`If there is a dispute, we will first try to resolve it by talking with you in good faith. Please contact us at pilotcourier@live.com or 647-701-7778.`),
+      p(`If we cannot resolve the dispute within 30 days, it will be resolved by binding arbitration in the Province of Ontario, under the rules of the Arbitration and Mediation Institute of Ontario, by one arbitrator. The arbitrator's decision will be final, and there will be no appeal.`),
+      p(`These Terms are governed by the laws of the Province of Ontario and the federal laws of Canada that apply in Ontario.`),
+    ],
+  },
+  {
+    title: 'General',
+    blocks: [
+      p(`If any part of these Terms is found to be unenforceable by a court, the rest of the Terms will still apply.`),
+      p(`These Terms are the whole agreement between you and us about the services. They replace any earlier agreement about the same services.`),
+      p(`If you have a question about these Terms, please contact us at pilotcourier@live.com or 647-701-7778.`),
+    ],
   },
 ];
 
-// Topographic lines SVG background
-function TopoBackground() {
-  return (
-    <svg
-      className="absolute inset-0 w-full h-full pointer-events-none"
-      viewBox="0 0 900 800"
-      preserveAspectRatio="xMidYMid slice"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {Array.from({ length: 14 }, (_, i) => (
-        <path
-          key={i}
-          d={`M-100,${60 + i * 55} C150,${20 + i * 55} 300,${100 + i * 55} 500,${50 + i * 55} S750,${10 + i * 55} 1000,${60 + i * 55} S1150,${100 + i * 55} 1300,${50 + i * 55}`}
-          fill="none"
-          stroke="#d97706"
-          strokeWidth="1"
-          opacity={0.12}
-        />
-      ))}
-      {/* Right side curves */}
-      {Array.from({ length: 8 }, (_, i) => (
-        <path
-          key={`r${i}`}
-          d={`M700,${-50 + i * 80} C750,${10 + i * 80} 800,${-20 + i * 80} 900,${30 + i * 80}`}
-          fill="none"
-          stroke="#d97706"
-          strokeWidth="1"
-          opacity={0.1}
-        />
-      ))}
-    </svg>
-  );
-}
-
 export default function TermsPage() {
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#fdf6ee' }}>
-      <Navbar />
-
-      {/* Header */}
-      <div className="bg-hero-gradient pt-28 pb-14 px-4">
-        <div className="max-w-2xl mx-auto text-center">
-          <span className="text-brand-orange text-xs font-bold tracking-widest uppercase mb-3 block">LEGAL</span>
-          <h1 className="font-display font-800 text-4xl text-white">Terms & Conditions</h1>
-          <p className="text-white/60 mt-2 text-sm">Pilot Courier Canada</p>
-          <p className="text-white/70 text-sm leading-relaxed mt-4 max-w-lg mx-auto">
-            By accessing or using Pilot Courier Canada&apos;s services, you acknowledge
-            that you have read, understand, and agree to be bowed by the following
-            terms and conditions.
-          </p>
-        </div>
-      </div>
-
-      {/* 2-column cards grid */}
-      <div className="relative overflow-hidden px-4 pb-20 pt-4" style={{ backgroundColor: '#fdf6ee' }}>
-        <TopoBackground />
-        <div className="relative max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {sections.map(({ n, title, body, highlight, isEmail, bodyAfter }) => (
-            <div
-              key={n}
-              className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-sm border border-orange-100/60"
-            >
-              {/* Number + Title */}
-              <h2 className="font-display font-700 text-brand-navy text-base mb-3">
-                {n}. {title}
-              </h2>
-
-              {/* Body */}
-              <p className="text-gray-500 text-xs leading-relaxed">
-                {body}
-                {highlight && !isEmail && (
-                  <span className="text-brand-orange underline cursor-pointer">{highlight}</span>
-                )}
-                {highlight && isEmail && (
-                  <a href={`mailto:${highlight}`} className="text-brand-orange underline">
-                    {highlight}
-                  </a>
-                )}
-                {bodyAfter && bodyAfter}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <Footer />
-    </div>
+    <LegalDocument
+      title="Terms and Conditions"
+      lastUpdated="November 24, 2026"
+      intro={intro}
+      sections={sections}
+    />
   );
 }

@@ -1,7 +1,7 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin, Gift, Package, Tag, Globe, Star, Compass } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -38,8 +38,6 @@ const CanadaMapBg = () => (
     <ellipse cx="590" cy="300" rx="20" ry="10" fill="#bfdbfe" fillOpacity="0.5" />
     {/* Heart marker */}
     <text x="430" y="210" fontSize="28" fill="#f97316" opacity="0.6">♥</text>
-    {/* Maple leaf */}
-    <text x="370" y="300" fontSize="40" fill="#dc2626" opacity="0.15">🍁</text>
   </svg>
 );
 
@@ -75,8 +73,8 @@ export default function AboutPage() {
 
           {/* 1977 paragraph */}
           <div className="flex items-start gap-6">
-            <div className="flex-shrink-0 w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center text-3xl shadow-sm">
-              📷
+            <div className="flex-shrink-0 w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center text-brand-orange shadow-sm">
+              <Gift className="w-8 h-8" aria-hidden="true" />
             </div>
             <div>
               <p className="text-gray-700 leading-relaxed text-base">
@@ -89,8 +87,8 @@ export default function AboutPage() {
 
           {/* Illustrated shoes / gifts */}
           <div className="flex items-start gap-6">
-            <div className="flex-shrink-0 w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center text-3xl shadow-sm">
-              👟
+            <div className="flex-shrink-0 w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600 shadow-sm">
+              <Package className="w-8 h-8" aria-hidden="true" />
             </div>
             <div>
               <p className="text-gray-700 leading-relaxed text-base">
@@ -117,13 +115,13 @@ export default function AboutPage() {
               <div className="space-y-4 text-gray-600 leading-relaxed">
                 <p>
                   We are a Canadian courier aggregator connecting individuals and businesses to a trusted network of global carriers — offering{' '}
-                  <strong className="text-brand-navy">up to 70% off standard shipping rates</strong>{' '}
+                  <strong className="text-brand-navy">72% to 90% off standard shipping rates</strong>{' '}
                   without compromising on quality or reliability.
                 </p>
                 <p>
                   From envelopes to freight, we handle shipments to over{' '}
-                  <strong className="text-brand-navy">66,000 destinations worldwide</strong>{' '}
-                  via air and ocean.
+                  <strong className="text-brand-navy">66,000 destinations</strong>{' '}
+                  in <strong className="text-brand-navy">220+ countries</strong>, via air and ocean.
                 </p>
                 <p>
                   We don&apos;t just compete with FedEx, UPS, DHL, and Purolator — we outperform them where it matters most. Same reliability, same service standards, same speed — at a fraction of the cost.
@@ -138,13 +136,13 @@ export default function AboutPage() {
             {/* Stats */}
             <div className="grid grid-cols-2 gap-4">
               {[
-                { stat: '70%',  label: 'Savings vs standard rates', icon: '🏷️' },
-                { stat: '66K+', label: 'Destinations worldwide',    icon: '🌐' },
-                { stat: '4.99', label: 'Customer satisfaction',     icon: '⭐' },
-                { stat: '2007', label: 'Founded in Canada',         icon: '🧭' },
-              ].map(({ stat, label, icon }) => (
+                { stat: '72–90%', label: 'Savings vs standard rates', Icon: Tag },
+                { stat: '66K+', label: 'Destinations worldwide',    Icon: Globe },
+                { stat: '4.99', label: 'Customer satisfaction',     Icon: Star },
+                { stat: '2007', label: 'Founded in Canada',         Icon: Compass },
+              ].map(({ stat, label, Icon }) => (
                 <div key={label} className="bg-gray-50 border border-gray-100 rounded-2xl p-6 text-center hover:border-brand-orange hover:shadow-sm transition-all">
-                  <div className="text-2xl mb-2">{icon}</div>
+                  <div className="flex justify-center mb-2 text-brand-orange"><Icon className="w-6 h-6" aria-hidden="true" /></div>
                   <p className="font-display font-800 text-2xl text-brand-orange mb-1">{stat}</p>
                   <p className="text-xs text-gray-500 font-medium leading-snug">{label}</p>
                 </div>
@@ -176,7 +174,7 @@ export default function AboutPage() {
           <span className="text-brand-orange text-xs font-bold tracking-widest uppercase mb-3 block">WHAT DRIVES US</span>
           <h2 className="font-display font-800 text-3xl sm:text-4xl text-brand-navy mb-4">Our Values</h2>
           <p className="text-gray-500 max-w-xl mx-auto leading-relaxed text-sm">
-            Our 4.89 customer satisfaction using isn&apos;t a marketing figure — It&apos;s the result of a team that generally cares about every parns, and passes through our hands.
+            Our customer satisfaction isn&apos;t a marketing figure. It&apos;s the result of a team that cares about every parcel that passes through our hands.
           </p>
         </div>
 
@@ -218,7 +216,7 @@ export default function AboutPage() {
             </svg>
             <div>
               <p className="font-bold text-brand-navy text-sm">Innovation</p>
-              <p className="text-gray-400 text-xs mt-0.5">Because logistics should<br/>work charter.</p>
+              <p className="text-gray-400 text-xs mt-0.5">Because logistics should<br/>work smarter.</p>
             </div>
           </div>
         </div>
@@ -236,7 +234,7 @@ export default function AboutPage() {
             </svg>
             <div>
               <p className="font-bold text-brand-navy text-sm">Customer Care</p>
-              <p className="text-gray-400 text-xs mt-0.5">Because people come<br/>before persons.</p>
+              <p className="text-gray-400 text-xs mt-0.5">Because people<br/>always come first.</p>
             </div>
           </div>
 
@@ -250,7 +248,7 @@ export default function AboutPage() {
             </svg>
             <div>
               <p className="font-bold text-brand-navy text-sm">Affordability</p>
-              <p className="text-gray-400 text-xs mt-0.5">Because gover servics<br/>shouldn&apos;t cost a parure.</p>
+              <p className="text-gray-400 text-xs mt-0.5">Because great service<br/>shouldn&apos;t cost a fortune.</p>
             </div>
           </div>
         </div>

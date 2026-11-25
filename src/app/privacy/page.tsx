@@ -1,206 +1,119 @@
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
+import LegalDocument, { type LegalBlock, type LegalSection } from '@/components/legal/LegalDocument';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Pilot Courier Canada',
-  description: 'Read Pilot Courier\'s privacy policy to understand how we collect, use, and protect your personal information.',
+  title: 'Privacy Policy — Pilot Courier',
+  description: `How Pilot Courier Ltd. collects, uses, shares and protects your personal information, in line with PIPEDA.`,
   alternates: { canonical: '/privacy' },
   robots: { index: false, follow: true },
 };
 
-function TopoBackground() {
-  return (
-    <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1400 900"
-      preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      {Array.from({ length: 16 }, (_, i) => (
-        <path key={i}
-          d={`M-100,${50 + i * 55} C200,${10 + i * 55} 400,${90 + i * 55} 700,${40 + i * 55} S1000,${0 + i * 55} 1400,${50 + i * 55} S1600,${90 + i * 55} 1800,${40 + i * 55}`}
-          fill="none" stroke="#d97706" strokeWidth="1" opacity={0.1} />
-      ))}
-    </svg>
-  );
-}
+const p = (text: string): LegalBlock => ({ type: 'p', text });
+const ul = (...items: string[]): LegalBlock => ({ type: 'ul', items });
 
-const leftNav = [
-  { n: '01', label: 'Information We\nCollect' },
-  { n: '02', label: 'How We User\nInformation' },
-  { n: '03', label: 'Data Sharing' },
-  { n: '04', label: 'Data Security' },
-  { n: '05', label: 'Key Rights at a\nGlance' },
+const intro: LegalBlock[] = [
+  p(`Pilot Courier Ltd. ("Pilot Courier", "we", "us", "our") respects your privacy. This Privacy Policy explains what personal information we collect, why we collect it, how we use it and share it, and how you can see or correct it. Our practices follow the Personal Information Protection and Electronic Documents Act (PIPEDA), the federal privacy law of Canada.`),
 ];
 
-const tocItems = [
-  { n: 1, label: 'Information We Collect' },
-  { n: 2, label: 'How It Works' },
-  { n: 3, label: 'How We User Information' },
-  { n: 4, label: 'Privacy Policy', active: true },
-  { n: 5, label: 'Data Security' },
-  { n: 6, label: 'Data Security' },
-  { n: 7, label: 'Your Rights' },
+const sections: LegalSection[] = [
+  {
+    title: 'What personal information we collect',
+    blocks: [
+      p(`When you book a shipment or set up an account, we collect:`),
+      ul(
+        `your name, business name (if any), address, phone number and email address;`,
+        `the sender's and receiver's names, addresses, phone numbers and email addresses;`,
+        `the details of the shipment, including the contents, weight, size, value and country of origin; and`,
+        `payment information at the time of a transaction.`,
+      ),
+      p(`Payment card information is processed by our payment provider. We do not store your full card number on our website.`),
+      p(`We also collect information automatically when you use our website, including your IP address, browser type, the pages you visit, and the time and length of your visit. This information is kept in server logs.`),
+      p(`We do not knowingly collect personal information from children. Our services are for people who are of the age of majority in their province or territory, or who are using the services with the permission of a parent, guardian or employer.`),
+    ],
+  },
+  {
+    title: 'Why we collect it',
+    blocks: [
+      p(`We collect and use your personal information to:`),
+      ul(
+        `provide the shipping services you ask for, including quotes, bookings, labels, pickup and delivery;`,
+        `identify you and manage your account;`,
+        `communicate with you about your shipment, including tracking and delivery updates;`,
+        `process payments and prevent fraud;`,
+        `meet legal, regulatory and customs requirements, including providing shipment information to carriers, customs brokers and government authorities as required by law;`,
+        `improve our website and services; and`,
+        `send you information about our services, but only if you have agreed to receive it. You can withdraw your consent at any time by contacting us.`,
+      ),
+    ],
+  },
+  {
+    title: 'How we share it',
+    blocks: [
+      p(`We share your information with the Carrier that carries your shipment, and with customs brokers and government authorities, so that the shipment can be delivered and cleared through customs. A shipment cannot be prepared without this information.`),
+      p(`We share payment information with our payment provider to process your payment.`),
+      p(`We do not sell your personal information to anyone.`),
+      p(`We may share information with companies that help us run our business (for example, website hosting or customer service), but only as much as they need to do their work, and they must keep it confidential.`),
+      p(`We will share information with law enforcement or a government authority if we are legally required to do so, or if it is needed to protect our rights, our customers, or the public, or to prevent fraud.`),
+      p(`If our business is sold or transferred, customer information may be transferred as part of the business.`),
+    ],
+  },
+  {
+    title: 'Your consent',
+    blocks: [
+      p(`By giving us your personal information, you consent to our collecting, using and sharing it as described in this Privacy Policy. Consent may be express (for example, by ticking a box) or implied (for example, when you give us information needed for a shipment you have asked for).`),
+      p(`You may withdraw your consent at any time, subject to legal and contractual limits and reasonable notice. If you withdraw consent for information we need to provide a service, we may no longer be able to provide that service. To withdraw consent, please contact us as set out in section 9.`),
+    ],
+  },
+  {
+    title: 'How long we keep it',
+    blocks: [
+      p(`We keep your personal information only as long as it is needed for the purposes set out in this policy, and as long as the law requires. For example, we keep shipment and payment records for our accounts and for tax purposes. When information is no longer needed, we delete it or make it anonymous.`),
+    ],
+  },
+  {
+    title: 'How we protect it',
+    blocks: [
+      p(`We protect your personal information with reasonable safeguards, including SSL encryption on our website, password-protected systems, and access limited to employees and agents who need the information to do their work.`),
+      p(`No method of sending information over the internet is completely secure. While we work hard to protect your information, we cannot guarantee its absolute security. If there is a breach of the security of your personal information, we will tell you as required by law so that you can take steps to protect yourself.`),
+    ],
+  },
+  {
+    title: 'Cookies',
+    blocks: [
+      p(`Our website uses cookies. A cookie is a small text file that identifies your browser to our servers. Cookies tell us which pages are visited and by how many visitors. They do not by themselves identify you.`),
+      p(`You can set your browser to refuse cookies. However, you must have cookies enabled to book a shipment, log in to your account, or download a label.`),
+    ],
+  },
+  {
+    title: 'Accessing and correcting your information',
+    blocks: [
+      p(`You have the right to see the personal information we hold about you, and to ask us to correct it if it is wrong or incomplete. To do so, please contact us as set out in section 9. We will respond within a reasonable time, and as required by PIPEDA.`),
+      p(`If you ask us to delete your account information, we will make reasonable efforts to delete it, but some information may remain in backups or in records we must keep by law (for example, tax records).`),
+    ],
+  },
+  {
+    title: 'Contact us — Privacy Officer',
+    blocks: [
+      p(`If you have a question or concern about this Privacy Policy, or if you would like to see or correct your personal information, please contact our Privacy Officer:`),
+      p(`Pilot Courier Ltd., Attention: Privacy Officer, 30 Eglinton Ave W, Unit 401, Mississauga, ON L5R 3E7, Canada. Phone: 647-701-7778. Email: pilotcourier@live.com.`),
+      p(`If you are not satisfied with our response, you may contact the Office of the Privacy Commissioner of Canada at 1-800-267-0441 or at www.priv.gc.ca.`),
+    ],
+  },
+  {
+    title: 'Changes to this policy',
+    blocks: [
+      p(`We may change this Privacy Policy from time to time. The current version will always be posted on our website. If a change is material, we will tell you by email at the address on your account. By continuing to use our services after a change, you agree to the new policy.`),
+    ],
+  },
 ];
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#fdf6ee' }}>
-      <Navbar />
-
-      {/* Hero */}
-      <div className="bg-hero-gradient pt-28 pb-14 px-4">
-        <div className="max-w-2xl mx-auto text-center">
-          <span className="text-brand-orange text-xs font-bold tracking-widest uppercase mb-3 block">LEGAL</span>
-          <h1 className="font-display font-800 text-4xl text-white">Privacy Policy</h1>
-          <p className="text-white/60 mt-2 text-sm">Last Updated: May 2026 · Pilot Courier Canada</p>
-        </div>
-      </div>
-
-      {/* 3-column layout */}
-      <div className="relative overflow-hidden px-4 pb-20 pt-4" style={{ backgroundColor: '#fdf6ee' }}>
-        <TopoBackground />
-        <div className="relative max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[200px_1fr_220px] gap-6">
-
-          {/* ── LEFT: numbered nav ── */}
-          <div className="hidden lg:flex flex-col gap-3">
-            {leftNav.map(({ n, label }) => (
-              <div key={n} className="bg-white/70 backdrop-blur-sm border border-orange-100/60 rounded-xl p-4 shadow-sm">
-                <p className="text-brand-orange font-display font-800 text-xl leading-none mb-1">{n}.</p>
-                <p className="text-brand-navy text-xs font-semibold leading-snug whitespace-pre-line">{label}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* ── CENTER: main content ── */}
-          <div className="bg-white/80 backdrop-blur-sm border border-orange-100/60 rounded-2xl p-6 shadow-sm">
-            <p className="text-gray-500 text-xs leading-relaxed mb-6">
-              At Pilot Courier Canada, we are committed to protecting your personal information and handling it with transparency and care.
-            </p>
-
-            <div className="space-y-6">
-              {/* Section 1 */}
-              <div>
-                <h2 className="font-semibold text-brand-navy text-sm mb-2">1. Information We Collect</h2>
-                <p className="text-gray-500 text-xs mb-2">We collect only the information necessary to deliver our services, including:</p>
-                <ul className="space-y-1 text-xs text-gray-500">
-                  <li className="flex items-start gap-2"><span className="text-brand-orange mt-0.5">•</span> Personal identifiers: name, email address, and phone number</li>
-                  <li className="flex items-start gap-2"><span className="text-brand-orange mt-0.5">•</span> Shipping and delivery details</li>
-                  <li className="flex items-start gap-2"><span className="text-brand-orange mt-0.5">•</span> Inquiry and correspondence information</li>
-                </ul>
-              </div>
-
-              {/* Section 2 */}
-              <div>
-                <h2 className="font-semibold text-brand-navy text-sm mb-2">2. How We Use Your Information</h2>
-                <p className="text-gray-500 text-xs mb-2">Your information is used solely to:</p>
-                <ul className="space-y-1 text-xs text-gray-500">
-                  <li className="flex items-start gap-2"><span className="text-brand-orange mt-0.5">•</span> Process and manage shipments on your behalf</li>
-                  <li className="flex items-start gap-2"><span className="text-brand-orange mt-0.5">•</span> Respond to customer inquiries and support requests</li>
-                  <li className="flex items-start gap-2"><span className="text-brand-orange mt-0.5">•</span> Improve the functionality and experience of our website and services</li>
-                </ul>
-              </div>
-
-              {/* Section 3 */}
-              <div>
-                <h2 className="font-semibold text-brand-navy text-sm mb-2">3. Data Sharing</h2>
-                <p className="text-gray-500 text-xs leading-relaxed">
-                  We do not sell, rent, or share your personal information with third parties, except where required to fulfill your shipment (e.g., assigned carriers) or as required by law.
-                </p>
-              </div>
-
-              {/* Section 4 */}
-              <div>
-                <h2 className="font-semibold text-brand-navy text-sm mb-2">4. Data Security</h2>
-                <p className="text-gray-500 text-xs leading-relaxed">
-                  We take reasonable measures to protect your personal information from unauthorized access, disclosure, or misuse.
-                </p>
-              </div>
-
-              {/* Section 5 */}
-              <div>
-                <h2 className="font-semibold text-brand-navy text-sm mb-2">5. Your Rights</h2>
-                <p className="text-gray-500 text-xs leading-relaxed">
-                  You have the right to request access to, correction of, or deletion of your personal data at any time. To exercise these rights, please contact us at{' '}
-                  <a href="mailto:support@pilotcourier.com" className="text-brand-orange underline">support@pilotcourier.com</a>
-                  . We will respond to all requests in a timely manner.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* ── RIGHT: sidebar ── */}
-          <div className="flex flex-col gap-4">
-            {/* Key Rights at a Glance */}
-            <div className="bg-white/80 backdrop-blur-sm border border-orange-100/60 rounded-2xl p-4 shadow-sm">
-              <h3 className="font-semibold text-brand-navy text-sm mb-3">Key Rights at a Glance</h3>
-              <ul className="space-y-2 text-xs text-gray-500">
-                <li className="flex items-start gap-2">
-                  <span className="text-brand-orange mt-0.5 flex-shrink-0">•</span>
-                  <span>You have the right to request access:</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-brand-orange mt-0.5 flex-shrink-0">•</span>
-                  <span>Personeer identifiers: name, and, phone number</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-brand-orange mt-0.5 flex-shrink-0">•</span>
-                  <span>Shipping and delivery details</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-brand-orange mt-0.5 flex-shrink-0">•</span>
-                  <span>Improve and customers and oassle services</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Table of Contents */}
-            <div className="bg-white/80 backdrop-blur-sm border border-orange-100/60 rounded-2xl p-4 shadow-sm">
-              <h3 className="font-semibold text-brand-navy text-sm mb-3">Table of Contents</h3>
-              <ul className="space-y-1.5">
-                {tocItems.map(({ n, label, active }) => (
-                  <li key={n} className={`text-xs flex items-start gap-1.5 ${active ? 'text-brand-orange font-semibold' : 'text-gray-500'}`}>
-                    <span className="flex-shrink-0">{n}.</span>
-                    <span>{label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* 3D Shield illustration */}
-            <div className="flex justify-center py-2">
-              <div className="w-24 h-24 relative">
-                {/* Simple shield SVG illustration */}
-                <svg viewBox="0 0 100 110" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  {/* Shield body */}
-                  <path d="M50 5 L90 20 L90 55 C90 78 70 95 50 105 C30 95 10 78 10 55 L10 20 Z"
-                    fill="#fde68a" stroke="#f97316" strokeWidth="2"/>
-                  {/* Inner shield */}
-                  <path d="M50 18 L78 30 L78 55 C78 70 65 82 50 90 C35 82 22 70 22 55 L22 30 Z"
-                    fill="#fed7aa" stroke="#f97316" strokeWidth="1.5" opacity="0.7"/>
-                  {/* Lock icon */}
-                  <rect x="38" y="52" width="24" height="18" rx="3" fill="#f97316" opacity="0.8"/>
-                  <path d="M42 52 L42 46 C42 40 58 40 58 46 L58 52" stroke="#f97316" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
-                  <circle cx="50" cy="61" r="3" fill="white"/>
-                  {/* Decorative boxes */}
-                  <rect x="5" y="70" width="12" height="12" rx="2" fill="#fbbf24" opacity="0.6"/>
-                  <rect x="83" y="65" width="10" height="10" rx="2" fill="#f97316" opacity="0.5"/>
-                  <rect x="15" y="85" width="8" height="8" rx="2" fill="#fed7aa" opacity="0.8"/>
-                </svg>
-              </div>
-            </div>
-
-            {/* Need Help */}
-            <div className="bg-white/80 backdrop-blur-sm border border-orange-100/60 rounded-2xl p-4 shadow-sm">
-              <h3 className="font-semibold text-brand-navy text-sm mb-1">Need Help?</h3>
-              <p className="text-gray-400 text-xs mb-2">Get more informationat contact or contact us.</p>
-              <a href="mailto:support@pilotcourier.com" className="text-brand-orange text-xs underline break-all">
-                support@pilotcourier.com
-              </a>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <Footer />
-    </div>
+    <LegalDocument
+      title="Privacy Policy"
+      lastUpdated="November 24, 2026"
+      intro={intro}
+      sections={sections}
+    />
   );
 }

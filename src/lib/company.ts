@@ -1,0 +1,21 @@
+// Single source of truth for Pilot Courier contact details. Change them here, nowhere else.
+export const COMPANY = {
+  name: 'Pilot Courier Ltd.',
+  email: 'pilotcourier@live.com',
+  phones: [
+    { display: '647-701-7778', tel: '6477017778' },
+    { display: '1-888-200-1845', tel: '18882001845' },
+  ],
+  address: {
+    street: '30 Eglinton Ave W, Unit 401',
+    city: 'Mississauga',
+    region: 'ON',
+    postal: 'L5R 3E7',
+    country: 'Canada',
+  },
+  hours: 'Monday to Friday, 9:00 AM – 6:00 PM',
+} as const;
+
+export const COMPANY_ADDRESS_LINE1 = COMPANY.address.street;
+export const COMPANY_ADDRESS_LINE2 = `${COMPANY.address.city}, ${COMPANY.address.region} ${COMPANY.address.postal}, ${COMPANY.address.country}`;
+export const COMPANY_MAILTO = `mailto:${COMPANY.email}`;

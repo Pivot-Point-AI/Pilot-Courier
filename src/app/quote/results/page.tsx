@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { prepareRates, formatDeliveryDate } from '@/lib/rate-display';
+import { prepareRates, formatDeliveryDate, formatTransit } from '@/lib/rate-display';
 import type { Rate } from '@/lib/api';
 import CarrierLogo from '@/components/CarrierLogo';
 import { ArrowLeft, MapPin, Scale, Box, Sparkles, Clock } from 'lucide-react';
@@ -17,21 +17,33 @@ export default function QuoteResultsPage() {
   useEffect(() => {
     const stored = sessionStorage.getItem('pc_rates');
     const form = sessionStorage.getItem('pc_quote_form');
-    if (!stored) { router.push('/quote'); return; }
+    // Prices must always be current: a stored quote older than 10 minutes (or with no timestamp) is dropped,
+    // and the customer is sent back to the quote form, which refills from pc_quote_form so they can re-quote.
+    const quotedAt = Number(sessionStorage.getItem('pc_rates_at'));
+    if (!stored || !quotedAt || Date.now() - quotedAt > 10 * 60 * 1000) {
+      sessionStorage.removeItem('pc_rates');
+      sessionStorage.removeItem('pc_rates_at');
+      router.push('/quote');
+      return;
+    }
     const parsed = JSON.parse(stored);
     setRates(prepareRates(parsed));
     if (form) setQuoteForm(JSON.parse(form));
   }, [router]);
 
-  const firstPkg = quoteForm?.packages?.[0];
-  const isEnvelope = quoteForm?.packagingType === 'Envelope';
+  const pkgs: any[] = quoteForm?.packages?.length ? quoteForm.packages : [];
+  const firstPkg = pkgs[0];
   const isPak = quoteForm?.packagingType === 'Pak';
-  const hasDims = !isEnvelope && !isPak;
-  const displayWeight = quoteForm?.weight ?? firstPkg?.weight;
+  const hasDims = !isPak;
+  const multi = pkgs.length > 1;
+  // Weight is the total of ALL packages (the rates are for the whole shipment, not just the first box).
+  const totalWeight = pkgs.length ? pkgs.reduce((sum, p) => sum + (parseFloat(p.weight) || 0), 0) : parseFloat(quoteForm?.weight);
+  const displayWeight = totalWeight > 0 ? String(Math.round(totalWeight * 100) / 100) : '';
   const displayWeightUnit = quoteForm?.weightUnit;
   const displayLength = quoteForm?.length ?? firstPkg?.length;
   const displayWidth = quoteForm?.width ?? firstPkg?.width;
   const displayHeight = quoteForm?.height ?? firstPkg?.height;
+  const pkgLabel = (p: any) => (hasDims ? `${p.length} × ${p.width} × ${p.height} ${quoteForm?.dimensionUnit || 'cm'} · ` : '') + `${p.weight} ${displayWeightUnit || ''}`;
 
   const handleSelect = (rate: Rate) => {
     setSelected(rate);
@@ -95,7 +107,7 @@ export default function QuoteResultsPage() {
                   Edit
                 </button>
               </div>
-              <div className={`grid grid-cols-2 gap-4 ${!hasDims && isEnvelope ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
                 <div className="flex items-start gap-2.5 rounded-xl bg-gray-50/80 px-3.5 py-3">
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 text-[#1B2B6B] shrink-0">
                     <MapPin className="w-4 h-4" />
@@ -114,17 +126,15 @@ export default function QuoteResultsPage() {
                     <p className="font-semibold text-gray-800 truncate">{quoteForm.destinationPostal || '—'}</p>
                   </div>
                 </div>
-                {!isEnvelope && (
-                  <div className="flex items-start gap-2.5 rounded-xl bg-gray-50/80 px-3.5 py-3">
-                    <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-green-100 text-green-700 shrink-0">
-                      <Scale className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-gray-400 text-[11px] font-medium uppercase tracking-wide mb-0.5">Weight</p>
-                      <p className="font-semibold text-gray-800 truncate">{displayWeight ? `${displayWeight} ${displayWeightUnit || ''}` : '—'}</p>
-                    </div>
+                <div className="flex items-start gap-2.5 rounded-xl bg-gray-50/80 px-3.5 py-3">
+                  <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-green-100 text-green-700 shrink-0">
+                    <Scale className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-gray-400 text-[11px] font-medium uppercase tracking-wide mb-0.5">{multi ? 'Total weight' : 'Weight'}</p>
+                    <p className="font-semibold text-gray-800 truncate">{displayWeight ? `${displayWeight} ${displayWeightUnit || ''}` : '—'}</p>
                   </div>
-                )}
+                </div>
                 <div className="flex items-start gap-2.5 rounded-xl bg-gray-50/80 px-3.5 py-3">
                   <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-purple-100 text-purple-700 shrink-0">
                     <Box className="w-4 h-4" />
@@ -132,13 +142,24 @@ export default function QuoteResultsPage() {
                   <div className="min-w-0">
                     <p className="text-gray-400 text-[11px] font-medium uppercase tracking-wide mb-0.5">Packaging</p>
                     <p className="font-semibold text-gray-800 truncate">
-                      {!hasDims
-                        ? (isEnvelope ? 'Envelope' : 'Pak')
-                        : (displayLength && displayWidth && displayHeight ? `${displayLength} × ${displayWidth} × ${displayHeight} ${quoteForm.dimensionUnit || 'cm'}` : '—')}
+                      {multi
+                        ? `${pkgs.length} packages`
+                        : !hasDims
+                          ? 'Pak'
+                          : (displayLength && displayWidth && displayHeight ? `${displayLength} × ${displayWidth} × ${displayHeight} ${quoteForm.dimensionUnit || 'cm'}` : (quoteForm.packagingType === 'Envelope' ? 'Envelope' : '—'))}
                     </p>
                   </div>
                 </div>
               </div>
+              {multi && (
+                <ul className="mt-4 grid gap-1.5 text-xs text-gray-600 sm:grid-cols-2">
+                  {pkgs.map((p, i) => (
+                    <li key={p.id || i} className="rounded-lg bg-gray-50/80 px-3 py-1.5">
+                      <span className="font-semibold text-gray-700">Package {i + 1}:</span> {pkgLabel(p)}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
 
@@ -193,7 +214,7 @@ export default function QuoteResultsPage() {
                       <Clock className="w-4 h-4 text-gray-300 shrink-0" />
                       <div>
                         <p className="text-sm font-semibold text-gray-700">
-                          {rate.transitDays} business day{rate.transitDays !== 1 ? 's' : ''}
+                          {formatTransit(rate.transitDays, rate.serviceName) ?? (rate.estimatedDelivery ? 'Estimated delivery' : 'Delivery time not provided')}
                         </p>
                         {rate.estimatedDelivery && (
                           <p className="text-xs text-gray-400">

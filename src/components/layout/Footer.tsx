@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { formsApi } from '@/lib/api';
+import { COMPANY, COMPANY_ADDRESS_LINE1, COMPANY_ADDRESS_LINE2, COMPANY_MAILTO } from '@/lib/company';
 
 const footerLinks = {
   company: [
@@ -70,13 +71,13 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-2 lg:col-span-1 pr-0 lg:pr-4">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <Image src="/images/logo.webp" alt="Pilot Courier" width={56} height={56} className="h-12 w-auto" />
+              <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto" />
             </Link>
             <p className="text-sm text-gray-500 leading-snug mb-1 max-w-[200px]">
-              Canadian courier aggregator. Up to 70% off standard rates.
+              Canadian courier aggregator. 72% to 90% off standard rates.
             </p>
             <p className="text-xs text-gray-500 mb-4 max-w-[200px]">
-              350 Burnhamthorpe Rd W, Unit #200<br/>Mississauga, ON L5B 3J1
+              {COMPANY_ADDRESS_LINE1}<br/>{COMPANY_ADDRESS_LINE2}
             </p>
             <div className="flex items-center gap-2">
               {[
@@ -116,7 +117,7 @@ export default function Footer() {
             <div className="mt-4 space-y-1">
               <a href="tel:6477017778" className="block text-sm text-gray-600 hover:text-brand-orange transition">📞 647-701-7778</a>
               <a href="tel:18882001845" className="block text-sm text-gray-600 hover:text-brand-orange transition">📞 1-888-200-1845</a>
-              <a href="mailto:support@pilotcourier.com" className="block text-sm text-gray-600 hover:text-brand-orange transition">✉ support@pilotcourier.com</a>
+              <a href={COMPANY_MAILTO} className="block text-sm text-gray-600 hover:text-brand-orange transition">✉ {COMPANY.email}</a>
             </div>
           </div>
 

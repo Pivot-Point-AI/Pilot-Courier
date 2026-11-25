@@ -106,7 +106,7 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
           <div className="w-full md:flex-1"><CountrySelect value={address.country || ''} onChange={v => { onChange('country', v); onChange('province', ''); onChange('city', ''); }} /></div>
         </div>
         <div className={fieldRow}>
-          <label className={lblRow}>Zip / Postal code</label>
+          <label className={lblRow}>{address.country === 'US' ? 'ZIP Code' : 'Postal Code'}</label>
           <div className="relative w-full md:flex-1">
             <input
               className={`${inp} ${!address.country ? 'bg-gray-50 cursor-not-allowed' : ''}`}

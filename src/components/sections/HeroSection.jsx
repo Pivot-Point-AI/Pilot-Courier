@@ -244,7 +244,7 @@ export default function HeroSection() {
             <span className="hidden lg:block w-px h-5 bg-white/15" />
             <span className="inline-flex items-center gap-2 text-sm font-semibold">
               <Headphones className="w-4.5 h-4.5 text-[#8fa3ff]" />
-              24/7 Support — We&apos;re Here to Help
+              Support Mon–Fri, 9 AM – 6 PM
             </span>
           </div>
           <Link

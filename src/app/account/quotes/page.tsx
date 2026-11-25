@@ -48,13 +48,12 @@ export default function SavedQuotesPage() {
 
   const handleResume = (q: SavedQuote) => {
     sessionStorage.setItem('pc_quote_form', JSON.stringify(q.formData));
-    if (q.type === 'detailed') {
-      sessionStorage.setItem('pc_booking_rates', JSON.stringify(q.rates));
-      router.push('/booking');
-    } else {
-      sessionStorage.setItem('pc_rates', JSON.stringify(q.rates));
-      router.push('/quote/results');
-    }
+    // Saved prices can be days old. Resume only the shipment details, never the old prices:
+    // the customer gets a fresh quote from the quote or booking form.
+    sessionStorage.removeItem('pc_rates');
+    sessionStorage.removeItem('pc_rates_at');
+    sessionStorage.removeItem('pc_selected_rate');
+    router.push(q.type === 'detailed' ? '/booking' : '/quote');
   };
 
   return (

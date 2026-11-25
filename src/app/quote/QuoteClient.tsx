@@ -11,12 +11,16 @@ import { isPostalLookupReady, isPostalFormatValid } from '@/lib/postal';
 
 import { fetchProvinces, lookupPostal } from './_lib/geo';
 import { type PackageRow, newPkg } from './_lib/types';
-import { MAX_PACKAGES } from '../booking/_lib/constants';
+import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT } from '../booking/_lib/constants';
 import { CountrySelect } from './_components/CountrySelect';
 import { ProvinceSelect } from './_components/ProvinceSelect';
 import { CityInput } from './_components/CityInput';
 import { PinIcon } from './_components/PinIcon';
 import { PackageDetailsSection } from './_components/PackageDetailsSection';
+
+// Canada and most countries say "Postal Code"; only the US says "ZIP Code".
+const postalLabel = (country: string) => (country === 'US' ? 'ZIP Code' : 'Postal Code');
+const postalPlaceholder = (country: string) => (country === 'CA' ? 'e.g. L1Z 0R6' : country === 'US' ? 'e.g. 90210' : 'Postal code');
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function QuoteClient() {
@@ -127,7 +131,14 @@ export default function QuoteClient() {
     const first = packages[0];
     const isEnvelope = packagingType === 'Envelope';
     const isPak = packagingType === 'Pak';
-    if (!isEnvelope) {
+    if (isEnvelope) {
+      const envelopeMax = form.weightUnit === 'kg' ? ENVELOPE_MAX_WEIGHT.cm : ENVELOPE_MAX_WEIGHT.in;
+      const w = parseFloat(first.weight);
+      if (!(w > 0)) { toast.error('Please enter the envelope weight.'); return; }
+      if (w > envelopeMax) {
+        toast.error(`An envelope can weigh up to ${envelopeMax} ${form.weightUnit}. For heavier items choose Pak or My Packaging.`); return;
+      }
+    } else {
       if (packages.some(p => !p.weight)) { toast.error('Please fill in package weight.'); return; }
       if (!isPak && packages.some(p => !p.length || !p.width || !p.height)) {
         toast.error('Please fill in all package dimensions and weight.'); return;
@@ -147,6 +158,9 @@ export default function QuoteClient() {
     }
     if (!form.originProvince) {
       toast.error('Please select the origin province / state.'); return;
+    }
+    if (!form.destinationProvince) {
+      toast.error('Please select the destination province / state.'); return;
     }
     if (packagingType === 'Pallet' && packages.some(p => !p.freightClass)) {
       toast.error('Please select a freight class for Pallet shipments.'); return;
@@ -179,6 +193,7 @@ export default function QuoteClient() {
         })),
       } as any);
       sessionStorage.setItem('pc_rates', JSON.stringify(data.rates));
+      sessionStorage.setItem('pc_rates_at', String(Date.now()));
       sessionStorage.setItem('pc_quote_form', JSON.stringify({ ...form, packages, packagingType }));
       router.push('/quote/results');
     } catch (err: any) {
@@ -240,11 +255,11 @@ export default function QuoteClient() {
                     <div className="w-full md:flex-1"><CountrySelect value={form.originCountry} onChange={v => setForm(p => ({ ...p, originCountry: v, originProvince: '', originCity: '' }))} /></div>
                   </div>
                   <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-3">
-                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Zip / Postal Code <span className="text-[#FF6B00]">*</span></label>
+                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">{postalLabel(form.originCountry)} <span className="text-[#FF6B00]">*</span></label>
                     <div className="relative w-full md:flex-1">
                       <input type="text" value={form.originPostal}
                         onChange={e => handlePostalChange('origin', form.originCountry, e.target.value)}
-                        placeholder="e.g. L1Z 0R6"
+                        placeholder={postalPlaceholder(form.originCountry)}
                         className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50/60 focus:outline-none focus:border-[#1B2B6B] focus:bg-white focus:ring-2 focus:ring-[#1B2B6B]/10 transition-colors"
                         required />
                       {postalLookingUp === 'origin' && <Loader2 className="absolute right-3 top-2.5 w-4 h-4 text-gray-400 animate-spin" />}
@@ -290,21 +305,22 @@ export default function QuoteClient() {
                     <div className="w-full md:flex-1"><CountrySelect value={form.destinationCountry} onChange={v => setForm(p => ({ ...p, destinationCountry: v, destinationProvince: '', destinationCity: '' }))} /></div>
                   </div>
                   <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-3">
-                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Zip / Postal Code</label>
+                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">{postalLabel(form.destinationCountry)} <span className="text-[#FF6B00]">*</span></label>
                     <div className="relative w-full md:flex-1">
                       <input type="text" value={form.destinationPostal}
                         onChange={e => handlePostalChange('destination', form.destinationCountry, e.target.value)}
-                        placeholder="Destination postal code"
-                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50/60 focus:outline-none focus:border-[#1B2B6B] focus:bg-white focus:ring-2 focus:ring-[#1B2B6B]/10 transition-colors" />
+                        placeholder={postalPlaceholder(form.destinationCountry)}
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50/60 focus:outline-none focus:border-[#1B2B6B] focus:bg-white focus:ring-2 focus:ring-[#1B2B6B]/10 transition-colors"
+                        required />
                       {postalLookingUp === 'destination' && <Loader2 className="absolute right-3 top-2.5 w-4 h-4 text-gray-400 animate-spin" />}
                     </div>
                   </div>
                   <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-3">
-                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">City</label>
-                    <div className="w-full md:flex-1">{(postalChoices.destination?.length || 0) > 1 && <select aria-label="Destination city suggestions" className="w-full border rounded p-2 mb-2 text-sm" value="" onChange={e => setField('destinationCity', e.target.value)}><option value="">Several towns share this postal area — choose your city</option>{postalChoices.destination.map(city => <option key={city}>{city}</option>)}</select>}<CityInput value={form.destinationCity} onChange={v => setField('destinationCity', v)} country={form.destinationCountry} /></div>
+                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">City <span className="text-[#FF6B00]">*</span></label>
+                    <div className="w-full md:flex-1">{(postalChoices.destination?.length || 0) > 1 && <select aria-label="Destination city suggestions" className="w-full border rounded p-2 mb-2 text-sm" value="" onChange={e => setField('destinationCity', e.target.value)}><option value="">Several towns share this postal area — choose your city</option>{postalChoices.destination.map(city => <option key={city}>{city}</option>)}</select>}<CityInput value={form.destinationCity} onChange={v => setField('destinationCity', v)} country={form.destinationCountry} required /></div>
                   </div>
                   <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-3">
-                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Province / State</label>
+                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Province / State <span className="text-[#FF6B00]">*</span></label>
                     <div className="w-full md:flex-1">
                       <ProvinceSelect
                         value={form.destinationProvince}

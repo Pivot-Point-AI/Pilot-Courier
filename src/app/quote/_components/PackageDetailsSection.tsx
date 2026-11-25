@@ -4,7 +4,7 @@ import { PACKAGING_TYPES, FREIGHT_CLASSES } from '../_lib/constants';
 import type { PackageRow } from '../_lib/types';
 import { newPkg } from '../_lib/types';
 import { volumetricWeight } from '@/lib/dim-weight';
-import { MAX_PACKAGES } from '../../booking/_lib/constants';
+import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT } from '../../booking/_lib/constants';
 import { Dropdown, type DropdownOption } from '../../booking/_components/Dropdown';
 
 const PACKAGING_OPTIONS: DropdownOption<string>[] = PACKAGING_TYPES.map(t => ({ value: t, label: t }));
@@ -30,7 +30,8 @@ export function PackageDetailsSection({
   const isEnvelope = packagingType === 'Envelope';
   const isPak = packagingType === 'Pak';
   const isPallet = packagingType === 'Pallet';
-  const hideDims = isEnvelope || isPak;
+  // Envelope keeps its weight and size boxes (a document still has a weight). Only Pak (weight-only) hides sizes.
+  const hideDims = isPak;
   const pallet = isPallet ? ' 5rem' : '';
   const cols = guest
     // # | L W H | weight | [freight class] | remove
@@ -44,7 +45,7 @@ export function PackageDetailsSection({
   const rowActions = (pkg: PackageRow, idx: number) => (
     <div className="flex items-center gap-0.5">
       {!guest && <>
-        <button type="button" title="Add" onClick={addPkg} disabled={packages.length >= MAX_PACKAGES} className={actionBtn}>
+        <button type="button" title="Add" onClick={addPkg} disabled={isEnvelope || packages.length >= MAX_PACKAGES} className={actionBtn}>
           <Plus className="w-3.5 h-3.5" />
         </button>
         <button type="button" title="Same as Above" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0} className={actionBtn}>
@@ -81,7 +82,9 @@ export function PackageDetailsSection({
             <span className="text-xs text-gray-500 font-medium">Packaging Type</span>
             <Dropdown label="Packaging type" className="w-36" options={PACKAGING_OPTIONS} value={packagingType} onChange={val => {
               setPackagingType(val);
-              if (val === 'Envelope' || val === 'Pak') setPackages([newPkg()]);
+              if (val === 'Pak') setPackages([newPkg()]);
+              // An envelope holds up to ENVELOPE_MAX_WEIGHT, so start at that weight, not the 1 default.
+              if (val === 'Envelope') setPackages([{ ...newPkg(), weight: String(ENVELOPE_MAX_WEIGHT[dimensionUnit]) }]);
             }} />
           </div>
           <div className="flex items-center bg-gray-100 rounded-full p-0.5">
@@ -96,7 +99,7 @@ export function PackageDetailsSection({
               </button>
             ))}
           </div>
-          {!hideDims && !guest && (
+          {!hideDims && !isEnvelope && !guest && (
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500 font-medium">Quantity</span>
               <Dropdown label="Quantity" className="w-20" options={QTY_OPTIONS} value={packages.length} onChange={setQuantity} />
@@ -191,7 +194,7 @@ export function PackageDetailsSection({
                 <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white text-gray-400 text-[10px] font-bold">{idx + 1}</span>
                 {rowActions(pkg, idx)}
               </div>
-              <div className={hideDims ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-4 gap-2'}>
+              <div className={hideDims ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}>
                 {(hideDims ? (['weight'] as const) : (['length','width','height','weight'] as const)).map(f => (
                   <div key={f}>
                     <label className="text-[11px] text-gray-400 block mb-0.5">
@@ -254,7 +257,7 @@ export function PackageDetailsSection({
           })}
         </div>
 
-        {guest && (
+        {guest && !isEnvelope && (
           <div className="flex justify-center mt-4">
             <button type="button" onClick={addPkg} disabled={packages.length >= MAX_PACKAGES}
               className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-[#1B2B6B] disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
