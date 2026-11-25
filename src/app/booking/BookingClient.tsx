@@ -210,6 +210,7 @@ export default function BookingClient() {
     }
   }, [isAuthenticated, user]);
 
+  
   const updateShipper = (f: string, v: any) => setShipper(p => ({ ...p, [f]: v }));
   const updateRecipient = (f: string, v: any) => setRecipient(p => ({ ...p, [f]: v }));
   const updatePkg = (id: string, field: keyof PkgRow, value: any) =>

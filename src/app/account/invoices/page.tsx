@@ -245,7 +245,7 @@ export default function InvoicesPage() {
                       </td>
                       <td className="px-5 py-3 text-xs text-gray-600">{s.payment?.currency || 'CAD'}</td>
                       <td className="px-5 py-3 text-xs font-semibold text-gray-800">${amt.toFixed(2)}</td>
-                      <td className="px-5 py-3 text-xs text-gray-600">$0.00</td>
+                      <td className="px-5 py-3 text-xs text-gray-600">${(s.payment?.status === 'completed' ? 0 : amt).toFixed(2)}</td>
                       <td className="px-5 py-3">
                         <span className="text-xs text-gray-600">
                           {s.payment?.status === 'completed' ? 'Paid' : s.payment?.status || 'Pending'}

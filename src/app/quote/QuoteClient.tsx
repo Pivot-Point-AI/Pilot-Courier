@@ -343,7 +343,7 @@ export default function QuoteClient() {
             <div className="flex flex-col sm:flex-row gap-3">
               {([
                 { val: 'drop_off', label: 'Drop off at carrier', hint: 'Lowest price' },
-                { val: 'schedule_pickup', label: 'Schedule a pickup', hint: 'Carrier collects from you. About $4 more on Canada Post and UPS' },
+                { val: 'schedule_pickup', label: 'Schedule a pickup', hint: 'Carrier collects from you. Some carriers charge more for pickup, so prices can change' },
               ] as const).map(({ val, label, hint }) => (
                 <label key={val} className={`flex-1 flex items-start gap-2.5 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${form.pickupMethod === val ? 'border-[#1B2B6B] bg-blue-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
                   <input type="radio" name="pickupMethod" checked={form.pickupMethod === val}

@@ -97,7 +97,7 @@ export default function QuoteResultsPage() {
             <p className="relative text-xs text-blue-100/60 mt-1">
               {quoteForm?.pickupMethod === 'schedule_pickup'
                 ? 'Prices include a carrier pickup.'
-                : 'Prices are for dropping your parcel off at the carrier. A pickup can cost about $4 more on Canada Post and UPS (you can choose it when you book).'}
+                : 'Prices are for dropping your parcel off at the carrier. Some carriers charge more for a pickup, and you can choose it when you book.'}
             </p>
           </div>
 
