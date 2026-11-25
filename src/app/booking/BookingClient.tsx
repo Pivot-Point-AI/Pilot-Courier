@@ -44,7 +44,7 @@ export default function BookingClient() {
   const [invoiceCurrency, setInvoiceCurrency] = useState<'CAD' | 'USD' | 'EUR'>('CAD');
 
   // Pickup & services
-  const [pickupMethod, setPickupMethod] = useState<'schedule_pickup' | 'drop_off'>('schedule_pickup');
+  const [pickupMethod, setPickupMethod] = useState<'schedule_pickup' | 'drop_off'>('drop_off');
   const [pickupDate, setPickupDate] = useState('');
   const [pickupLocation, setPickupLocation] = useState('Front Door');
   const [pickupInstructions, setPickupInstructions] = useState('');
@@ -136,6 +136,8 @@ export default function BookingClient() {
       }));
       if (f.weightUnit) setWeightUnit(f.weightUnit);
       if (f.dimensionUnit) setDimUnit(f.dimensionUnit);
+      // Keep the pickup / drop-off choice the price was quoted with, so the booking price matches the quote.
+      if (f.pickupMethod === 'schedule_pickup' || f.pickupMethod === 'drop_off') setPickupMethod(f.pickupMethod);
       // Without this the booking page re-rates an envelope quote as "My Packaging" (parcel prices, wrong carriers).
       if (f.packagingType) setPackagingType(f.packagingType);
       if (f.packages?.length) {

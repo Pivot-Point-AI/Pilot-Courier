@@ -40,6 +40,8 @@ export default function QuoteClient() {
     destinationResidential: false,
     weightUnit: 'lbs' as 'kg' | 'lbs',
     dimensionUnit: 'in' as 'cm' | 'in',
+    // Same as netParcel's own quotes: price for dropping the parcel off at the carrier unless the customer asks for a pickup.
+    pickupMethod: 'drop_off' as 'drop_off' | 'schedule_pickup',
   });
   const [packages, setPackages] = useState<PackageRow[]>([newPkg()]);
   const [originProvinces, setOriginProvinces] = useState<{ label: string; value: string }[]>([]);
@@ -180,6 +182,7 @@ export default function QuoteClient() {
         insuranceAmount: parseFloat(first.insuranceAmount) || 0,
         specialHandling: first.specialHandling, packagingType,
         freightClass: first.freightClass || undefined,
+        pickupMethod: form.pickupMethod,
         quoteType: 'quick',
         packages: packages.map(p => ({
           length: parseFloat(p.length) || 0,
@@ -331,6 +334,26 @@ export default function QuoteClient() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* ── How to ship (changes the carrier price) ── */}
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm mb-5 px-6 py-4">
+            <p className="text-sm font-bold text-[#1B2B6B] mb-2">How will you ship?</p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              {([
+                { val: 'drop_off', label: 'Drop off at carrier', hint: 'Lowest price' },
+                { val: 'schedule_pickup', label: 'Schedule a pickup', hint: 'Carrier collects from you. About $4 more on Canada Post and UPS' },
+              ] as const).map(({ val, label, hint }) => (
+                <label key={val} className={`flex-1 flex items-start gap-2.5 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${form.pickupMethod === val ? 'border-[#1B2B6B] bg-blue-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
+                  <input type="radio" name="pickupMethod" checked={form.pickupMethod === val}
+                    onChange={() => setField('pickupMethod', val)} className="mt-1 accent-[#1B2B6B]" />
+                  <span>
+                    <span className="block text-sm font-semibold text-gray-800">{label}</span>
+                    <span className="block text-xs text-gray-500">{hint}</span>
+                  </span>
+                </label>
+              ))}
             </div>
           </div>
 

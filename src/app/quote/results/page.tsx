@@ -90,6 +90,11 @@ export default function QuoteResultsPage() {
               {rates.length} Service{rates.length !== 1 ? 's' : ''} Available
             </h1>
             <p className="relative text-sm text-blue-100/70 mt-1.5">Compare rates and transit times below, then select a service to continue.</p>
+            <p className="relative text-xs text-blue-100/60 mt-1">
+              {quoteForm?.pickupMethod === 'schedule_pickup'
+                ? 'Prices include a carrier pickup.'
+                : 'Prices are for dropping your parcel off at the carrier. A pickup can cost about $4 more on Canada Post and UPS (you can choose it when you book).'}
+            </p>
           </div>
 
           {/* Shipping details */}
