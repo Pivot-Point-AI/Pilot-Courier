@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { prepareRates, formatDeliveryDate, formatTransit } from '@/lib/rate-display';
@@ -47,6 +48,9 @@ export default function QuoteResultsPage() {
 
   const handleSelect = (rate: Rate) => {
     setSelected(rate);
+    if (rate.dropOffOnly && quoteForm?.pickupMethod === 'schedule_pickup') {
+      toast('FedEx is drop-off only. You will drop your parcel off at a FedEx location.', { icon: 'ℹ️', duration: 6000 });
+    }
     sessionStorage.setItem('pc_selected_rate', JSON.stringify(rate));
     router.push('/booking');
   };
@@ -170,6 +174,11 @@ export default function QuoteResultsPage() {
 
           {/* Rate cards */}
           <div className="space-y-3">
+            {quoteForm?.pickupMethod === 'schedule_pickup' && rates.some(r => r.dropOffOnly) && (
+              <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                FedEx does not offer pickup. If you choose a FedEx service, you will need to drop your parcel off at a FedEx location. The price is the same.
+              </p>
+            )}
             {new Set(rates.map(r => r.currency)).size > 1 && <p className="text-sm text-gray-600 mb-3">Rates are grouped by currency. Prices and value badges compare services within the same currency; no currency conversion is applied.</p>}
             {rates.map((rate, idx) => {
               const isSelected = selected?.serviceCode === rate.serviceCode && selected?.carrierId === rate.carrierId && selected?.currency === rate.currency;

@@ -605,6 +605,11 @@ export default function BookingClient() {
               ) : (
                 <div className="space-y-2">
                   {new Set(rates.map(r => r.currency)).size > 1 && <p className="text-sm text-gray-600">Rates are grouped by currency. Prices and value badges compare services within the same currency; no currency conversion is applied.</p>}
+                  {pickupMethod === 'schedule_pickup' && rates.some(r => r.dropOffOnly) && (
+                    <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                      FedEx does not offer pickup. If you choose a FedEx service, you will need to drop your parcel off at a FedEx location. The price is the same.
+                    </p>
+                  )}
                   {rates.map(rate => (
                     <RateCard key={`${rate.carrierId}-${rate.serviceCode}-${rate.currency}`} rate={rate} selected={selectedRate?.serviceCode === rate.serviceCode && selectedRate?.carrierId === rate.carrierId && selectedRate?.currency === rate.currency} onSelect={() => setSelectedRate(rate)} />
                   ))}
