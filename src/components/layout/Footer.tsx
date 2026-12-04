@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { formsApi } from '@/lib/api';
+import { Phone, Mail } from 'lucide-react';
 import { COMPANY, COMPANY_ADDRESS_LINE1, COMPANY_ADDRESS_LINE2, COMPANY_MAILTO } from '@/lib/company';
 
 const footerLinks = {
@@ -68,7 +69,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 lg:grid-cols-[220px_1fr_1fr_1fr_240px] gap-x-6 gap-y-8 lg:gap-12 py-12 lg:py-20">
 
           {/* Brand */}
-          <div className="col-span-2 lg:col-span-1 pr-0 lg:pr-4">
+          <div className="order-1 col-span-2 lg:order-none lg:col-span-1 pr-0 lg:pr-4">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto" />
             </Link>
@@ -92,7 +93,7 @@ export default function Footer() {
           </div>
 
           {/* Company */}
-          <div>
+          <div className="order-2 lg:order-none">
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Company</h3>
             <ul className="space-y-2">
               {footerLinks.company.map(({ href, label }) => (
@@ -104,7 +105,7 @@ export default function Footer() {
           </div>
 
           {/* Support */}
-          <div>
+          <div className="order-4 col-span-2 lg:order-none lg:col-span-1">
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Support</h3>
             <ul className="space-y-2">
               {footerLinks.support.map(({ href, label }) => (
@@ -114,14 +115,14 @@ export default function Footer() {
               ))}
             </ul>
             <div className="mt-4 space-y-1">
-              <a href="tel:6477017778" className="block text-sm text-gray-600 hover:text-brand-orange transition">📞 647-701-7778</a>
-              <a href="tel:18882001845" className="block text-sm text-gray-600 hover:text-brand-orange transition">📞 1-888-200-1845</a>
-              <a href={COMPANY_MAILTO} className="block text-sm text-gray-600 hover:text-brand-orange transition">✉ {COMPANY.email}</a>
+              <a href="tel:6477017778" className="flex items-center gap-2 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />647-701-7778</a>
+              <a href="tel:18882001845" className="flex items-center gap-2 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />1-888-200-1845</a>
+              <a href={COMPANY_MAILTO} className="flex items-start gap-2 text-sm text-gray-600 hover:text-brand-orange transition"><Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" /><span className="break-all">{COMPANY.email}</span></a>
             </div>
           </div>
 
           {/* Services */}
-          <div>
+          <div className="order-3 lg:order-none">
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Services</h3>
             <ul className="space-y-2">
               {footerLinks.services.map(({ href, label }) => (
@@ -133,7 +134,7 @@ export default function Footer() {
           </div>
 
           {/* Stay Updated */}
-          <div className="col-span-1 lg:col-span-1">
+          <div className="order-5 col-span-2 lg:order-none lg:col-span-1">
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-2">Stay Updated</h3>
             <p className="text-sm text-gray-500 leading-snug mb-3">Get shipping tips, updates, and promotions.</p>
             <form className="relative flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-2" onSubmit={handleSubscribe}>
@@ -152,7 +153,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-gray-200 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} Pilot Courier Canada. All rights reserved.
+            © {new Date().getFullYear()} {COMPANY.name} All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {[
