@@ -10,11 +10,12 @@ import {
   Gauge,
   MapPin,
   Headphones,
-  Clock,
   Globe2,
+  Package,
+  ArrowRight,
 } from 'lucide-react';
 
-const priceCards = [
+export const priceCards = [
   {
     name: 'FedEx',
     logo: '/carriers/fedex.svg',
@@ -229,50 +230,54 @@ export default function HeroSection() {
         </div>
       </section>
 
-      <section className="bg-[#0f1a4a]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-7 flex flex-col lg:flex-row items-center justify-between gap-5">
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-10 text-white">
-            <span className="inline-flex items-center gap-2 text-sm font-semibold">
-              <Clock className="w-4.5 h-4.5 text-[#8fa3ff]" />
-              Fast Delivery Worldwide
+      <section className="bg-[#0b2459]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row items-center justify-between gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white">
+            <span className="inline-flex items-center gap-3 text-sm font-semibold leading-tight">
+              <Globe2 className="w-9 h-9 shrink-0" strokeWidth={1.4} />
+              <span>Fast Delivery<br />Worldwide</span>
             </span>
-            <span className="hidden lg:block w-px h-5 bg-white/15" />
-            <span className="inline-flex items-center gap-2 text-sm font-semibold">
-              <Globe2 className="w-4.5 h-4.5 text-[#8fa3ff]" />
-              Serving 200+ Countries
+            <span className="hidden lg:block w-px h-9 bg-white/25" />
+            <span className="inline-flex items-center gap-3 text-sm font-semibold leading-tight">
+              <Package className="w-9 h-9 shrink-0" strokeWidth={1.4} />
+              <span>Serving 200+<br />Countries</span>
             </span>
-            <span className="hidden lg:block w-px h-5 bg-white/15" />
-            <span className="inline-flex items-center gap-2 text-sm font-semibold">
-              <Headphones className="w-4.5 h-4.5 text-[#8fa3ff]" />
+            <span className="hidden lg:block w-px h-9 bg-white/25" />
+            <span className="inline-flex items-center gap-3 text-sm font-semibold leading-tight">
+              <Headphones className="w-9 h-9 shrink-0" strokeWidth={1.4} />
               Support Mon–Fri, 9 AM – 6 PM
             </span>
           </div>
           <Link
             href="/quote"
-            className="inline-flex items-center justify-center rounded-xl bg-[#3b4fd6] hover:bg-[#4a5ce0] transition-colors text-white font-semibold px-6 py-3 text-sm sm:text-base shrink-0 shadow-lg shadow-black/20"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#ff7a1a] hover:bg-[#f06a0a] transition-colors text-white font-bold px-6 py-3 text-sm sm:text-base shrink-0 shadow-lg shadow-black/25"
           >
-            Ship Smarter, Save More!
+            Ship Smarter, Save More! <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
       </section>
 
-      <section className="bg-white py-6 md:py-8 border-b border-gray-200">
+      <section className="bg-white py-6 md:py-7 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <p className="text-center text-xs font-semibold tracking-[0.08em] uppercase text-gray-500 leading-[1.4] mb-4 md:mb-6">
-            Trusted by Shippers. Powered by Leading Carriers.
-          </p>
-          <ul className="flex flex-wrap items-end justify-center gap-3 sm:gap-4 md:gap-6">
+          <div className="flex items-center justify-center gap-4 mb-5">
+            <span className="hidden sm:block h-px w-24 lg:w-40 bg-gradient-to-r from-transparent to-blue-200" />
+            <p className="text-center text-xs font-semibold tracking-[0.1em] uppercase text-gray-600 leading-[1.4]">
+              Trusted by Shippers. Powered by Leading Carriers.
+            </p>
+            <span className="hidden sm:block h-px w-24 lg:w-40 bg-gradient-to-l from-transparent to-blue-200" />
+          </div>
+          <ul className="flex flex-wrap items-center justify-center gap-6 md:gap-10">
             {[
-              { name: 'UPS', logo: '/carriers/ups.svg', className: 'h-11 w-auto', logoW: 120, logoH: 60 },
-              { name: 'FedEx', logo: '/carriers/fedex.svg', className: 'h-8 w-auto', logoW: 233, logoH: 64 },
-              { name: 'DHL', logo: '/carriers/dhl.svg', className: 'h-8 w-auto', logoW: 196, logoH: 43 },
-              { name: 'Purolator', logo: '/carriers/purolator.svg', className: 'h-8 w-auto', logoW: 260, logoH: 45 },
+              { name: 'UPS', logo: '/carriers/ups.svg', className: 'h-12 w-auto', logoW: 120, logoH: 60 },
+              { name: 'FedEx', logo: '/carriers/fedex.svg', className: 'h-9 w-auto', logoW: 233, logoH: 64 },
+              { name: 'DHL', logo: '/carriers/dhl.svg', className: 'h-9 w-auto', logoW: 196, logoH: 43 },
+              { name: 'Purolator', logo: '/carriers/purolator.svg', className: 'h-9 w-auto', logoW: 260, logoH: 45 },
             ].map(({ name, logo, className, logoW, logoH }) => (
-              <li key={name} className="flex items-end justify-center h-8 sm:h-10 md:h-11 px-1.5 list-none">
+              <li key={name} className="flex items-center justify-center list-none">
                 <img src={logo} alt={name} width={logoW} height={logoH} className={`${className} object-contain block`} />
               </li>
             ))}
-            <li className="list-none text-blue-700 text-xs sm:text-sm font-medium ml-1">and more...</li>
+            <li className="list-none rounded-lg bg-blue-50 px-4 py-2 text-blue-700 text-sm font-medium shadow-sm">and more...</li>
           </ul>
         </div>
       </section>
