@@ -79,6 +79,8 @@ export default function Footer() {
             <p className="text-xs text-gray-500 mb-4 max-w-[200px]">
               {COMPANY_ADDRESS_LINE1}<br/>{COMPANY_ADDRESS_LINE2}
             </p>
+            {/* Social icons hidden until the real profile links are provided (they were href="#").
+               To restore, uncomment this block.
             <div className="flex items-center gap-2">
               {[
                 { Icon: FacebookIcon, label: 'Facebook' },
@@ -90,6 +92,7 @@ export default function Footer() {
                 </a>
               ))}
             </div>
+            */}
           </div>
 
           {/* Company */}

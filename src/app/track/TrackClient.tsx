@@ -70,7 +70,7 @@ function TrackPageContent() {
           <h1 className="font-display font-800 text-3xl sm:text-4xl text-white mb-4">
             Where's My Package?
           </h1>
-          <p className="text-white/70 mb-8">Enter your tracking number to get real-time updates.</p>
+          <p className="text-white/70 mb-8">Enter your tracking number to get real-time updates. You can find it in your booking email.</p>
 
           <div className="flex gap-3 max-w-lg mx-auto">
             <div className="relative flex-1">
