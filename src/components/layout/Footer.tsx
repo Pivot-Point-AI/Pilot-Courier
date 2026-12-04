@@ -141,7 +141,7 @@ export default function Footer() {
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-2">Stay Updated</h3>
             <p className="text-sm text-gray-500 leading-snug mb-3">Get shipping tips, updates, and promotions.</p>
             <form className="relative flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-2" onSubmit={handleSubscribe}>
-              <input type="email" placeholder="Enter your email" value={email} onChange={e => setEmail(e.target.value)} required aria-label="Email address"
+              <input type="email" placeholder="Your email" value={email} onChange={e => setEmail(e.target.value)} required aria-label="Email address"
                 className="h-10 w-full px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
               <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
                 <label>Website<input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></label>

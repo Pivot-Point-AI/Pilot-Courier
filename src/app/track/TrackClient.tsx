@@ -64,7 +64,7 @@ function TrackPageContent() {
       <Navbar />
 
       {/* Hero */}
-      <div className="bg-hero-gradient pt-24 pb-16 px-4">
+      <div className="bg-hero-gradient pt-28 pb-16 px-4">
         <div className="max-w-2xl mx-auto text-center">
           <span className="text-brand-orange text-xs font-bold tracking-widest uppercase mb-3 block">TRACK SHIPMENT</span>
           <h1 className="font-display font-800 text-3xl sm:text-4xl text-white mb-4">

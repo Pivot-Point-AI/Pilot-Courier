@@ -211,7 +211,7 @@ export default function QuoteClient() {
   return (
     <div className="min-h-screen bg-[#fafbfc]">
       <Navbar />
-      <div className="max-w-5xl mx-auto px-4 py-8 pt-24">
+      <div className="max-w-5xl mx-auto px-4 py-8 pt-28">
 
         {/* Header banner */}
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1B2B6B] via-[#1B2B6B] to-[#0f1a4a] px-6 sm:px-8 py-6 mb-6 shadow-lg shadow-blue-900/10">
