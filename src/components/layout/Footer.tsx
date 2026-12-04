@@ -15,7 +15,6 @@ const footerLinks = {
     { href: '/privacy', label: 'Privacy Policy' },
   ],
   support: [
-    { href: '/support', label: 'Help & Support' },
     { href: '/track', label: 'Track Shipment' },
     { href: '/account/tickets', label: 'Submit a Ticket' },
     { href: '/contact', label: 'Contact Us' },
@@ -74,7 +73,7 @@ export default function Footer() {
               <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto" />
             </Link>
             <p className="text-sm text-gray-500 leading-snug mb-1 max-w-[200px]">
-              Canadian courier aggregator. 72% to 90% off standard rates.
+              Canadian courier aggregator. Up to 72% off standard rates.
             </p>
             <p className="text-xs text-gray-500 mb-4 max-w-[200px]">
               {COMPANY_ADDRESS_LINE1}<br/>{COMPANY_ADDRESS_LINE2}
@@ -160,7 +159,6 @@ export default function Footer() {
               { label: 'Privacy', href: '/privacy' },
               { label: 'Terms', href: '/terms' },
               { label: 'Contact', href: '/contact' },
-              { label: 'Support', href: '/support' },
             ].map(({ label, href }) => (
               <Link key={label} href={href} className="text-sm text-gray-500 hover:text-brand-orange transition">{label}</Link>
             ))}

@@ -95,7 +95,7 @@ const sections: LegalSection[] = [
     title: 'Contact us — Privacy Officer',
     blocks: [
       p(`If you have a question or concern about this Privacy Policy, or if you would like to see or correct your personal information, please contact our Privacy Officer:`),
-      p(`Pilot Courier Ltd., Attention: Privacy Officer, 30 Eglinton Ave W, Unit 401, Mississauga, ON L5R 3E7, Canada. Phone: 647-701-7778. Email: pilotcourier@live.com.`),
+      p(`Pilot Courier Ltd., Attention: Privacy Officer, 30 Eglinton Ave W, Unit 401, Mississauga, ON L5R 3E7, Canada. Phone: 647-701-7778. Email: support@pilotcourier.com.`),
       p(`If you are not satisfied with our response, you may contact the Office of the Privacy Commissioner of Canada at 1-800-267-0441 or at www.priv.gc.ca.`),
     ],
   },

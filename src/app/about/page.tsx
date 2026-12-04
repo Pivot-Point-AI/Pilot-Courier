@@ -115,13 +115,13 @@ export default function AboutPage() {
               <div className="space-y-4 text-gray-600 leading-relaxed">
                 <p>
                   We are a Canadian courier aggregator connecting individuals and businesses to a trusted network of global carriers — offering{' '}
-                  <strong className="text-brand-navy">72% to 90% off standard shipping rates</strong>{' '}
+                  <strong className="text-brand-navy">up to 72% off standard shipping rates</strong>{' '}
                   without compromising on quality or reliability.
                 </p>
                 <p>
                   From envelopes to freight, we handle shipments to over{' '}
                   <strong className="text-brand-navy">66,000 destinations</strong>{' '}
-                  in <strong className="text-brand-navy">220+ countries</strong>, via air and ocean.
+                  in <strong className="text-brand-navy">200+ countries</strong>, via air and ocean.
                 </p>
                 <p>
                   We don&apos;t just compete with FedEx, UPS, DHL, and Purolator — we outperform them where it matters most. Same reliability, same service standards, same speed — at a fraction of the cost.
@@ -136,7 +136,7 @@ export default function AboutPage() {
             {/* Stats */}
             <div className="grid grid-cols-2 gap-4">
               {[
-                { stat: '72–90%', label: 'Savings vs standard rates', Icon: Tag },
+                { stat: '72%', label: 'Maximum savings vs standard rates', Icon: Tag },
                 { stat: '66K+', label: 'Destinations worldwide',    Icon: Globe },
                 { stat: '4.99', label: 'Customer satisfaction',     Icon: Star },
                 { stat: '2007', label: 'Founded in Canada',         Icon: Compass },

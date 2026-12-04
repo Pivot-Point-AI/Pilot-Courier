@@ -34,8 +34,8 @@ const priceCards = [
     className: 'h-10 w-auto',
     showName: true,
     original: '120.00',
-    price: '26.40',
-    save: '78%',
+    price: '38.40',
+    save: '68%',
     accentFrom: '#4a3418',
     accentTo: '#2a1c0a',
     priceColor: '#2a1c0a',
@@ -46,8 +46,8 @@ const priceCards = [
     logoW: 196, logoH: 43,
     className: 'h-7 w-auto',
     original: '100.00',
-    price: '15.00',
-    save: '85%',
+    price: '30.00',
+    save: '70%',
     accentFrom: '#f6c744',
     accentTo: '#d99a00',
     priceColor: '#c98c00',
@@ -58,8 +58,8 @@ const priceCards = [
     logoW: 260, logoH: 45,
     className: 'h-7 w-auto',
     original: '95.00',
-    price: '22.80',
-    save: '76%',
+    price: '33.25',
+    save: '65%',
     accentFrom: '#2e56c7',
     accentTo: '#1e3a8a',
     priceColor: '#1e3a8a',
@@ -71,8 +71,8 @@ const priceCards = [
     className: 'h-8 w-auto',
     showName: true,
     original: '85.00',
-    price: '8.50',
-    save: '90%',
+    price: '23.80',
+    save: '72%',
     accentFrom: '#e6394f',
     accentTo: '#c0102a',
     priceColor: '#c0102a',
@@ -84,8 +84,8 @@ const priceCards = [
     logoW: 390, logoH: 47,
     className: 'h-7 w-auto',
     original: '90.00',
-    price: '18.00',
-    save: '80%',
+    price: '30.60',
+    save: '66%',
     accentFrom: '#1c2f66',
     accentTo: '#0f1a4a',
     priceColor: '#0f1a4a',
@@ -239,7 +239,7 @@ export default function HeroSection() {
             <span className="hidden lg:block w-px h-5 bg-white/15" />
             <span className="inline-flex items-center gap-2 text-sm font-semibold">
               <Globe2 className="w-4.5 h-4.5 text-[#8fa3ff]" />
-              Serving 220+ Countries
+              Serving 200+ Countries
             </span>
             <span className="hidden lg:block w-px h-5 bg-white/15" />
             <span className="inline-flex items-center gap-2 text-sm font-semibold">

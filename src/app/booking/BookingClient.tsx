@@ -206,6 +206,7 @@ export default function BookingClient() {
     if (savedRate && rateIsFresh) {
       const rate = JSON.parse(savedRate);
       setSelectedRate(rate);
+      
       // Don't auto-advance; let them fill in the full form first
     }
   }, [isAuthenticated, user]);

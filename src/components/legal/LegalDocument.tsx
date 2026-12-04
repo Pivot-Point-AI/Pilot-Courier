@@ -20,7 +20,7 @@ interface Props {
   footer?: ReactNode;
 }
 
-const EMAIL = 'pilotcourier@live.com';
+const EMAIL = 'support@pilotcourier.com';
 
 /** Turns the contact email and phone numbers inside legal text into links. */
 function linkify(text: string): ReactNode[] {

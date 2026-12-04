@@ -1,7 +1,7 @@
 // Single source of truth for Pilot Courier contact details. Change them here, nowhere else.
 export const COMPANY = {
   name: 'Pilot Courier Ltd.',
-  email: 'pilotcourier@live.com',
+  email: 'support@pilotcourier.com',
   phones: [
     { display: '647-701-7778', tel: '6477017778' },
     { display: '1-888-200-1845', tel: '18882001845' },

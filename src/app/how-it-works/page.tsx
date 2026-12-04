@@ -57,7 +57,7 @@ export default function HowItWorksPage() {
                 Enter your origin and destination, and package weight (dimensions are optional for an estimate only but <strong>MUST</strong> for 100% correct rates) and within seconds, our platform pulls live rates from multiple top carriers including FedEx, UPS, DHL, and Purolator. Compare options by price, speed, or best value, and choose the service that works best for you.
               </p>
               <p className="text-gray-500 text-sm bg-blue-50 rounded-xl px-4 py-3">
-                No commitments. No hidden fees. Just transparent, real-time pricing — often <strong>72% to 90% less</strong> than standard carrier rates.
+                No commitments. No hidden fees. Just transparent, real-time pricing — up to <strong>72% less</strong> than standard carrier rates.
               </p>
             </div>
           </div>

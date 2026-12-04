@@ -1,8 +1,9 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { Mail, Phone, MapPin, Send, Loader2, Clock, AlertCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Loader2, Clock, AlertCircle, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formsApi } from '@/lib/api';
 import { COMPANY, COMPANY_ADDRESS_LINE1, COMPANY_MAILTO } from '@/lib/company';
@@ -134,9 +135,17 @@ export default function ContactClient() {
               <div className="bg-brand-navy rounded-2xl p-6 text-white">
                 <p className="font-display font-700 text-lg mb-1">For the fastest service</p>
                 <p className="text-white/60 text-sm mb-4">Please have your tracking number or booking reference ready when you reach out.</p>
-                <a href="tel:6477017778" className="btn-primary text-sm py-2.5 px-5 inline-flex items-center gap-2">
-                  <Phone className="w-4 h-4" /> Call Now
-                </a>
+                <div className="flex flex-wrap gap-3">
+                  <a href="tel:6477017778" className="btn-primary text-sm py-2.5 px-5 inline-flex items-center gap-2">
+                    <Phone className="w-4 h-4" /> Call Now
+                  </a>
+                  <Link href="/track" className="bg-white/10 hover:bg-white/20 text-white font-semibold py-2.5 px-5 rounded-xl transition-colors text-sm inline-flex items-center gap-2">
+                    Track a Shipment <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+                <p className="text-white/60 text-sm mt-4">
+                  Have an account? <Link href="/account/tickets" className="text-white underline hover:text-brand-orange">Open a support ticket</Link> and follow its progress.
+                </p>
               </div>
             </div>
           </div>

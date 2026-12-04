@@ -19,7 +19,7 @@ const sections: LegalSection[] = [
   {
     title: 'Who we are',
     blocks: [
-      p(`Pilot Courier Ltd. is a courier company based in Mississauga, Ontario, Canada. Our office is at 30 Eglinton Ave W, Unit 401, Mississauga, ON L5R 3E7, Canada. Phone: 647-701-7778 and 1-888-200-1845. Email: pilotcourier@live.com. Website: pilotcourier.com.`),
+      p(`Pilot Courier Ltd. is a courier company based in Mississauga, Ontario, Canada. Our office is at 30 Eglinton Ave W, Unit 401, Mississauga, ON L5R 3E7, Canada. Phone: 647-701-7778 and 1-888-200-1845. Email: support@pilotcourier.com. Website: pilotcourier.com.`),
       p(`We arrange the carriage of documents and parcels within Canada and around the world through third-party carriers, including FedEx, UPS, DHL, Purolator, Canpar, Canada Post, ICS Courier, Loomis Express and GLS (each a "Carrier"). We are not the Carrier. The Carrier carries your shipment; we arrange the booking, the label and the payment on your behalf.`),
     ],
   },
@@ -160,7 +160,7 @@ const sections: LegalSection[] = [
   {
     title: 'Disputes',
     blocks: [
-      p(`If there is a dispute, we will first try to resolve it by talking with you in good faith. Please contact us at pilotcourier@live.com or 647-701-7778.`),
+      p(`If there is a dispute, we will first try to resolve it by talking with you in good faith. Please contact us at support@pilotcourier.com or 647-701-7778.`),
       p(`If we cannot resolve the dispute within 30 days, it will be resolved by binding arbitration in the Province of Ontario, under the rules of the Arbitration and Mediation Institute of Ontario, by one arbitrator. The arbitrator's decision will be final, and there will be no appeal.`),
       p(`These Terms are governed by the laws of the Province of Ontario and the federal laws of Canada that apply in Ontario.`),
     ],
@@ -170,7 +170,7 @@ const sections: LegalSection[] = [
     blocks: [
       p(`If any part of these Terms is found to be unenforceable by a court, the rest of the Terms will still apply.`),
       p(`These Terms are the whole agreement between you and us about the services. They replace any earlier agreement about the same services.`),
-      p(`If you have a question about these Terms, please contact us at pilotcourier@live.com or 647-701-7778.`),
+      p(`If you have a question about these Terms, please contact us at support@pilotcourier.com or 647-701-7778.`),
     ],
   },
 ];
