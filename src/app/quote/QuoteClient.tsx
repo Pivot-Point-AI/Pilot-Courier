@@ -11,6 +11,8 @@ import { isPostalLookupReady, isPostalFormatValid } from '@/lib/postal';
 
 import { fetchProvinces, lookupPostal } from './_lib/geo';
 import { type PackageRow, newPkg } from './_lib/types';
+import { tidyNumber } from '@/lib/number';
+import { COMPANY, COMPANY_MAILTO } from '@/lib/company';
 import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT } from '../booking/_lib/constants';
 import { CountrySelect } from './_components/CountrySelect';
 import { ProvinceSelect } from './_components/ProvinceSelect';
@@ -46,6 +48,7 @@ export default function QuoteClient() {
   const [packages, setPackages] = useState<PackageRow[]>([newPkg()]);
   const [originProvinces, setOriginProvinces] = useState<{ label: string; value: string }[]>([]);
   const [destProvinces, setDestProvinces] = useState<{ label: string; value: string }[]>([]);
+  const [noPrice, setNoPrice] = useState(false);
   const [postalLookingUp, setPostalLookingUp] = useState<'origin' | 'destination' | null>(null);
 
   useEffect(() => {
@@ -55,7 +58,7 @@ export default function QuoteClient() {
       const { packages: storedPackages, packagingType: storedPackagingType, ...storedForm } = JSON.parse(stored);
       setForm(p => ({ ...p, ...storedForm }));
       if (storedPackages?.length) {
-        setPackages(storedPackages);
+        setPackages(storedPackages.map((pkg: PackageRow) => ({ ...pkg, length: tidyNumber(pkg.length), width: tidyNumber(pkg.width), height: tidyNumber(pkg.height), weight: tidyNumber(pkg.weight) })));
       } else if (storedForm.length || storedForm.width || storedForm.height || storedForm.weight) {
         // Flat rate-request shape (e.g. resumed from a saved quote) — rebuild a single package row
         setPackages([{
@@ -63,7 +66,7 @@ export default function QuoteClient() {
           length: String(storedForm.length ?? '1'),
           width: String(storedForm.width ?? '1'),
           height: String(storedForm.height ?? '1'),
-          weight: String(storedForm.weight ?? '1'),
+          weight: tidyNumber(storedForm.weight ?? '1'),
           insuranceAmount: String(storedForm.insuranceAmount ?? '0.00'),
           specialHandling: !!storedForm.specialHandling,
           description: storedForm.description || '',
@@ -114,7 +117,7 @@ export default function QuoteClient() {
   };
 
   const updatePkg = (id: string, field: keyof PackageRow, value: any) =>
-    setPackages(p => p.map(pkg => pkg.id === id ? { ...pkg, [field]: value } : pkg));
+    setPackages(p => p.map(pkg => pkg.id === id ? { ...pkg, [field]: ['length', 'width', 'height', 'weight'].includes(field) ? tidyNumber(value) : value } : pkg));
   const addPkg = () => setPackages(p => p.length < MAX_PACKAGES ? [...p, newPkg()] : p);
   // Row copy actions match NetParcel: "Same as Above" copies the previous row into this row (no-op on the
   // first row); "All the Same" copies this row into every row. Each row keeps its own id.
@@ -168,6 +171,7 @@ export default function QuoteClient() {
       toast.error('Please select a freight class for Pallet shipments.'); return;
     }
     setLoading(true);
+    setNoPrice(false);
     try {
       const { data } = await shipmentApi.getRates({
         originPostal: form.originPostal, originCity: form.originCity,
@@ -200,7 +204,10 @@ export default function QuoteClient() {
       sessionStorage.setItem('pc_quote_form', JSON.stringify({ ...form, packages, packagingType }));
       router.push('/quote/results');
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Failed to fetch rates. Please try again.');
+      const message: string | undefined = err?.response?.data?.message;
+      // No carrier could price this route: show contact details on the page, not just a passing toast.
+      if (err?.response?.status === 422 && /no carrier returned a rate/i.test(message || '')) setNoPrice(true);
+      else toast.error(message || 'Failed to fetch rates. Please try again.');
     } finally {
       setLoading(false);
       
@@ -367,6 +374,18 @@ export default function QuoteClient() {
           />
 
           {/* ── Submit ── */}
+          {noPrice && (
+            <div role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+              <p className="font-semibold">We can&apos;t show an instant price for this route.</p>
+              <p className="mt-1">
+                Please contact us for a price for this route: email{' '}
+                <a className="font-semibold underline" href={COMPANY_MAILTO}>{COMPANY.email}</a> or call{' '}
+                {COMPANY.phones.map((ph, i) => (
+                  <span key={ph.tel}>{i > 0 && ' / '}<a className="font-semibold underline" href={`tel:${ph.tel}`}>{ph.display}</a></span>
+                ))}.
+              </p>
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs text-gray-400 hidden sm:block">
               Select <span className="text-[#FF6B00] font-semibold">Get Quote</span> to view available pricing and carrier options for the selected route

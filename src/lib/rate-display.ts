@@ -13,11 +13,7 @@ export function prepareRates(rates: Rate[]): Rate[] {
   const currencies = [...new Set(rates.map(r => r.currency))].sort();
   return currencies.flatMap(currency => {
     const group = rates.filter(r => r.currency === currency).sort((a, b) => a.totalCharge - b.totalCharge);
-    const timed = group.filter(r => r.transitDays !== null);
-    const best = timed.length
-      ? timed.reduce((a, b) => a.totalCharge / Math.max(a.transitDays as number, 1) < b.totalCharge / Math.max(b.transitDays as number, 1) ? a : b)
-      : null;
-    return group.map((r, i) => ({ ...r, isCheapest: i === 0, isFastest: r.transitDays !== null && r.transitDays === fastestDays, isBestValue: r === best }));
+    return group.map((r, i) => ({ ...r, isCheapest: i === 0, isFastest: r.transitDays !== null && r.transitDays === fastestDays, isBestValue: i === 0 }));
   });
 }
 

@@ -30,8 +30,8 @@ export function PackageDetailsSection({
   const isEnvelope = packagingType === 'Envelope';
   const isPak = packagingType === 'Pak';
   const isPallet = packagingType === 'Pallet';
-  // Envelope keeps its weight and size boxes (a document still has a weight). Only Pak (weight-only) hides sizes.
-  const hideDims = isPak;
+  // Pak and Envelope are weight-only: carriers price an envelope at a fixed size, so no dimensions are asked for.
+  const hideDims = isPak || isEnvelope;
   const pallet = isPallet ? ' 5rem' : '';
   const cols = guest
     // # | L W H | weight | [freight class] | remove
@@ -109,7 +109,7 @@ export function PackageDetailsSection({
         <div className="hidden md:block" />
       </div>
 
-      {isPak && (
+      {(isPak || isEnvelope) && (
         <div className="px-6 py-4">
           <label className="text-xs font-semibold text-gray-500 block mb-1.5">Weight ({weightUnit})</label>
           <input type="number" value={packages[0]?.weight ?? ''}

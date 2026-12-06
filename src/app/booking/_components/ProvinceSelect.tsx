@@ -10,6 +10,8 @@ export function ProvinceSelect({ value, onChange, options }: {
   const ref = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const selected = options.find(o => o.value.toLowerCase() === value.toLowerCase() || o.label.toLowerCase() === value.toLowerCase());
+  // Short codes (ON, CA) are useful beside the name; long district codes (MUL, ABC) are not, so show names only.
+  const showCodes = options.length > 0 && options.every(o => o.value.length <= 2);
   const filtered = options.filter(o =>
     o.label.toLowerCase().includes(search.toLowerCase()) || o.value.toLowerCase().includes(search.toLowerCase())
   );
@@ -45,7 +47,7 @@ export function ProvinceSelect({ value, onChange, options }: {
               : filtered.map(o => (
                 <li key={o.value} onMouseDown={() => { onChange(o.value); setOpen(false); }}
                   className={`flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition-colors ${o.value.toLowerCase() === value.toLowerCase() ? 'bg-brand-navy text-white' : 'text-gray-700 hover:bg-gray-50'}`}>
-                  <span className="font-mono text-xs opacity-60 w-6">{o.value}</span>
+                  {showCodes && <span className="font-mono text-xs opacity-60 w-6">{o.value}</span>}
                   <span>{o.label}</span>
                 </li>
               ))}

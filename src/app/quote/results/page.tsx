@@ -209,17 +209,12 @@ export default function QuoteResultsPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {rate.isCheapest && (
                             <span className="bg-green-50 text-green-700 ring-1 ring-inset ring-green-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                              Cheapest in {rate.currency}
+                              Best Value · Cheapest in {rate.currency}
                             </span>
                           )}
                           {rate.isFastest && (
                             <span className="bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">
                               Fastest
-                            </span>
-                          )}
-                          {rate.isBestValue && !rate.isCheapest && !rate.isFastest && (
-                            <span className="bg-purple-50 text-purple-700 ring-1 ring-inset ring-purple-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                              Best Value in {rate.currency}
                             </span>
                           )}
                         </div>

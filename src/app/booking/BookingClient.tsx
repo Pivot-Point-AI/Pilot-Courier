@@ -14,6 +14,7 @@ import { Elements } from '@stripe/react-stripe-js';
 
 import { getStripePromise } from './_lib/stripe';
 import { type PkgRow, type ProductRow, mkPkg, mkProduct, DEFAULT_SHIPPER, DEFAULT_RECIPIENT } from './_lib/types';
+import { tidyNumber } from '@/lib/number';
 import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT, CUSMA_COUNTRIES, isSection232Restricted } from './_lib/constants';
 import { type BookingDraft, type PickupPreference, DRAFT_VERSION, draftKey, pickupPrefKey, readLocal, writeLocal, removeLocal } from './_lib/local-draft';
 import { StepBar } from './_components/StepBar';
@@ -144,7 +145,7 @@ export default function BookingClient() {
         setPackages(f.packages.map((p: any) => ({
           id: p.id || Math.random().toString(36).slice(2),
           length: String(p.length || ''), width: String(p.width || ''), height: String(p.height || ''),
-          weight: String(p.weight || ''), insuranceAmount: String(p.insuranceAmount || '0.00'),
+          weight: tidyNumber(p.weight || ''), insuranceAmount: String(p.insuranceAmount || '0.00'),
           specialHandling: p.specialHandling || false, description: p.description || '', freightClass: p.freightClass || '',
         })));
       } else if (f.length || f.width || f.height || f.weight) {
@@ -152,7 +153,7 @@ export default function BookingClient() {
         setPackages([{
           id: Math.random().toString(36).slice(2),
           length: String(f.length ?? '1'), width: String(f.width ?? '1'), height: String(f.height ?? '1'),
-          weight: String(f.weight ?? '1'), insuranceAmount: String(f.insuranceAmount ?? '0.00'),
+          weight: tidyNumber(f.weight ?? '1'), insuranceAmount: String(f.insuranceAmount ?? '0.00'),
           specialHandling: !!f.specialHandling, description: f.description || '', freightClass: f.freightClass || '',
         }]);
       }
