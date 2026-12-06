@@ -3,6 +3,7 @@ import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 import Image from 'next/image';
 import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -19,7 +20,7 @@ function LoginForm() {
     try {
       await login(form.email, form.password);
       toast.success('Welcome back!');
-      const next = searchParams.get('next') || sessionStorage.getItem('pc_redirect_after_login') || '/';
+      const next = safeRedirectPath(searchParams.get('next') || sessionStorage.getItem('pc_redirect_after_login'));
       sessionStorage.removeItem('pc_redirect_after_login');
       router.push(next);
     } catch (err: any) {
@@ -128,7 +129,7 @@ function LoginForm() {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-500">
               Don't have an account?{' '}
-              <Link href={`/auth/register${searchParams.get('next') ? `?next=${searchParams.get('next')}` : ''}`} className="text-brand-orange font-semibold hover:underline">
+              <Link href={`/auth/register${searchParams.get('next') ? `?next=${encodeURIComponent(safeRedirectPath(searchParams.get('next')))}` : ''}`} className="text-brand-orange font-semibold hover:underline">
                 Create one free
               </Link>
             </p>
