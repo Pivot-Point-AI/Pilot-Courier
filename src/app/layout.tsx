@@ -1,7 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
+import JsonLd from '@/components/seo/JsonLd';
+import { OG_IMAGE, SITE_NAME, SITE_URL, organizationSchema, serviceSchema, websiteSchema } from '@/lib/seo';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -10,73 +12,64 @@ const inter = Inter({
   weight: ['400', '500', '600', '700', '800'],
 });
 
-const siteUrl = 'https://pilotcourier.com';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: 'Pilot Courier — Save on Shipping with Top Carriers',
+    default: 'Pilot Courier — Compare & Book Shipping Rates Across Canada',
     template: '%s | Pilot Courier',
   },
-  description: 'Compare real-time rates from UPS, FedEx, DHL, Purolator and more. Book shipments, generate labels, and track packages — all in one place.',
-  keywords: ['courier', 'shipping', 'rates', 'UPS', 'FedEx', 'DHL', 'Purolator', 'Canada shipping', 'courier aggregator'],
-  alternates: {
-    canonical: '/',
-  },
+  description:
+    'Compare shipping rates from UPS, FedEx, DHL, Purolator and more. Book shipments, print labels and track parcels in Canada and worldwide with Pilot Courier.',
+  // No site-wide canonical here: a canonical set at the root is inherited by every page that does not
+  // set its own, which would tell search engines that all of them are duplicates of the home page.
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  formatDetection: { telephone: false, email: false, address: false },
   robots: {
     index: true,
     follow: true,
     googleBot: {
       index: true,
       follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
     },
   },
   openGraph: {
-    title: 'Pilot Courier — Save on Shipping',
-    description: 'Compare real-time rates from top carriers. Ship smarter, pay less.',
-    url: siteUrl,
-    siteName: 'Pilot Courier',
     type: 'website',
+    siteName: SITE_NAME,
     locale: 'en_CA',
-    images: [
-      {
-        url: '/images/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Pilot Courier — Save on Shipping with Top Carriers',
-      },
-    ],
+    url: '/',
+    title: 'Pilot Courier — Compare & Book Shipping Rates Across Canada',
+    description: 'Compare shipping rates from top carriers, book, print your label and track your parcel.',
+    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Pilot Courier — Save on Shipping',
-    description: 'Compare real-time rates from top carriers. Ship smarter, pay less.',
-    images: ['/images/og-image.jpg'],
+    title: 'Pilot Courier — Compare & Book Shipping Rates Across Canada',
+    description: 'Compare shipping rates from top carriers, book, print your label and track your parcel.',
+    images: [OG_IMAGE.url],
   },
   icons: {
     icon: '/images/logo.webp',
+    apple: '/images/logo.png',
   },
 };
 
-const organizationJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Pilot Courier',
-  url: siteUrl,
-  logo: `${siteUrl}/images/logo.webp`,
-  description: 'Compare real-time shipping rates from UPS, FedEx, DHL, Purolator and more. Book shipments, generate labels, and track packages.',
-  areaServed: 'CA',
-  sameAs: [],
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0c2461',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-<html lang="en" className={inter.variable}>
+<html lang="en-CA" className={inter.variable}>
         <body className="font-sans antialiased bg-white text-gray-900">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+        <JsonLd graph={[organizationSchema(), websiteSchema(), serviceSchema()]} />
         {children}
         <Toaster
           position="top-right"

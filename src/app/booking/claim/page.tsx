@@ -3,7 +3,7 @@ import ClaimClient from './ClaimClient';
 
 // Private, per-customer page: never indexed, and the referrer is withheld from anything linked from it.
 export const metadata: Metadata = {
-  title: 'Unlock your shipping label — Pilot Courier',
+  title: 'Unlock your shipping label',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 };

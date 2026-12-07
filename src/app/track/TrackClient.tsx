@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { formatDeliveryDate } from '@/lib/rate-display';
@@ -22,6 +23,50 @@ const STATUS_ORDER = STATUS_STEPS.map(s => s.key);
 function getStepIndex(status: string) {
   const idx = STATUS_ORDER.indexOf(status);
   return idx === -1 ? 0 : idx;
+}
+
+/** Plain-text explanation of tracking. Shown on the live page and, server-rendered, as the loading shell. */
+function TrackInfo() {
+  return (
+    <section aria-labelledby="track-help-title" className="mt-10 border-t border-gray-200 pt-8 text-left">
+      <h2 id="track-help-title" className="font-display font-700 text-xl text-brand-navy mb-3">How to track a Pilot Courier shipment</h2>
+      <ol className="list-decimal pl-5 space-y-2 text-gray-600 text-sm leading-relaxed">
+        <li>Find your tracking number in your booking confirmation email. It is also printed on the shipping label under the bar code.</li>
+        <li>Enter it in the box above and press Track, or click the tracking number in the email to open the carrier&apos;s live tracking page directly.</li>
+        <li>Delivery dates shown are carrier estimates, not guarantees.</li>
+      </ol>
+      <p className="mt-4 text-sm text-gray-500">
+        Cannot find your tracking number? See the <Link href="/faq" className="font-semibold text-brand-navy underline hover:text-brand-orange">FAQ</Link> or{' '}
+        <Link href="/contact" className="font-semibold text-brand-navy underline hover:text-brand-orange">contact us</Link>.
+      </p>
+    </section>
+  );
+}
+
+/** Suspense fallback. useSearchParams forces this page to render on the client, so without a real shell the
+ *  server HTML (what search engines and AI crawlers without JavaScript read) would be an empty spinner. */
+function TrackShell() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <div className="bg-hero-gradient pt-28 pb-16 px-4">
+        <div className="max-w-2xl mx-auto text-center">
+          <span className="text-brand-orange text-xs font-bold tracking-widest uppercase mb-3 block">TRACK SHIPMENT</span>
+          <h1 className="font-display font-800 text-3xl sm:text-4xl text-white mb-4">Where&apos;s My Package?</h1>
+          <p className="text-white/70 mb-8">Enter your tracking number to get real-time updates. You can find it in your booking email.</p>
+          <div className="flex gap-3 max-w-lg mx-auto" aria-hidden="true">
+            <div className="relative flex-1">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input disabled tabIndex={-1} placeholder="Enter tracking number..." className="w-full pl-12 pr-4 py-4 bg-white rounded-xl text-gray-900 placeholder:text-gray-400 text-sm font-medium shadow-lg" />
+            </div>
+            <span className="btn-primary px-6 py-4 whitespace-nowrap">Track</span>
+          </div>
+        </div>
+      </div>
+      <div className="max-w-2xl mx-auto px-4 py-12"><TrackInfo /></div>
+      <Footer />
+    </div>
+  );
 }
 
 function TrackPageContent() {
@@ -221,6 +266,8 @@ function TrackPageContent() {
             <p className="text-gray-400 font-medium">Enter a tracking number to see shipment status.</p>
           </div>
         )}
+
+        {!trackingData && !error && <TrackInfo />}
       </div>
 
       <Footer />
@@ -230,14 +277,7 @@ function TrackPageContent() {
 
 export default function TrackClient() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-brand-orange border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-500">Loading...</p>
-        </div>
-      </div>
-    }>
+    <Suspense fallback={<TrackShell />}>
       <TrackPageContent />
     </Suspense>
   );

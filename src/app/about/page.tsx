@@ -2,18 +2,13 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
 import { ArrowRight, MapPin, Gift, Package, Tag, Globe, Star, Compass } from 'lucide-react';
-import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'About Us — Pilot Courier Canada',
-  description: 'Learn about Pilot Courier, Canada\'s shipping rate comparison platform connecting businesses with UPS, FedEx, DHL, Purolator and more.',
-  alternates: { canonical: '/about' },
-  openGraph: {
-    title: 'About Us — Pilot Courier Canada',
-    description: 'Learn about Pilot Courier, Canada\'s shipping rate comparison platform.',
-    url: '/about',
-  },
-};
+const TITLE = 'About Us: A Canadian Courier Since 2007';
+const DESCRIPTION = 'Pilot Courier is a Canadian courier company in Mississauga, Ontario. Learn how it started in 2007 and how it connects you to global carriers.';
+
+export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/about' });
 
 
 // Canada outline SVG (simplified)
@@ -44,6 +39,7 @@ const CanadaMapBg = () => (
 export default function AboutPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#f9f5f0' }}>
+      <JsonLd graph={[webPageSchema({ type: 'AboutPage', path: '/about', name: TITLE, description: DESCRIPTION }), breadcrumbSchema([{ name: 'About', path: '/about' }])]} />
       <Navbar />
 
       {/* ── HERO — warm cream / parchment ─────────────────────────────── */}

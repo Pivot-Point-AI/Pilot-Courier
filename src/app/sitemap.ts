@@ -1,24 +1,12 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
 
-const siteUrl = 'https://pilotcourier.com';
+// Only pages that are indexable and worth landing on. /privacy and /terms are `noindex`, so they are
+// left out (a sitemap URL that says noindex sends search engines a contradiction). No `lastModified`:
+// stamping every URL with "now" teaches crawlers to ignore the field, so it is omitted until a real
+// per-page date exists.
+const PATHS = ['', '/quote', '/how-it-works', '/faq', '/track', '/booking', '/about', '/contact'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = [
-    { path: '', priority: 1, changeFrequency: 'weekly' as const },
-    { path: '/about', priority: 0.7, changeFrequency: 'monthly' as const },
-    { path: '/how-it-works', priority: 0.8, changeFrequency: 'monthly' as const },
-    { path: '/quote', priority: 0.9, changeFrequency: 'weekly' as const },
-    { path: '/booking', priority: 0.9, changeFrequency: 'weekly' as const },
-    { path: '/track', priority: 0.8, changeFrequency: 'weekly' as const },
-    { path: '/contact', priority: 0.6, changeFrequency: 'monthly' as const },
-    { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' as const },
-    { path: '/terms', priority: 0.3, changeFrequency: 'yearly' as const },
-  ];
-
-  return routes.map((route) => ({
-    url: `${siteUrl}${route.path}`,
-    lastModified: new Date(),
-    changeFrequency: route.changeFrequency,
-    priority: route.priority,
-  }));
+  return PATHS.map((path) => ({ url: `${SITE_URL}${path}` }));
 }

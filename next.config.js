@@ -42,7 +42,13 @@ const nextConfig = {
   },
   // The Support page was merged into Contact; keep old links and search results working.
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Signed-in areas are client-rendered layouts that cannot export page metadata, so keep them out of
+      // search results with a header. (They are also disallowed in robots.txt.)
+      { source: '/account/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+    ];
   },
   async redirects() {
     return [{ source: '/support', destination: '/contact', permanent: true }];

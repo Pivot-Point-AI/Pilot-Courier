@@ -1,12 +1,12 @@
 import LegalDocument, { type LegalBlock, type LegalSection } from '@/components/legal/LegalDocument';
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy — Pilot Courier',
-  description: `How Pilot Courier Ltd. collects, uses, shares and protects your personal information, in line with PIPEDA.`,
-  alternates: { canonical: '/privacy' },
-  robots: { index: false, follow: true },
-};
+export const metadata = pageMetadata({
+  title: 'Privacy Policy',
+  description: 'How Pilot Courier Ltd. collects, uses, shares and protects your personal information, in line with PIPEDA.',
+  path: '/privacy',
+  noindex: true,
+});
 
 const p = (text: string): LegalBlock => ({ type: 'p', text });
 const ul = (...items: string[]): LegalBlock => ({ type: 'ul', items });

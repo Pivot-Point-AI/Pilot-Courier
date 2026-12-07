@@ -11,6 +11,7 @@ const footerLinks = {
   company: [
     { href: '/about', label: 'About Us' },
     { href: '/how-it-works', label: 'How It Works' },
+    { href: '/faq', label: 'FAQ' },
     { href: '/contact', label: 'Contact' },
     { href: '/terms', label: 'Terms & Conditions' },
     { href: '/privacy', label: 'Privacy Policy' },

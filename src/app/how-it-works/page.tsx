@@ -2,22 +2,32 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
 import { Package, CreditCard, Truck, ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbSchema, howToSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'How It Works — Pilot Courier Canada',
-  description: 'See how Pilot Courier helps you compare carrier rates, book shipments, generate labels, and track packages in a few simple steps.',
-  alternates: { canonical: '/how-it-works' },
-  openGraph: {
-    title: 'How It Works — Pilot Courier Canada',
-    description: 'Compare carrier rates, book shipments, generate labels, and track packages in a few simple steps.',
-    url: '/how-it-works',
-  },
-};
+const TITLE = 'How It Works: Quote, Book, Track';
+const DESCRIPTION = 'Three steps to ship with Pilot Courier: compare live carrier rates, book and print your label, then track the parcel to delivery.';
+
+export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/how-it-works' });
 
 export default function HowItWorksPage() {
   return (
     <div className="min-h-screen bg-gray-50">
+      <JsonLd
+        graph={[
+          webPageSchema({ path: '/how-it-works', name: TITLE, description: DESCRIPTION }),
+          howToSchema({
+            name: 'How to ship a parcel with Pilot Courier',
+            description: DESCRIPTION,
+            steps: [
+              { name: 'Get an instant quote', text: 'Enter the origin, destination and package weight (dimensions are needed for an accurate rate) and compare live rates from several carriers by price, speed or best value.', path: '/quote' },
+              { name: 'Book and ship', text: 'Choose a service, enter the sender and recipient details, pay securely online and print the shipping label with its tracking number. Arrange a carrier pickup or drop the parcel off yourself.', path: '/booking' },
+              { name: 'Track your shipment', text: 'Use the tracking number in your confirmation email or on the track page to follow the parcel on the carrier\'s live tracking page.', path: '/track' },
+            ],
+          }),
+          breadcrumbSchema([{ name: 'How It Works', path: '/how-it-works' }]),
+        ]}
+      />
       <Navbar />
 
       {/* Hero */}

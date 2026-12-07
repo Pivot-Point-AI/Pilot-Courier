@@ -1,17 +1,17 @@
-import type { Metadata } from 'next';
 import QuoteClient from './QuoteClient';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Get a Shipping Quote — Pilot Courier Canada',
-  description: 'Compare real-time shipping quotes from UPS, FedEx, DHL, Purolator and more carriers in seconds. Find the cheapest rate for your shipment.',
-  alternates: { canonical: '/quote' },
-  openGraph: {
-    title: 'Get a Shipping Quote — Pilot Courier Canada',
-    description: 'Compare real-time shipping quotes from top carriers in seconds.',
-    url: '/quote',
-  },
-};
+const TITLE = 'Compare Shipping Rates: Instant Quote';
+const DESCRIPTION = 'Compare live shipping rates from UPS, FedEx, DHL, Purolator and more in seconds. Enter your route and parcel details to see price and speed side by side.';
+
+export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/quote' });
 
 export default function QuotePage() {
-  return <QuoteClient />;
+  return (
+    <>
+      <JsonLd graph={[webPageSchema({ path: '/quote', name: TITLE, description: DESCRIPTION }), breadcrumbSchema([{ name: 'Get a Quote', path: '/quote' }])]} />
+      <QuoteClient />
+    </>
+  );
 }

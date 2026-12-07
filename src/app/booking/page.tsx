@@ -1,17 +1,17 @@
-import type { Metadata } from 'next';
 import BookingClient from './BookingClient';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Book a Shipment — Pilot Courier Canada',
-  description: 'Book your shipment with UPS, FedEx, DHL, Purolator and more. Get instant rates, generate labels, and schedule pickup in minutes.',
-  alternates: { canonical: '/booking' },
-  openGraph: {
-    title: 'Book a Shipment — Pilot Courier Canada',
-    description: 'Book your shipment with top carriers. Get instant rates, generate labels, and schedule pickup in minutes.',
-    url: '/booking',
-  },
-};
+const TITLE = 'Book a Shipment: Rates, Labels, Pickup';
+const DESCRIPTION = 'Choose a carrier rate, pay securely online and print your shipping label. Arrange a carrier pickup or drop your parcel off yourself.';
+
+export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/booking' });
 
 export default function BookingPage() {
-  return <BookingClient />;
+  return (
+    <>
+      <JsonLd graph={[webPageSchema({ path: '/booking', name: TITLE, description: DESCRIPTION }), breadcrumbSchema([{ name: 'Book a Shipment', path: '/booking' }])]} />
+      <BookingClient />
+    </>
+  );
 }

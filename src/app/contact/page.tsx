@@ -1,17 +1,17 @@
-import type { Metadata } from 'next';
 import ContactClient from './ContactClient';
+import JsonLd from '@/components/seo/JsonLd';
+import { breadcrumbSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Contact Us — Pilot Courier Canada',
-  description: 'Get in touch with the Pilot Courier team for shipping support, billing questions, or partnership inquiries.',
-  alternates: { canonical: '/contact' },
-  openGraph: {
-    title: 'Contact Us — Pilot Courier Canada',
-    description: 'Get in touch with the Pilot Courier team for shipping support, billing questions, or partnership inquiries.',
-    url: '/contact',
-  },
-};
+const TITLE = 'Contact Us: Phone, Email, Support Hours';
+const DESCRIPTION = 'Call, email or message the Pilot Courier team in Mississauga, Ontario for shipping support, billing questions or partnership enquiries.';
+
+export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/contact' });
 
 export default function ContactPage() {
-  return <ContactClient />;
+  return (
+    <>
+      <JsonLd graph={[webPageSchema({ type: 'ContactPage', path: '/contact', name: TITLE, description: DESCRIPTION }), breadcrumbSchema([{ name: 'Contact', path: '/contact' }])]} />
+      <ContactClient />
+    </>
+  );
 }
