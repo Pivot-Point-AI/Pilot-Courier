@@ -13,15 +13,25 @@ export default function Globe({ className = '' }) {
 
     let root;
     let disposed = false;
+    let loading = false;
+    let inView = true;
     let idleHandle;
 
     const init = async () => {
-      const am5 = await import('@amcharts/amcharts5');
-      const am5map = await import('@amcharts/amcharts5/map');
-      const am5themes_Animated = (await import('@amcharts/amcharts5/themes/Animated')).default;
-      const am4geodata_worldLow = (await import('@amcharts/amcharts4-geodata/worldLow')).default;
+      if (loading || root || disposed) return;
+      loading = true;
+      let am5, am5map, am5themes_Animated, am4geodata_worldLow;
+      try {
+        am5 = await import('@amcharts/amcharts5');
+        am5map = await import('@amcharts/amcharts5/map');
+        am5themes_Animated = (await import('@amcharts/amcharts5/themes/Animated')).default;
+        am4geodata_worldLow = (await import('@amcharts/amcharts4-geodata/worldLow')).default;
+      } finally {
+        loading = false;
+      }
 
-      if (disposed) return;
+      // Left the page, hid the tab or scrolled the globe away while the libraries loaded: don't build it
+      if (disposed || root || !inView || document.hidden) return;
 
       root = am5.Root.new(chartRef.current);
       root.setThemes([am5themes_Animated.new(root)]);
@@ -253,20 +263,57 @@ export default function Globe({ className = '' }) {
       chart.appear(1000, 100);
     };
 
-    if (typeof window.requestIdleCallback === 'function') {
-      idleHandle = window.requestIdleCallback(() => init());
-    } else {
-      idleHandle = window.setTimeout(init, 200);
-    }
-
-    return () => {
-      disposed = true;
+    const cancelPending = () => {
+      if (idleHandle === undefined) return;
       if (typeof window.cancelIdleCallback === 'function') {
         window.cancelIdleCallback(idleHandle);
       } else {
         window.clearTimeout(idleHandle);
       }
+      idleHandle = undefined;
+    };
+
+    const schedule = () => {
+      cancelPending();
+      if (typeof window.requestIdleCallback === 'function') {
+        idleHandle = window.requestIdleCallback(() => init());
+      } else {
+        idleHandle = window.setTimeout(init, 200);
+      }
+    };
+
+    // The globe and its pulsing hubs animate forever. Only draw them while the tab is visible and the globe is on
+    // screen: an idle background tab otherwise keeps the CPU/GPU busy for as long as it stays open.
+    const stop = () => {
+      cancelPending();
       root?.dispose();
+      root = undefined;
+    };
+
+    const sync = () => {
+      if (disposed) return;
+      if (inView && !document.hidden) {
+        if (!root) schedule();
+      } else {
+        stop();
+      }
+    };
+
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting;
+          sync();
+        })
+      : null;
+    observer?.observe(chartRef.current);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      stop();
     };
   }, []);
 
