@@ -16,15 +16,15 @@ const DEG = Math.PI / 180;
 // Toronto is the home hub; every route starts there
 const ORIGIN = { name: 'Toronto', lat: 43.65, lon: -79.38 };
 const DESTINATIONS = [
-  { lat: 34.05, lon: -118.24 }, // Los Angeles
-  { lat: -23.55, lon: -46.63 }, // Sao Paulo
-  { lat: 51.51, lon: -0.13 }, // London
-  { lat: -26.2, lon: 28.05 }, // Johannesburg
-  { lat: 25.2, lon: 55.3 }, // Dubai
-  { lat: 19.08, lon: 72.88 }, // Mumbai
-  { lat: 1.35, lon: 103.82 }, // Singapore
-  { lat: 35.68, lon: 139.69 }, // Tokyo
-  { lat: -33.87, lon: 151.21 }, // Sydney
+  { lat: 34.05, lon: -118.24, name: 'Los Angeles' },
+  { lat: -23.55, lon: -46.63, name: 'São Paulo' },
+  { lat: 51.51, lon: -0.13, name: 'London' },
+  { lat: -26.2, lon: 28.05, name: 'Johannesburg' },
+  { lat: 25.2, lon: 55.3, name: 'Dubai' },
+  { lat: 19.08, lon: 72.88, name: 'Mumbai' },
+  { lat: 1.35, lon: 103.82, name: 'Singapore' },
+  { lat: 35.68, lon: 139.69, name: 'Tokyo' },
+  { lat: -33.87, lon: 151.21, name: 'Sydney' },
 ];
 
 const TILT = 24 * DEG; // how far the north pole leans toward the viewer
@@ -100,7 +100,7 @@ export default function Globe({ className = '' }) {
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const landDots = buildLandDots(1.9);
+    const landDots = buildLandDots(1.4);
     const originVec = toVec(ORIGIN.lat, ORIGIN.lon);
     const destVecs = DESTINATIONS.map((d) => toVec(d.lat, d.lon));
     const arcs = DESTINATIONS.map((d) => buildArc(ORIGIN, d));
@@ -237,31 +237,74 @@ export default function Globe({ className = '' }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssSize, cssSize);
 
+      // soft shadow so the globe sits on the photo instead of floating flat against it
+      {
+        const g = ctx.createRadialGradient(c + R * 0.08, c + R * 0.14, R * 0.7, c + R * 0.08, c + R * 0.14, R * 1.6);
+        g.addColorStop(0, 'rgba(4,12,46,0.5)');
+        g.addColorStop(1, 'rgba(4,12,46,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(c + R * 0.08, c + R * 0.14, R * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // atmosphere
       {
-        const g = ctx.createRadialGradient(c, c, R * 0.92, c, c, R * 1.38);
-        g.addColorStop(0, 'rgba(120,170,255,0.55)');
-        g.addColorStop(0.35, 'rgba(110,160,255,0.2)');
+        const g = ctx.createRadialGradient(c, c, R * 0.92, c, c, R * 1.3);
+        g.addColorStop(0, 'rgba(120,175,255,0.6)');
+        g.addColorStop(0.3, 'rgba(110,160,255,0.22)');
         g.addColorStop(1, 'rgba(110,160,255,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(c, c, R * 1.38, 0, Math.PI * 2);
+        ctx.arc(c, c, R * 1.3, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // fine instrument ring around the globe: a hairline circle with degree ticks that creep round slowly
+      {
+        const r0 = R * 1.1;
+        ctx.strokeStyle = 'rgba(210,228,255,0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(c, c, r0, 0, Math.PI * 2);
+        ctx.stroke();
+        const drift = t * 0.012;
+        for (let i = 0; i < 72; i++) {
+          const a = i * 5 * DEG + drift;
+          const major = i % 6 === 0;
+          const len = R * (major ? 0.055 : 0.026);
+          ctx.strokeStyle = `rgba(225,238,255,${major ? 0.55 : 0.28})`;
+          ctx.lineWidth = major ? 1.3 : 0.9;
+          ctx.beginPath();
+          ctx.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0);
+          ctx.lineTo(c + Math.cos(a) * (r0 + len), c + Math.sin(a) * (r0 + len));
+          ctx.stroke();
+        }
       }
 
       drawRing(false, t, c);
 
-      // ocean
+      // ocean: deep blue with light pooling top left and a cool reflected glow along the lower rim
       {
         const g = ctx.createRadialGradient(c - R * 0.35, c - R * 0.4, R * 0.05, c, c, R);
-        g.addColorStop(0, '#4c7fe0');
-        g.addColorStop(0.35, '#2a52b4');
-        g.addColorStop(0.7, '#14307f');
-        g.addColorStop(1, '#0a1a55');
+        g.addColorStop(0, '#5b8ef0');
+        g.addColorStop(0.3, '#2f5cc4');
+        g.addColorStop(0.65, '#16358d');
+        g.addColorStop(1, '#0a1a58');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(c, c, R, 0, Math.PI * 2);
         ctx.fill();
+        const bounce = ctx.createRadialGradient(c + R * 0.45, c + R * 0.55, R * 0.2, c + R * 0.45, c + R * 0.55, R * 0.95);
+        bounce.addColorStop(0, 'rgba(70,190,255,0)');
+        bounce.addColorStop(1, 'rgba(70,190,255,0.22)');
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(c, c, R, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = bounce;
+        ctx.fillRect(c - R, c - R, R * 2, R * 2);
+        ctx.restore();
       }
 
       ctx.save();
@@ -308,7 +351,7 @@ export default function Globe({ className = '' }) {
       const near = Array.from({ length: BUCKETS }, () => []);
       ctx.fillStyle = 'rgba(190,215,255,0.1)';
       ctx.beginPath();
-      const farSize = Math.max(1, R * 0.011);
+      const farSize = Math.max(0.9, R * 0.008);
       for (let i = 0; i < landDots.length; i += 3) {
         view(landDots[i], landDots[i + 1], landDots[i + 2], tmp);
         if (tmp[2] > 0) {
@@ -320,8 +363,8 @@ export default function Globe({ className = '' }) {
       ctx.fill();
       for (let b = 0; b < BUCKETS; b++) {
         const z = (b + 0.5) / BUCKETS;
-        const r = R * (0.0065 + 0.0075 * z);
-        ctx.fillStyle = `rgba(${Math.round(205 + 50 * z)},${Math.round(225 + 28 * z)},255,${(0.3 + 0.7 * Math.pow(z, 0.6)).toFixed(3)})`;
+        const r = R * (0.0042 + 0.0056 * z);
+        ctx.fillStyle = `rgba(${Math.round(190 + 65 * z)},${Math.round(220 + 33 * z)},255,${(0.28 + 0.72 * Math.pow(z, 0.55)).toFixed(3)})`;
         ctx.beginPath();
         const pts = near[b];
         for (let i = 0; i < pts.length; i += 2) {
@@ -360,31 +403,32 @@ export default function Globe({ className = '' }) {
       ctx.lineJoin = 'round';
       const screen = (arc, i, out) => {
         view(arc[i * 3], arc[i * 3 + 1], arc[i * 3 + 2], sample);
-        const vis = sample[2] > 0 || sample[0] * sample[0] + sample[1] * sample[1] > 1;
+        // routes stay on the visible face and melt away toward the edge, so nothing loops off into the sky
+        const edge = Math.sqrt(sample[0] * sample[0] + sample[1] * sample[1]);
+        const fade = Math.min(1, Math.max(0, (sample[2] - 0.02) / 0.3), Math.max(0, (1.0 - edge) / 0.06 + 0.15));
         out[0] = c + sample[0] * R;
         out[1] = c - sample[1] * R;
-        out[2] = vis ? 1 : 0;
-        out[3] = sample[2];
+        out[2] = fade > 0 ? 1 : 0;
+        out[3] = fade;
       };
       const a0 = [0, 0, 0, 0];
       const a1 = [0, 0, 0, 0];
 
-      // base lines
-      ctx.strokeStyle = 'rgba(255,176,96,0.34)';
-      ctx.lineWidth = Math.max(1, R * 0.0085);
-      ctx.beginPath();
+      // base lines: a thin glowing thread under each parcel
+      const thread = Math.max(1, R * 0.007);
+      ctx.lineWidth = thread;
       for (const arc of arcs) {
-        let pen = false;
-        for (let i = 0; i <= ARC_SAMPLES; i++) {
+        for (let i = 0; i < ARC_SAMPLES; i++) {
           screen(arc, i, a0);
-          if (a0[2]) {
-            if (pen) ctx.lineTo(a0[0], a0[1]);
-            else ctx.moveTo(a0[0], a0[1]);
-            pen = true;
-          } else pen = false;
+          screen(arc, i + 1, a1);
+          if (!a0[2] || !a1[2]) continue;
+          ctx.strokeStyle = `rgba(255,184,110,${(0.4 * Math.min(a0[3], a1[3])).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a0[0], a0[1]);
+          ctx.lineTo(a1[0], a1[1]);
+          ctx.stroke();
         }
       }
-      ctx.stroke();
 
       // moving parcels
       arcs.forEach((arc, idx) => {
@@ -400,8 +444,8 @@ export default function Globe({ className = '' }) {
           screen(arc, i + 1, a1);
           if (!a0[2] || !a1[2]) continue;
           const k = Math.max(0, Math.min(1, 1 - (head - (i + 0.5) / ARC_SAMPLES) / COMET_TAIL));
-          ctx.strokeStyle = `rgba(255,205,140,${(0.95 * k * k).toFixed(3)})`;
-          ctx.lineWidth = Math.max(1, R * 0.0085) * (0.7 + 1.5 * k);
+          ctx.strokeStyle = `rgba(255,212,150,${(0.95 * k * k * Math.min(a0[3], a1[3])).toFixed(3)})`;
+          ctx.lineWidth = thread * (0.7 + 1.5 * k);
           ctx.beginPath();
           ctx.moveTo(a0[0], a0[1]);
           ctx.lineTo(a1[0], a1[1]);
@@ -411,11 +455,13 @@ export default function Globe({ className = '' }) {
           screen(arc, Math.min(ARC_SAMPLES, Math.round(head * ARC_SAMPLES)), a0);
           if (a0[2]) {
             const gs = R * 0.16;
+            ctx.globalAlpha = a0[3];
             ctx.drawImage(glow, a0[0] - gs / 2, a0[1] - gs / 2, gs, gs);
             ctx.fillStyle = '#fff';
             ctx.beginPath();
             ctx.arc(a0[0], a0[1], Math.max(1.3, R * 0.014), 0, Math.PI * 2);
             ctx.fill();
+            ctx.globalAlpha = 1;
           }
         }
       });
@@ -444,7 +490,34 @@ export default function Globe({ className = '' }) {
         ctx.globalAlpha = 1;
         return { x, y, fade };
       };
-      destVecs.forEach((v, i) => hub(v, false, i * 0.37));
+      destVecs.forEach((v, i) => {
+        const h = hub(v, false, i * 0.37);
+        if (!h || h.fade < 0.9) return;
+        // small city name beside hubs that face the viewer
+        view(v[0], v[1], v[2], tmp);
+        const a = Math.min(1, (tmp[2] - 0.45) / 0.25);
+        if (a <= 0) return;
+        const fs = Math.max(8.5, R * 0.062);
+        ctx.font = `600 ${fs}px Inter, system-ui, sans-serif`;
+        ctx.textBaseline = 'middle';
+        const text = DESTINATIONS[i].name;
+        const w = ctx.measureText(text).width + fs * 0.9;
+        const ph = fs * 1.55;
+        const lx = h.x + R * 0.045;
+        const ly = h.y - ph / 2;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = 'rgba(7,18,56,0.72)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(lx, ly, w, ph, ph / 2);
+        else ctx.rect(lx, ly, w, ph);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = '#f2f7ff';
+        ctx.fillText(text, lx + fs * 0.45, h.y + 0.5);
+        ctx.globalAlpha = 1;
+      });
       const o = hub(originVec, true, 0);
       if (o && o.fade > 0.6) {
         const fs = Math.max(9, R * 0.075);
