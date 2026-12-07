@@ -100,7 +100,7 @@ function ResetPasswordForm() {
                       className="input-field pr-11"
                       required
                     />
-                    <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                    <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600">
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
@@ -130,7 +130,7 @@ function ResetPasswordForm() {
           )}
 
           <div className="mt-4 text-center">
-            <Link href="/" className="text-xs text-gray-400 hover:text-gray-600">← Back to Home</Link>
+            <Link href="/" className="inline-block py-2 text-xs text-gray-400 hover:text-gray-600">← Back to Home</Link>
           </div>
         </div>
       </div>

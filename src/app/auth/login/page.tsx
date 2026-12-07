@@ -102,7 +102,7 @@ function LoginForm() {
             <div>
               <div className="flex items-center justify-between">
                 <label className="input-label">Password</label>
-                <Link href="/auth/forgot-password" className="text-xs font-semibold text-brand-orange hover:underline">
+                <Link href="/auth/forgot-password" className="inline-block py-2 -my-2 text-xs font-semibold text-brand-orange hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -115,7 +115,7 @@ function LoginForm() {
                   className="input-field pr-11"
                   required
                 />
-                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-gray-600">
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
@@ -129,14 +129,14 @@ function LoginForm() {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-500">
               Don't have an account?{' '}
-              <Link href={`/auth/register${searchParams.get('next') ? `?next=${encodeURIComponent(safeRedirectPath(searchParams.get('next')))}` : ''}`} className="text-brand-orange font-semibold hover:underline">
+              <Link href={`/auth/register${searchParams.get('next') ? `?next=${encodeURIComponent(safeRedirectPath(searchParams.get('next')))}` : ''}`} className="inline-block py-2 text-brand-orange font-semibold hover:underline">
                 Create one free
               </Link>
             </p>
           </div>
 
           <div className="mt-4 text-center">
-            <Link href="/" className="text-xs text-gray-400 hover:text-gray-600">← Back to Home</Link>
+            <Link href="/" className="inline-block py-2 text-xs text-gray-400 hover:text-gray-600">← Back to Home</Link>
           </div>
         </div>
       </div>

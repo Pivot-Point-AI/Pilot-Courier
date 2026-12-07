@@ -70,14 +70,14 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
                 <button
                   type="button"
                   onClick={() => onChange('addressType', 'consumer')}
-                  className={`px-3 py-1 text-xs font-medium transition-colors ${address.addressType !== 'business' ? 'bg-brand-orange text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  className={`px-3 py-2.5 md:py-1 text-xs font-medium transition-colors ${address.addressType !== 'business' ? 'bg-brand-orange text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
                 >
                   Consumer
                 </button>
                 <button
                   type="button"
                   onClick={() => onChange('addressType', 'business')}
-                  className={`px-3 py-1 text-xs font-medium border-l border-gray-300 transition-colors ${address.addressType === 'business' ? 'bg-brand-orange text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
+                  className={`px-3 py-2.5 md:py-1 text-xs font-medium border-l border-gray-300 transition-colors ${address.addressType === 'business' ? 'bg-brand-orange text-white' : 'bg-white text-gray-500 hover:bg-gray-50'}`}
                 >
                   Business
                 </button>

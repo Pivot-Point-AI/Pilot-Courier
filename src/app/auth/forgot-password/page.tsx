@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
               </form>
 
               <div className="mt-6 text-center">
-                <Link href="/auth/login" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-brand-navy">
+                <Link href="/auth/login" className="inline-flex items-center gap-1.5 py-2 text-sm text-gray-500 hover:text-brand-navy">
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
                 </Link>
               </div>
@@ -98,7 +98,7 @@ export default function ForgotPasswordPage() {
           )}
 
           <div className="mt-4 text-center">
-            <Link href="/" className="text-xs text-gray-400 hover:text-gray-600">← Back to Home</Link>
+            <Link href="/" className="inline-block py-2 text-xs text-gray-400 hover:text-gray-600">← Back to Home</Link>
           </div>
         </div>
       </div>

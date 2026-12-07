@@ -2,6 +2,7 @@
 import { isPostalFormatValid } from '@/lib/postal';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { prepareRates, formatDeliveryDate, formatTransit } from '@/lib/rate-display';
@@ -15,6 +16,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { getStripePromise } from './_lib/stripe';
 import { type PkgRow, type ProductRow, mkPkg, mkProduct, DEFAULT_SHIPPER, DEFAULT_RECIPIENT } from './_lib/types';
 import { tidyNumber } from '@/lib/number';
+import { normalizeHsCode } from '@/lib/hs-code';
 import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT, CUSMA_COUNTRIES, isSection232Restricted } from './_lib/constants';
 import { type BookingDraft, type PickupPreference, DRAFT_VERSION, draftKey, pickupPrefKey, readLocal, writeLocal, removeLocal } from './_lib/local-draft';
 import { StepBar } from './_components/StepBar';
@@ -22,6 +24,8 @@ import { ShipmentModeTabs } from './_components/ShipmentModeTabs';
 import { ShipmentDetailsStep } from './_components/ShipmentDetailsStep';
 import { RateCard } from './_components/RateCard';
 import { StripePaymentForm } from './_components/StripePaymentForm';
+import { GuestClaimPanel } from './_components/GuestClaimPanel';
+import { guestFlowAvailable, readGuestSession, writeGuestSession, clearGuestSession, looksLikeEmail } from '@/lib/guest';
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function BookingClient() {
@@ -91,11 +95,61 @@ export default function BookingClient() {
   const [amountDue, setAmountDue] = useState<{ amount: number; currency: string } | null>(null);
   const [trackingNumber, setTrackingNumber] = useState('');
 
+  // Guest checkout. `guestAllowed` is null while the server is asked, then true/false. The server still decides
+  // at booking time; this only chooses between the guest flow and the sign-in page.
+  const [mounted, setMounted] = useState(false);
+  const [guestAllowed, setGuestAllowed] = useState<boolean | null>(null);
+  const [guestToken, setGuestToken] = useState('');
+  const [guestEmail, setGuestEmail] = useState<string | undefined>(undefined);
+  const [guestPhone, setGuestPhone] = useState<string | undefined>(undefined);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [trap, setTrap] = useState(''); // hidden spam-trap field: people never fill it in
+  const [guestError, setGuestError] = useState('');
+  const guestFlow = !isAuthenticated && guestAllowed === true;
+
+  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    if (isAuthenticated) return;
+    let cancelled = false;
+    guestFlowAvailable().then(ok => { if (!cancelled) setGuestAllowed(ok); });
+    return () => { cancelled = true; };
+  }, [isAuthenticated]);
+
+  // Returns a guest to where they were: an unpaid booking goes back to the card form, a paid one to "unlock your label".
+  const resumeGuestBooking = async (hasFreshQuote: boolean) => {
+    const saved = readGuestSession();
+    if (!saved) return;
+    if (!saved.paid && hasFreshQuote) { clearGuestSession(); return; } // a new quote replaces an unpaid booking
+    setCreatedId(saved.shipmentId);
+    setCreatedNumber(saved.shipmentNumber);
+    setGuestToken(saved.token);
+    if (saved.trackingNumber) setTrackingNumber(saved.trackingNumber);
+    if (saved.paid) { setStep(4); return; }
+    try {
+      const { data } = await paymentApi.createStripeIntent(saved.shipmentId, saved.token);
+      setClientSecret(data.clientSecret);
+      setAmountDue({ amount: data.amount, currency: data.currency });
+      setStep(3);
+    } catch (err: any) {
+      if (err?.response?.status === 409) {
+        // The shipment is no longer waiting for payment: the card was charged but the page never heard back.
+        writeGuestSession({ ...saved, paid: true });
+        setStep(4);
+      } else {
+        clearGuestSession();
+        setCreatedId(''); setCreatedNumber(''); setGuestToken('');
+      }
+    }
+  };
+
   useEffect(() => {
     if (!isAuthenticated) {
-      sessionStorage.setItem('pc_redirect_after_login', '/booking');
-      router.push('/auth/login?next=/booking');
-      return;
+      if (guestAllowed === null) return; // still asking the server
+      if (!guestAllowed) {
+        sessionStorage.setItem('pc_redirect_after_login', '/booking');
+        router.push('/auth/login?next=/booking');
+        return;
+      }
     }
 
     // Pre-fill from quote form if coming from quick quote or a resumed saved quote
@@ -210,7 +264,9 @@ export default function BookingClient() {
       
       // Don't auto-advance; let them fill in the full form first
     }
-  }, [isAuthenticated, user]);
+
+    if (!isAuthenticated) void resumeGuestBooking(!!savedRate && rateIsFresh);
+  }, [isAuthenticated, user, guestAllowed]);
 
   
   const updateShipper = (f: string, v: any) => setShipper(p => ({ ...p, [f]: v }));
@@ -269,6 +325,10 @@ export default function BookingClient() {
         for (const p of products) {
           if (!p.description || !p.hsCode || !p.madeIn || !p.unitPrice) {
             toast.error('Please complete all product information (description, HS code, made in, unit price) for customs.');
+            return false;
+          }
+          if (!normalizeHsCode(p.hsCode)) {
+            toast.error(`"${p.hsCode}" is not a valid HS code. Use the format 4901.99 (at least 6 digits).`);
             return false;
           }
         }
@@ -410,6 +470,13 @@ export default function BookingClient() {
 
   const handleBook = async () => {
     if (!selectedRate) { toast.error('Please select a shipping service.'); return; }
+    const contactEmail = (guestEmail ?? shipper.email ?? '').trim();
+    const contactPhone = (guestPhone ?? shipper.phone ?? '').trim();
+    if (guestFlow) {
+      setGuestError('');
+      if (!looksLikeEmail(contactEmail)) { setGuestError('Enter the email address where we should send your receipt.'); return; }
+      if (!acceptTerms) { setGuestError('Please accept the Terms and Privacy Policy to continue.'); return; }
+    }
     setBookLoading(true);
     try {
       const pkgList = quotedPackages().map(p => ({
@@ -432,7 +499,7 @@ export default function BookingClient() {
         products: products.map(p => ({
           quantity: parseFloat(p.quantity) || 1,
           description: p.description,
-          hsCode: p.hsCode,
+          hsCode: normalizeHsCode(p.hsCode) || p.hsCode,
           madeIn: p.madeIn,
           cusma: p.cusma,
           // Always send true when the HS code requires it, even if the checkbox's own state hasn't been touched
@@ -443,15 +510,16 @@ export default function BookingClient() {
         totalValue: invoiceTotal,
       } : undefined;
 
-      const { data: bookData } = await shipmentApi.book({
+      const bookingBody = {
         shipper, recipient,
         parcels: pkgList,
         packagingType,
         customsInvoice,
         selectedRate,
         shipmentType: isInternational ? 'international' : 'domestic',
-        guestEmail: shipper.email,
-        guestPhone: shipper.phone,
+        guestEmail: guestFlow ? contactEmail : shipper.email,
+        guestPhone: guestFlow ? contactPhone : shipper.phone,
+        ...(guestFlow ? { acceptTerms: true, website: trap } : {}),
         pickupDetails: {
           method: pickupMethod,
           location: pickupLocation,
@@ -467,10 +535,21 @@ export default function BookingClient() {
         },
         references: references.filter(r => r.name && r.value).map(r => ({ referenceName: r.name, referenceValue: r.value })),
         notifyRecipient,
-      });
+      };
+      const { data: bookData } = guestFlow ? await shipmentApi.guestBook(bookingBody) : await shipmentApi.book(bookingBody);
 
       setCreatedId(bookData.shipmentId);
       setCreatedNumber(bookData.shipmentNumber);
+      const bookingGuestToken: string | undefined = guestFlow ? (bookData as any).guestToken : undefined;
+      if (bookingGuestToken) {
+        // Shown by the server once. Kept for this tab so a refresh, or a slow card, cannot lose the booking.
+        setGuestToken(bookingGuestToken);
+        writeGuestSession({
+          shipmentId: bookData.shipmentId, shipmentNumber: bookData.shipmentNumber, token: bookingGuestToken,
+          amount: selectedRate.totalCharge, currency: selectedRate.currency, paid: false,
+          contact: { name: shipper.name, email: contactEmail, phone: contactPhone },
+        });
+      }
       if (user?.id) {
         removeLocal(draftKey(user.id));
         if (!savePickupPref) removeLocal(pickupPrefKey(user.id));
@@ -478,9 +557,9 @@ export default function BookingClient() {
           writeLocal(pickupPrefKey(user.id), { location: pickupLocation, instructions: pickupInstructions, readyHour, readyMin, closeHour, closeMin } satisfies PickupPreference);
         }
       }
-      void saveToAddressBook();
+      if (!guestFlow) void saveToAddressBook();
       // Fetch Stripe payment intent
-      const { data: intentData } = await paymentApi.createStripeIntent(bookData.shipmentId);
+      const { data: intentData } = await paymentApi.createStripeIntent(bookData.shipmentId, bookingGuestToken);
       setClientSecret(intentData.clientSecret);
       setAmountDue({ amount: intentData.amount, currency: intentData.currency });
       setStep(3);
@@ -492,7 +571,9 @@ export default function BookingClient() {
         setRates(prepareRates(data.rates));
         if (data.code === 'RATE_UNAVAILABLE') setStep(1);
       }
-      toast.error(data?.message || 'Booking failed. Please try again.');
+      const message = data?.message || 'Booking failed. Please try again.';
+      if (guestFlow) setGuestError(message);
+      toast.error(message);
     } finally {
       setBookLoading(false);
     }
@@ -505,9 +586,13 @@ export default function BookingClient() {
       const { data } = await shipmentApi.confirmPayment(createdId, {
         method: 'stripe',
         transactionId,
-      });
+      }, guestToken || undefined);
       if (data.shipment?.labelBase64) setLabelBase64(data.shipment.labelBase64);
       if (data.shipment?.trackingNumber) setTrackingNumber(data.shipment.trackingNumber);
+      if (guestToken) {
+        const saved = readGuestSession();
+        if (saved) writeGuestSession({ ...saved, paid: true, trackingNumber: data.shipment?.trackingNumber });
+      }
       setStep(4);
       toast.success(data.shipment?.labelBase64 ? 'Payment successful! Label is ready.' : data.message || 'Payment successful!');
     } catch (err: any) {
@@ -526,6 +611,15 @@ export default function BookingClient() {
   };
 
   const totalWeight = quotedPackages().reduce((s, p) => s + (parseFloat(p.weight) || 0), 0);
+
+  // Signed-out visitors wait here while we check whether guest checkout is open, or are sent to sign in.
+  if (mounted && !isAuthenticated && guestAllowed !== true) {
+    return (
+      <div className="min-h-screen bg-[#f5f6f8] flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-brand-orange" aria-label="Loading" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f5f6f8]">
@@ -702,6 +796,46 @@ export default function BookingClient() {
                 </div>
               </div>
 
+              {/* Guest contact details: no account needed to pay */}
+              {guestFlow && (
+                <div className="bg-white border border-gray-200 rounded-lg p-5 space-y-4">
+                  <div>
+                    <p className="font-semibold text-sm text-gray-700">Your contact details</p>
+                    <p className="text-xs text-gray-500 mt-0.5">No account needed to pay. After payment you will set a password to download your label.</p>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="guest-email" className="block text-xs font-medium text-gray-600 mb-1">Email for your receipt</label>
+                      <input id="guest-email" type="email" autoComplete="email" value={guestEmail ?? shipper.email ?? ''} onChange={e => setGuestEmail(e.target.value)}
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-800 focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy" />
+                    </div>
+                    <div>
+                      <label htmlFor="guest-phone" className="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+                      <input id="guest-phone" type="tel" autoComplete="tel" value={guestPhone ?? shipper.phone ?? ''} onChange={e => setGuestPhone(e.target.value)}
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-800 focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy" />
+                    </div>
+                  </div>
+                  {/* Spam trap: invisible to people, tempting to form-filling bots */}
+                  <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+                    <label>Leave this field empty<input type="text" name="url_confirm" tabIndex={-1} autoComplete="off" value={trap} onChange={e => setTrap(e.target.value)} /></label>
+                  </div>
+                  <label className="flex items-start gap-3 cursor-pointer text-sm text-gray-600">
+                    <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} className="mt-0.5 accent-brand-orange" />
+                    <span>
+                      I agree to the{' '}
+                      <Link href="/terms" target="_blank" rel="noopener" className="text-brand-orange hover:underline font-medium">Terms of Service</Link>
+                      {' '}and{' '}
+                      <Link href="/privacy" target="_blank" rel="noopener" className="text-brand-orange hover:underline font-medium">Privacy Policy</Link>.
+                    </span>
+                  </label>
+                  {guestError && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{guestError}</p>}
+                  <p className="text-xs text-gray-400">
+                    Already have an account?{' '}
+                    <Link href="/auth/login?next=/booking" onClick={() => sessionStorage.setItem('pc_redirect_after_login', '/booking')} className="text-brand-navy font-semibold hover:underline">Sign in</Link>
+                  </p>
+                </div>
+              )}
+
               {/* Payment action */}
               <div className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button onClick={() => setStep(1)} className="px-5 py-2 text-sm font-semibold border border-gray-300 rounded text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all bg-white order-2 sm:order-1">
@@ -737,7 +871,31 @@ export default function BookingClient() {
           )}
 
           {/* ── STEP 4: VIEW & PRINT LABEL ───────────────────────────────── */}
-          {step === 4 && (
+          {step === 4 && guestToken && (
+            <div className="max-w-2xl mx-auto space-y-4">
+              <GuestClaimPanel
+                shipmentId={createdId}
+                proof={{ guestToken }}
+                shipmentNumber={createdNumber}
+                trackingNumber={trackingNumber}
+                contact={readGuestSession()?.contact || { name: shipper.name, email: guestEmail ?? shipper.email, phone: guestPhone ?? shipper.phone }}
+              />
+              <div className="text-center">
+                <button
+                  onClick={() => {
+                    if (!isAuthenticated && !window.confirm('Your label is not unlocked yet. You can still unlock it later from the link in your receipt email. Book another shipment now?')) return;
+                    clearGuestSession();
+                    setGuestToken(''); setStep(0); setCreatedId(''); setCreatedNumber(''); setTrackingNumber(''); setLabelBase64(''); setClientSecret('');
+                    setAmountDue(null); setRates([]); setSelectedRate(null); setPackages([mkPkg()]); setAcceptTerms(false);
+                  }}
+                  className="text-sm text-brand-orange hover:underline"
+                >
+                  + Book another shipment
+                </button>
+              </div>
+            </div>
+          )}
+          {step === 4 && !guestToken && (
             <div className="max-w-2xl mx-auto space-y-4">
               <div className="bg-white border border-gray-200 rounded-lg p-8 text-center">
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">

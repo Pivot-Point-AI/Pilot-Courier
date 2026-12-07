@@ -74,7 +74,7 @@ export default function QuoteResultsPage() {
           {/* Back */}
           <button
             onClick={() => router.push('/quote')}
-            className="group inline-flex items-center gap-2 text-gray-500 hover:text-[#1B2B6B] text-sm font-semibold mb-6 pl-1 transition-colors"
+            className="group inline-flex items-center gap-2 py-2 text-gray-500 hover:text-[#1B2B6B] text-sm font-semibold mb-4 md:mb-6 pl-1 transition-colors"
           >
             <span className="flex items-center justify-center w-7 h-7 rounded-full bg-white border border-gray-200 group-hover:border-[#1B2B6B]/30 group-hover:bg-blue-50/60 shadow-sm transition-colors">
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -111,7 +111,7 @@ export default function QuoteResultsPage() {
                 </div>
                 <button
                   onClick={() => router.push('/quote')}
-                  className="px-3.5 py-1.5 text-xs font-semibold border border-gray-200 rounded-lg text-gray-600 bg-white hover:bg-gray-50 hover:border-gray-300 transition-colors"
+                  className="px-3.5 py-2.5 md:py-1.5 text-xs font-semibold border border-gray-200 rounded-lg text-gray-600 bg-white hover:bg-gray-50 hover:border-gray-300 transition-colors"
                 >
                   Edit
                 </button>

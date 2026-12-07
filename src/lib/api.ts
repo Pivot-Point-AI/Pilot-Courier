@@ -63,12 +63,30 @@ export const authApi = {
   deleteSavedQuote: (quoteId: string) => api.delete(`/auth/quotes/${quoteId}`),
 };
 
+// ── Public config ─────────────────────────────────────────────────────────────
+export const configApi = {
+  getPublic: () => api.get<{ success: boolean; guestCheckout: 'off' | 'testers' | 'on' }>('/config/public'),
+};
+
+// A guest's booking token proves they hold that one booking: it can pay for it and claim it, nothing else.
+// It travels in a header, never in a URL.
+const guestHeaders = (guestToken?: string) => (guestToken ? { headers: { 'x-guest-token': guestToken } } : undefined);
+export interface ClaimProof { guestToken?: string; recoveryToken?: string }
+
 // ── Shipments ─────────────────────────────────────────────────────────────────
 export const shipmentApi = {
   getRates: (data: QuoteFormData) => api.post('/shipments/rates', data),
   book: (data: any) => api.post('/shipments/book', data),
-  confirmPayment: (id: string, data: { method: string; transactionId: string }) =>
-    api.post(`/shipments/${id}/confirm-payment`, data),
+  guestBook: (data: any) => api.post<{ success: boolean; shipmentId: string; shipmentNumber: string; guestToken: string }>('/shipments/guest/book', data),
+  confirmPayment: (id: string, data: { method: string; transactionId: string }, guestToken?: string) =>
+    api.post(`/shipments/${id}/confirm-payment`, data, guestHeaders(guestToken)),
+  claim: (id: string, proof: ClaimProof) => api.post(`/shipments/${id}/claim`, {}, {
+    headers: {
+      ...(proof.guestToken ? { 'x-guest-token': proof.guestToken } : {}),
+      ...(proof.recoveryToken ? { 'x-recovery-token': proof.recoveryToken } : {}),
+    },
+  }),
+  downloadDocuments: (id: string) => api.get<{ success: boolean; documents: { name: string; document: string }[] }>(`/shipments/${id}/documents`),
   track: (trackingNumber: string) => api.get(`/shipments/track/${trackingNumber}`),
   cancel: (id: string, reason: string) => api.post(`/shipments/${id}/cancel`, { reason }),
   getMyShipments: (params?: { page?: number; limit?: number; status?: string; excludeStatus?: string; sortBy?: string; search?: string; dateFrom?: string; dateTo?: string }) =>
@@ -79,7 +97,7 @@ export const shipmentApi = {
 
 // ── Payments ──────────────────────────────────────────────────────────────────
 export const paymentApi = {
-  createStripeIntent: (shipmentId: string) => api.post('/payments/stripe/intent', { shipmentId }),
+  createStripeIntent: (shipmentId: string, guestToken?: string) => api.post('/payments/stripe/intent', { shipmentId }, guestHeaders(guestToken)),
   createPayPalOrder: (shipmentId: string) => api.post('/payments/paypal/order', { shipmentId }),
   capturePayPalOrder: (orderId: string, shipmentId: string) =>
     api.post('/payments/paypal/capture', { orderId, shipmentId }),

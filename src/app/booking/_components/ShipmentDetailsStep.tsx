@@ -138,7 +138,7 @@ export function ShipmentDetailsStep(props: {
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
         <h1 className="text-lg font-semibold text-gray-700">Provide Complete Details To Get A Quote</h1>
-        <button onClick={() => router.push('/quote')} className="text-xs text-brand-navy hover:underline self-start sm:self-auto">Switch to Quick Quote ↗</button>
+        <button onClick={() => router.push('/quote')} className="py-2 text-xs text-brand-navy hover:underline self-start sm:self-auto">Switch to Quick Quote ↗</button>
       </div>
 
       {/* Address panels side by side */}
@@ -234,17 +234,17 @@ export function ShipmentDetailsStep(props: {
                 </select>
                 <input type="text" value={pkg.description} onChange={e => updatePkg(pkg.id, 'description', e.target.value)} placeholder="Description" className={inp} />
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={addPkg} title="Add row" className="p-1 text-gray-400 hover:text-brand-navy transition-colors">
+                  <button type="button" onClick={addPkg} title="Add row" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
                     <Plus className="w-3.5 h-3.5" />
                   </button>
-                  <button type="button" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0} title="Same as Above" className="p-1 text-gray-400 hover:text-brand-navy disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed transition-colors">
+                  <button type="button" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0} title="Same as Above" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed transition-colors">
                     <Copy className="w-3.5 h-3.5" />
                   </button>
-                  <button type="button" onClick={() => allTheSame(pkg.id)} title="All the Same" className="p-1 text-gray-400 hover:text-brand-navy transition-colors">
+                  <button type="button" onClick={() => allTheSame(pkg.id)} title="All the Same" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
                     <CopyPlus className="w-3.5 h-3.5" />
                   </button>
                   {packages.length > 1 && (
-                    <button type="button" onClick={() => removePkg(pkg.id)} title="Remove" className="p-1 text-gray-400 hover:text-red-500 transition-colors">
+                    <button type="button" onClick={() => removePkg(pkg.id)} title="Remove" className="p-2.5 md:p-1 text-gray-400 hover:text-red-500 transition-colors">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -263,17 +263,17 @@ export function ShipmentDetailsStep(props: {
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-400 font-mono">Package {String(idx + 1).padStart(2, '0')}</span>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={addPkg} title="Add row" className="p-1 text-gray-400 hover:text-brand-navy transition-colors">
+                    <button type="button" onClick={addPkg} title="Add row" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
                       <Plus className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0} title="Same as Above" className="p-1 text-gray-400 hover:text-brand-navy disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed transition-colors">
+                    <button type="button" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0} title="Same as Above" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed transition-colors">
                       <Copy className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" onClick={() => allTheSame(pkg.id)} title="All the Same" className="p-1 text-gray-400 hover:text-brand-navy transition-colors">
+                    <button type="button" onClick={() => allTheSame(pkg.id)} title="All the Same" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
                       <CopyPlus className="w-3.5 h-3.5" />
                     </button>
                     {packages.length > 1 && (
-                      <button type="button" onClick={() => removePkg(pkg.id)} title="Remove" className="p-1 text-gray-400 hover:text-red-500 transition-colors">
+                      <button type="button" onClick={() => removePkg(pkg.id)} title="Remove" className="p-2.5 md:p-1 text-gray-400 hover:text-red-500 transition-colors">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
@@ -368,7 +368,7 @@ export function ShipmentDetailsStep(props: {
                   <span className="text-xs text-gray-400 font-mono">{String(idx + 1).padStart(2, '0')}.</span>
                   <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" className={`${inp} text-center`} />
                   <input type="text" value={p.description} onChange={e => updateProduct(p.id, 'description', e.target.value)} placeholder="Description" className={inp} />
-                  <input type="text" value={p.hsCode} onChange={e => updateProduct(p.id, 'hsCode', e.target.value)} placeholder="HS Code" className={inp} />
+                  <input type="text" value={p.hsCode} onChange={e => updateProduct(p.id, 'hsCode', e.target.value)} placeholder="HS Code (e.g. 4901.99)" className={inp} />
                   <CountrySelect value={p.madeIn} onChange={code => updateProductMadeIn(p, code)} placeholder="Select" />
                   <input type="checkbox" checked={p.cusma} disabled={!CUSMA_COUNTRIES.includes(p.madeIn)}
                     title={CUSMA_COUNTRIES.includes(p.madeIn) ? undefined : 'CUSMA only applies to goods Made In the US, Canada or Mexico'}
@@ -391,12 +391,12 @@ export function ShipmentDetailsStep(props: {
                   <span className="text-sm text-gray-600 text-center">{productTotal(p).toFixed(2)}</span>
                   <div className="flex items-center gap-1 justify-end">
                     {idx === products.length - 1 && (
-                      <button type="button" onClick={addProduct} title="Add row" className="p-1 text-gray-400 hover:text-brand-navy transition-colors">
+                      <button type="button" onClick={addProduct} title="Add row" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                     )}
                     {products.length > 1 && (
-                      <button type="button" onClick={() => removeProduct(p.id)} title="Remove" className="p-1 text-gray-400 hover:text-red-500 transition-colors">
+                      <button type="button" onClick={() => removeProduct(p.id)} title="Remove" className="p-2.5 md:p-1 text-gray-400 hover:text-red-500 transition-colors">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
@@ -413,12 +413,12 @@ export function ShipmentDetailsStep(props: {
                     <span className="text-xs text-gray-400 font-mono">Product {String(idx + 1).padStart(2, '0')}</span>
                     <div className="flex items-center gap-1">
                       {idx === products.length - 1 && (
-                        <button type="button" onClick={addProduct} title="Add row" className="p-1 text-gray-400 hover:text-brand-navy transition-colors">
+                        <button type="button" onClick={addProduct} title="Add row" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       )}
                       {products.length > 1 && (
-                        <button type="button" onClick={() => removeProduct(p.id)} title="Remove" className="p-1 text-gray-400 hover:text-red-500 transition-colors">
+                        <button type="button" onClick={() => removeProduct(p.id)} title="Remove" className="p-2.5 md:p-1 text-gray-400 hover:text-red-500 transition-colors">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -431,7 +431,7 @@ export function ShipmentDetailsStep(props: {
                     </div>
                     <div>
                       <label className="text-[11px] text-gray-400 block mb-0.5">HS Code{req}</label>
-                      <input type="text" value={p.hsCode} onChange={e => updateProduct(p.id, 'hsCode', e.target.value)} placeholder="HS Code" className={inp} />
+                      <input type="text" value={p.hsCode} onChange={e => updateProduct(p.id, 'hsCode', e.target.value)} placeholder="HS Code (e.g. 4901.99)" className={inp} />
                     </div>
                   </div>
                   <div>
@@ -631,7 +631,7 @@ export function ShipmentDetailsStep(props: {
                         onClick={() => setReferences(references.filter((_, idx) => idx !== i))}
                         title="Remove reference"
                         disabled={references.length <= 1}
-                        className="p-1.5 text-gray-400 hover:text-red-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-400 transition-colors flex-shrink-0"
+                        className="p-2.5 md:p-1.5 text-gray-400 hover:text-red-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-400 transition-colors flex-shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -642,7 +642,7 @@ export function ShipmentDetailsStep(props: {
                   <button
                     type="button"
                     onClick={() => setReferences([...references, { name: '', value: '' }])}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-navy hover:text-brand-orange transition-colors"
+                    className="mt-2 inline-flex items-center gap-1 py-2 text-xs font-semibold text-brand-navy hover:text-brand-orange transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Reference
                   </button>

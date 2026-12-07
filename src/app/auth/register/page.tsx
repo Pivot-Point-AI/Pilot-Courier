@@ -98,7 +98,7 @@ function RegisterForm() {
               <label className="input-label">Password</label>
               <div className="relative">
                 <input type={showPass ? 'text' : 'password'} name="password" value={form.password} onChange={handleChange} placeholder="Min. 8 characters" className="input-field pr-11" required minLength={8} />
-                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400">
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
@@ -126,7 +126,7 @@ function RegisterForm() {
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-500">
               Already have an account?{' '}
-              <Link href={`/auth/login${searchParams.get('next') ? `?next=${encodeURIComponent(safeRedirectPath(searchParams.get('next')))}` : ''}`} className="text-brand-orange font-semibold hover:underline">Sign in</Link>
+              <Link href={`/auth/login${searchParams.get('next') ? `?next=${encodeURIComponent(safeRedirectPath(searchParams.get('next')))}` : ''}`} className="inline-block py-2 text-brand-orange font-semibold hover:underline">Sign in</Link>
             </p>
           </div>
         </div>

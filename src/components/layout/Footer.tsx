@@ -98,10 +98,10 @@ export default function Footer() {
           {/* Company */}
           <div className="order-2 lg:order-none">
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Company</h3>
-            <ul className="space-y-2">
+            <ul className="space-y-0 md:space-y-2">
               {footerLinks.company.map(({ href, label }) => (
                 <li key={label}>
-                  <Link href={href} className="text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
+                  <Link href={href} className="inline-block py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
                 </li>
               ))}
             </ul>
@@ -110,27 +110,27 @@ export default function Footer() {
           {/* Support */}
           <div className="order-4 col-span-2 lg:order-none lg:col-span-1">
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Support</h3>
-            <ul className="space-y-2">
+            <ul className="space-y-0 md:space-y-2">
               {footerLinks.support.map(({ href, label }) => (
                 <li key={label}>
-                  <Link href={href} className="text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
+                  <Link href={href} className="inline-block py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
                 </li>
               ))}
             </ul>
             <div className="mt-4 space-y-1">
-              <a href="tel:6477017778" className="flex items-center gap-2 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />647-701-7778</a>
-              <a href="tel:18882001845" className="flex items-center gap-2 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />1-888-200-1845</a>
-              <a href={COMPANY_MAILTO} className="flex items-start gap-2 text-sm text-gray-600 hover:text-brand-orange transition"><Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" /><span className="break-all">{COMPANY.email}</span></a>
+              <a href="tel:6477017778" className="flex items-center gap-2 py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />647-701-7778</a>
+              <a href="tel:18882001845" className="flex items-center gap-2 py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />1-888-200-1845</a>
+              <a href={COMPANY_MAILTO} className="flex items-start gap-2 py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition"><Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" /><span className="break-all">{COMPANY.email}</span></a>
             </div>
           </div>
 
           {/* Services */}
           <div className="order-3 lg:order-none">
             <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Services</h3>
-            <ul className="space-y-2">
+            <ul className="space-y-0 md:space-y-2">
               {footerLinks.services.map(({ href, label }) => (
                 <li key={label}>
-                  <Link href={href} className="text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
+                  <Link href={href} className="inline-block py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
                 </li>
               ))}
             </ul>
@@ -164,7 +164,7 @@ export default function Footer() {
               { label: 'Terms', href: '/terms' },
               { label: 'Contact', href: '/contact' },
             ].map(({ label, href }) => (
-              <Link key={label} href={href} className="text-sm text-gray-500 hover:text-brand-orange transition">{label}</Link>
+              <Link key={label} href={href} className="inline-block py-2 md:py-0 text-sm text-gray-500 hover:text-brand-orange transition">{label}</Link>
             ))}
           </div>
         </div>

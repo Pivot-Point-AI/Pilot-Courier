@@ -85,14 +85,14 @@ export default function ContactClient() {
                     icon: Phone, label: 'Phone',
                     content: (
                       <>
-                        <a href="tel:6477017778" className="font-semibold text-brand-navy hover:text-brand-orange transition-colors block">647-701-7778</a>
-                        <a href="tel:18882001845" className="font-semibold text-brand-navy hover:text-brand-orange transition-colors block">1-888-200-1845</a>
+                        <a href="tel:6477017778" className="font-semibold text-brand-navy hover:text-brand-orange transition-colors block py-1.5 md:py-0">647-701-7778</a>
+                        <a href="tel:18882001845" className="font-semibold text-brand-navy hover:text-brand-orange transition-colors block py-1.5 md:py-0">1-888-200-1845</a>
                       </>
                     ),
                   },
                   {
                     icon: Mail, label: 'Email',
-                    content: <a href={COMPANY_MAILTO} className="font-semibold text-brand-navy hover:text-brand-orange transition-colors">{COMPANY.email}</a>,
+                    content: <a href={COMPANY_MAILTO} className="inline-block py-1.5 md:py-0 font-semibold text-brand-navy hover:text-brand-orange transition-colors">{COMPANY.email}</a>,
                   },
                   {
                     icon: Clock, label: 'Office Hours',
