@@ -127,7 +127,7 @@ export default function ContactClient() {
                   <div className="text-sm text-amber-800 space-y-1.5">
                     <p className="font-semibold">Please Note:</p>
                     <p>1. This is our Canadian administrative head office for staff only. <strong>Parcels are not accepted at this location.</strong></p>
-                    <p>2. We offer complimentary pickup service. If you&apos;d prefer to drop off yourself, simply Google the nearest drop-off location for the courier being used in your city. Or just give us a call — we&apos;re always happy to help.</p>
+                    <p>2. You can have the carrier pick up from your address, or drop your parcel off yourself at a carrier location. Some carriers charge more for pickup, and the price shown when you get a quote already includes it. Not sure which suits you? Give us a call — we&apos;re always happy to help.</p>
                   </div>
                 </div>
               </div>

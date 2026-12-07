@@ -549,11 +549,11 @@ export function ShipmentDetailsStep(props: {
             {/* Left: Pickup */}
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-medium text-gray-600 mb-2 block">How to Ship?</label>
+                <label className="text-xs font-medium text-gray-600 mb-2 block">How will you ship?</label>
                 <div className="flex gap-4">
                   {[
-                    { val: 'schedule_pickup', label: 'Schedule a Pick Up' },
-                    { val: 'drop_off', label: 'Drop Off at Carrier' },
+                    { val: 'schedule_pickup', label: 'Pick up from my address' },
+                    { val: 'drop_off', label: 'I will drop off at the carrier' },
                   ].map(({ val, label }) => (
                     <label key={val} className="flex items-center gap-1.5 cursor-pointer text-sm text-gray-600">
                       <input type="radio" checked={pickupMethod === val} onChange={() => setPickupMethod(val as any)} className="accent-brand-navy" />
