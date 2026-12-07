@@ -19,9 +19,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
+    if (error.response?.status === 401 && typeof window !== 'undefined' && localStorage.getItem('pc_token')) {
+      // The saved login is no longer valid. Forget it and tell the app (AuthBootstrap), so the page stops
+      // showing signed-in screens whose every call would fail.
       localStorage.removeItem('pc_token');
       localStorage.removeItem('pc_user');
+      window.dispatchEvent(new Event('pc:unauthorized'));
     }
     return Promise.reject(error);
   }
@@ -87,7 +90,7 @@ export const shipmentApi = {
     },
   }),
   downloadDocuments: (id: string) => api.get<{ success: boolean; documents: { name: string; document: string }[] }>(`/shipments/${id}/documents`),
-  track: (trackingNumber: string) => api.get(`/shipments/track/${trackingNumber}`),
+  track: (trackingNumber: string) => api.get(`/shipments/track/${encodeURIComponent(trackingNumber)}`),
   cancel: (id: string, reason: string) => api.post(`/shipments/${id}/cancel`, { reason }),
   getMyShipments: (params?: { page?: number; limit?: number; status?: string; excludeStatus?: string; sortBy?: string; search?: string; dateFrom?: string; dateTo?: string }) =>
     api.get('/shipments/my', { params }),
@@ -185,6 +188,7 @@ export interface Rate {
   tariffPrice?: number;
   currency: string;
   transitDays: number | null; // null = the carrier gave no transit time
+  transitDaysUnit?: 'business' | 'calendar'; // calendar = counted from the carrier's delivery date
   estimatedDelivery?: string;
   mode?: number;
   dropOffOnly?: boolean; // FedEx: a carrier pickup cannot be arranged, the parcel must be dropped off

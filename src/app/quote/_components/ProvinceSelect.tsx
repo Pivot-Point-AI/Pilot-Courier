@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
+import { useListboxNav, ACTIVE_UNLESS_SELECTED } from '@/lib/use-listbox-nav';
 
 // ── Province Select ───────────────────────────────────────────────────────────
 export function ProvinceSelect({ value, onChange, options, placeholder = 'Select province / state' }: {
@@ -13,6 +14,8 @@ export function ProvinceSelect({ value, onChange, options, placeholder = 'Select
   const [search, setSearch] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   const selected = options.find(o => o.value.toLowerCase() === value.toLowerCase() || o.label.toLowerCase() === value.toLowerCase());
   // Short codes (ON, CA) are useful beside the name; long district codes (MUL, ABC) are not, so show names only.
@@ -31,8 +34,14 @@ export function ProvinceSelect({ value, onChange, options, placeholder = 'Select
   }, []);
 
   useEffect(() => {
-    if (open) { setSearch(''); setTimeout(() => searchRef.current?.focus(), 50); }
+    if (open) setSearch('');
   }, [open]);
+
+  const nav = useListboxNav({
+    panelOpen: open, close: () => setOpen(false), count: filtered.length,
+    selectedIndex: filtered.findIndex(o => o.value.toLowerCase() === value.toLowerCase()), search,
+    onChoose: i => onChange(filtered[i].value), btnRef, inputRef: searchRef, listRef,
+  });
 
   if (options.length === 0) {
     return (
@@ -49,8 +58,11 @@ export function ProvinceSelect({ value, onChange, options, placeholder = 'Select
   return (
     <div className="relative" ref={ref}>
       <button
+        ref={btnRef}
         type="button"
         onClick={() => setOpen(o => !o)}
+        onKeyDown={e => nav.onButtonKeyDown(e, () => setOpen(true))}
+        aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? nav.listId : undefined}
         className="w-full flex items-center justify-between border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50/60 hover:border-[#1B2B6B] focus:outline-none focus:border-[#1B2B6B] focus:bg-white focus:ring-2 focus:ring-[#1B2B6B]/10 transition-colors"
       >
         <span className={selected || value ? 'text-gray-800' : 'text-gray-400'}>
@@ -68,21 +80,25 @@ export function ProvinceSelect({ value, onChange, options, placeholder = 'Select
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
+                onKeyDown={nav.onInputKeyDown}
+                role="combobox" aria-expanded aria-controls={nav.listId} aria-autocomplete="list" aria-label="Search province or state"
+                aria-activedescendant={filtered.length ? nav.optionId(nav.active) : undefined} autoComplete="off"
                 placeholder="Search..."
                 className="bg-transparent text-sm w-full focus:outline-none text-gray-700 placeholder-gray-400"
               />
             </div>
           </div>
-          <ul className="max-h-52 overflow-y-auto py-1">
+          <ul ref={listRef} id={nav.listId} role="listbox" aria-label="Provinces and states" className="max-h-52 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-gray-400 text-center">No results</li>
-            ) : filtered.map(o => (
+              <li role="presentation" className="px-3 py-2 text-sm text-gray-400 text-center">No results</li>
+            ) : filtered.map((o, i) => (
               <li
                 key={o.value}
-                onMouseDown={() => { onChange(o.value); setOpen(false); }}
+                id={nav.optionId(i)} role="option" aria-selected={o.value.toLowerCase() === value.toLowerCase()}
+                onMouseDown={e => { e.preventDefault(); nav.choose(i); }}
                 className={`flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition-colors ${
                   o.value.toLowerCase() === value.toLowerCase() ? 'bg-[#1B2B6B] text-white' : 'text-gray-700 hover:bg-gray-50'
-                }`}
+                } ${ACTIVE_UNLESS_SELECTED(i === nav.active, o.value.toLowerCase() === value.toLowerCase())}`}
               >
                 {showCodes && <span className="font-mono text-xs opacity-60 w-6">{o.value}</span>}
                 <span>{o.label}</span>

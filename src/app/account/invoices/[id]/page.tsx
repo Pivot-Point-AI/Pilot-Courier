@@ -84,7 +84,7 @@ export default function InvoiceDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             <div>
               <p className="text-xs font-semibold text-gray-700 mb-1">Invoice Total</p>
-              <p className="text-sm text-gray-600">${amt.toFixed(2)} {shipment.payment?.currency || 'CAD'}</p>
+              <p className="text-sm text-gray-600">${amt.toFixed(2)} {shipment.payment?.currency || ''}</p>
             </div>
             <div>
               <p className="text-xs font-semibold text-gray-700 mb-1">Invoice Paid Amount</p>

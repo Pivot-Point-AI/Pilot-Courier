@@ -198,7 +198,7 @@ export default function MobileHome() {
                 <Link
                   key={c.logo}
                   href="/quote"
-                  aria-label={`${c.name || 'UPS'} from $${c.price}, save ${c.save}`}
+                  aria-label={`${c.name || 'UPS'} illustrative example from $${c.price}, save ${c.save}, not a live quote`}
                   className="flex flex-col items-center rounded-xl bg-white px-1.5 pb-2 pt-2.5 text-center shadow-lg shadow-black/20"
                 >
                   <div className="flex h-8 w-full items-center justify-center gap-1">
@@ -230,6 +230,7 @@ export default function MobileHome() {
               );
             })}
           </div>
+          <p className="mt-2 text-center text-[11px] text-white/70">Illustrative example, not a live quote.</p>
 
           <ul className="mt-5 grid grid-cols-3 gap-2 text-[11.5px] font-semibold leading-tight">
             <li className="flex items-center gap-2"><Globe2 className="h-7 w-7 shrink-0" strokeWidth={1.5} />Fast Delivery Worldwide</li>

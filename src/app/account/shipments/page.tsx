@@ -10,6 +10,7 @@ import {
   RotateCw, Link2, Package,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { torontoDate } from '@/lib/dates';
 
 // ─── Status config ────────────────────────────────────────────────────────────
 const STATUS_BADGE: Record<string, string> = {
@@ -87,9 +88,9 @@ export default function HistoryTrackingPage() {
   // Filters
   const [dateFrom, setDateFrom] = useState(() => {
     const d = new Date(); d.setDate(d.getDate() - 45);
-    return d.toISOString().split('T')[0];
+    return torontoDate(d);
   });
-  const [dateTo, setDateTo] = useState(new Date().toISOString().split('T')[0]);
+  const [dateTo, setDateTo] = useState(torontoDate());
   const [statusFilter, setStatusFilter] = useState('');
   const [trackingSearch, setTrackingSearch] = useState('');
   const [referenceSearch, setReferenceSearch] = useState('');
@@ -142,8 +143,8 @@ export default function HistoryTrackingPage() {
   const handleSearch = () => { setPage(1); loadShipments(); };
   const handleReset = () => {
     const d = new Date(); d.setDate(d.getDate() - 45);
-    setDateFrom(d.toISOString().split('T')[0]);
-    setDateTo(new Date().toISOString().split('T')[0]);
+    setDateFrom(torontoDate(d));
+    setDateTo(torontoDate());
     setStatusFilter(''); setTrackingSearch(''); setReferenceSearch('');
     setShipFromTo(''); setIncludeCancelled(false); setSortBy('createdAt_desc');
     setPerPage(20); setPage(1);

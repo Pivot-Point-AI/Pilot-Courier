@@ -6,6 +6,7 @@ import { FREIGHT_CLASSES } from '../../quote/_lib/constants';
 import { PACKAGING_TYPES, MAX_PACKAGES, TAX_TYPES, HOURS, MINS, PICKUP_LOCS, CUSMA_COUNTRIES, isSection232Restricted, METAL_PERCENT_OPTIONS } from '../_lib/constants';
 import type { PkgRow, ProductRow } from '../_lib/types';
 import { volumetricWeight } from '@/lib/dim-weight';
+import { torontoDate } from '@/lib/dates';
 import { inp, lbl, req } from './styles';
 import { AddressPanel } from './AddressPanel';
 import { CountrySelect } from './CountrySelect';
@@ -46,6 +47,8 @@ export function ShipmentDetailsStep(props: {
   updatePkg: (id: string, field: keyof PkgRow, value: any) => void;
 
   products: ProductRow[];
+  /** Customs product lines that failed validation, by row id. */
+  productErrors?: Record<string, { quantity?: string; unitPrice?: string }>;
   updateProduct: (id: string, field: keyof ProductRow, value: any) => void;
   addProduct: () => void; removeProduct: (id: string) => void;
   productTotal: (row: ProductRow) => number; invoiceTotal: number;
@@ -75,7 +78,7 @@ export function ShipmentDetailsStep(props: {
     saveShipperToBook, setSaveShipperToBook, saveRecipientToBook, setSaveRecipientToBook, notifyRecipient, setNotifyRecipient,
     packages, setPackages, packagingType, setPackagingType, dimUnit, setDimUnit, weightUnit, setWeightUnit,
     addPkg, sameAsAbove, allTheSame, removePkg, updatePkg,
-    products, updateProduct, addProduct, removeProduct, productTotal, invoiceTotal,
+    products, productErrors, updateProduct, addProduct, removeProduct, productTotal, invoiceTotal,
     taxType, setTaxType, invoiceCurrency, setInvoiceCurrency,
     pickupMethod, setPickupMethod, pickupDate, setPickupDate, pickupLocation, setPickupLocation,
     pickupInstructions, setPickupInstructions, readyHour, setReadyHour, readyMin, setReadyMin,
@@ -366,7 +369,7 @@ export function ShipmentDetailsStep(props: {
               {products.map((p, idx) => (
                 <div key={p.id} className={`grid ${productGrid} items-center rounded-md px-1 py-1 hover:bg-gray-50/80 transition-colors`}>
                   <span className="text-xs text-gray-400 font-mono">{String(idx + 1).padStart(2, '0')}.</span>
-                  <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" className={`${inp} text-center`} />
+                  <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" aria-invalid={!!productErrors?.[p.id]?.quantity} className={`${inp} text-center ${productErrors?.[p.id]?.quantity ? 'border-red-500 ring-1 ring-red-300' : ''}`} />
                   <input type="text" value={p.description} onChange={e => updateProduct(p.id, 'description', e.target.value)} placeholder="Description" className={inp} />
                   <input type="text" value={p.hsCode} onChange={e => updateProduct(p.id, 'hsCode', e.target.value)} placeholder="HS Code (e.g. 4901.99)" className={inp} />
                   <CountrySelect value={p.madeIn} onChange={code => updateProductMadeIn(p, code)} placeholder="Select" />
@@ -387,7 +390,7 @@ export function ShipmentDetailsStep(props: {
                         }} className="w-4 h-4 accent-brand-navy justify-self-center cursor-pointer" />
                     );
                   })()}
-                  <input type="number" value={p.unitPrice} onChange={e => updateProduct(p.id, 'unitPrice', e.target.value)} min="0" step="0.01" className={`${inp} text-center`} />
+                  <input type="number" value={p.unitPrice} onChange={e => updateProduct(p.id, 'unitPrice', e.target.value)} min="0" step="0.01" aria-invalid={!!productErrors?.[p.id]?.unitPrice} className={`${inp} text-center ${productErrors?.[p.id]?.unitPrice ? 'border-red-500 ring-1 ring-red-300' : ''}`} />
                   <span className="text-sm text-gray-600 text-center">{productTotal(p).toFixed(2)}</span>
                   <div className="flex items-center gap-1 justify-end">
                     {idx === products.length - 1 && (
@@ -427,7 +430,7 @@ export function ShipmentDetailsStep(props: {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="text-[11px] text-gray-400 block mb-0.5">Quantity{req}</label>
-                      <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" className={`${inp} text-center`} />
+                      <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" aria-invalid={!!productErrors?.[p.id]?.quantity} className={`${inp} text-center ${productErrors?.[p.id]?.quantity ? 'border-red-500 ring-1 ring-red-300' : ''}`} />
                     </div>
                     <div>
                       <label className="text-[11px] text-gray-400 block mb-0.5">HS Code{req}</label>
@@ -467,7 +470,7 @@ export function ShipmentDetailsStep(props: {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="text-[11px] text-gray-400 block mb-0.5">Unit Price${req}</label>
-                      <input type="number" value={p.unitPrice} onChange={e => updateProduct(p.id, 'unitPrice', e.target.value)} min="0" step="0.01" className={`${inp} text-center`} />
+                      <input type="number" value={p.unitPrice} onChange={e => updateProduct(p.id, 'unitPrice', e.target.value)} min="0" step="0.01" aria-invalid={!!productErrors?.[p.id]?.unitPrice} className={`${inp} text-center ${productErrors?.[p.id]?.unitPrice ? 'border-red-500 ring-1 ring-red-300' : ''}`} />
                     </div>
                     <div>
                       <label className="text-[11px] text-gray-400 block mb-0.5">Total$</label>
@@ -478,6 +481,15 @@ export function ShipmentDetailsStep(props: {
               ))}
             </div>
           </div>
+
+          {productErrors && Object.keys(productErrors).length > 0 && (
+            <div role="alert" className="mx-4 mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 space-y-0.5">
+              {products.map((p, idx) => {
+                const e = productErrors[p.id];
+                return e ? <p key={p.id}>Product {idx + 1}: {[e.quantity, e.unitPrice].filter(Boolean).join(' ')}</p> : null;
+              })}
+            </div>
+          )}
 
           {/* Tax ID + total — kept outside the overflow-x-auto table wrapper above so its
               dropdowns aren't clipped by that container's forced vertical overflow */}
@@ -566,7 +578,7 @@ export function ShipmentDetailsStep(props: {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className={lbl}>Pick Up Date</label>
-                  <input type="date" value={pickupDate} onChange={e => setPickupDate(e.target.value)} className={inp} min={new Date().toISOString().split('T')[0]} />
+                  <input type="date" value={pickupDate} onChange={e => setPickupDate(e.target.value)} className={inp} min={torontoDate()} />
                 </div>
                 {pickupMethod === 'schedule_pickup' && (
                   <div>

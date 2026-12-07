@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Search } from 'lucide-react';
 import { ALL_COUNTRIES } from '../_lib/constants';
+import { useListboxNav, ACTIVE_UNLESS_SELECTED } from '@/lib/use-listbox-nav';
 
 export function CountrySelect({ value, onChange, placeholder = 'Select country', className = '' }: {
   value: string; onChange: (code: string) => void; placeholder?: string; className?: string;
@@ -31,7 +32,14 @@ export function CountrySelect({ value, onChange, placeholder = 'Select country',
     return () => document.removeEventListener('mousedown', h);
   }, []);
 
-  useEffect(() => { if (open) { setSearch(''); setTimeout(() => searchRef.current?.focus(), 50); } }, [open]);
+  useEffect(() => { if (open) setSearch(''); }, [open]);
+
+  const listRef = useRef<HTMLUListElement>(null);
+  const nav = useListboxNav({
+    panelOpen: open && !!pos, close: () => setOpen(false), count: filtered.length,
+    selectedIndex: filtered.findIndex(c => c.code === value), search,
+    onChoose: i => onChange(filtered[i].code), btnRef, inputRef: searchRef, listRef,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +55,8 @@ export function CountrySelect({ value, onChange, placeholder = 'Select country',
 
   return (
     <div className={`relative ${className}`} ref={rootRef}>
-      <button ref={btnRef} type="button" onClick={() => setOpen(o => !o)}
+      <button ref={btnRef} type="button" onClick={() => setOpen(o => !o)} onKeyDown={e => nav.onButtonKeyDown(e, () => setOpen(true))}
+        aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? nav.listId : undefined}
         className={`w-full flex items-center justify-between gap-1 border rounded px-2.5 py-1.5 text-sm bg-white hover:border-brand-navy focus:outline-none focus:border-brand-navy focus:ring-1 focus:ring-brand-navy/20 transition-colors ${open ? 'border-brand-navy ring-1 ring-brand-navy/20' : 'border-gray-300'}`}>
         <span className={`truncate min-w-0 ${selected ? 'text-gray-800' : 'text-gray-300'}`}>{selected ? selected.name : placeholder}</span>
         <ChevronDown className={`w-4 h-4 text-gray-400 flex-shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -58,16 +67,19 @@ export function CountrySelect({ value, onChange, placeholder = 'Select country',
           <div className="p-2 border-b border-gray-100">
             <div className="flex items-center gap-2 bg-gray-50 rounded px-2 py-1.5">
               <Search className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-              <input ref={searchRef} type="text" value={search} onChange={e => setSearch(e.target.value)}
+              <input ref={searchRef} type="text" value={search} onChange={e => setSearch(e.target.value)} onKeyDown={nav.onInputKeyDown}
+                role="combobox" aria-expanded aria-controls={nav.listId} aria-autocomplete="list" aria-label="Search country"
+                aria-activedescendant={filtered.length ? nav.optionId(nav.active) : undefined} autoComplete="off"
                 placeholder="Search country..." className="bg-transparent text-sm w-full focus:outline-none text-gray-700 placeholder-gray-400" />
             </div>
           </div>
-          <ul className="max-h-52 overflow-y-auto py-1">
+          <ul ref={listRef} id={nav.listId} role="listbox" aria-label="Countries" className="max-h-52 overflow-y-auto py-1">
             {filtered.length === 0
-              ? <li className="px-3 py-2 text-sm text-gray-400 text-center">No results</li>
-              : filtered.map(c => (
-                <li key={c.code} onMouseDown={() => { onChange(c.code); setOpen(false); }}
-                  className={`flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition-colors ${c.code === value ? 'bg-brand-navy text-white' : 'text-gray-700 hover:bg-gray-50'}`}>
+              ? <li role="presentation" className="px-3 py-2 text-sm text-gray-400 text-center">No results</li>
+              : filtered.map((c, i) => (
+                <li key={c.code} id={nav.optionId(i)} role="option" aria-selected={c.code === value}
+                  onMouseDown={e => { e.preventDefault(); nav.choose(i); }}
+                  className={`flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition-colors ${c.code === value ? 'bg-brand-navy text-white' : 'text-gray-700 hover:bg-gray-50'} ${ACTIVE_UNLESS_SELECTED(i === nav.active, c.code === value)}`}>
                   <span className="font-mono text-xs opacity-60 w-6">{c.code}</span>
                   <span>{c.name}</span>
                 </li>

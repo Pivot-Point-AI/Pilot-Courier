@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/seo';
 
 // Private or per-user pages. Login/register are NOT listed here: they must stay crawlable so their
 // `noindex` is seen (a blocked page can still be indexed as a bare URL if something links to it).
-const PRIVATE_PATHS = ['/admin', '/account', '/booking/claim', '/booking/success', '/quote/results', '/api/'];
+const PRIVATE_PATHS = ['/admin', '/account', '/booking/claim', '/quote/results', '/api/'];
 
 // AI search and assistant crawlers are named explicitly so the intent is unambiguous: public pages may
 // be read, cited and used to answer questions about shipping with Pilot Courier. A crawler that has its

@@ -1,6 +1,7 @@
 'use client';
 import { create } from 'zustand';
 import { authApi } from './api';
+import { clearBrowserSession, clearLogin } from './session-cleanup';
 
 interface User {
   id: string;
@@ -17,17 +18,22 @@ interface AuthState {
   token: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  /** False until the saved login (if any) has been checked with the server, so pages do not act on a half-loaded user. */
+  authReady: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (data: any) => Promise<void>;
   logout: () => void;
+  /** The server rejected the login (expired or removed): forget it, keep the person's drafts. */
+  handleUnauthorized: () => void;
   fetchMe: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: typeof window !== 'undefined' ? localStorage.getItem('pc_token') : null,
   isLoading: false,
   isAuthenticated: typeof window !== 'undefined' ? !!localStorage.getItem('pc_token') : false,
+  authReady: false,
 
   login: async (email, password) => {
     set({ isLoading: true });
@@ -55,18 +61,23 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: () => {
-    localStorage.removeItem('pc_token');
-    localStorage.removeItem('pc_user');
-    set({ user: null, token: null, isAuthenticated: false });
+    clearBrowserSession();
+    set({ user: null, token: null, isAuthenticated: false, authReady: true });
+  },
+
+  handleUnauthorized: () => {
+    clearLogin();
+    set({ user: null, token: null, isAuthenticated: false, authReady: true });
   },
 
   fetchMe: async () => {
     try {
       const { data } = await authApi.getMe();
-      set({ user: data.user, isAuthenticated: true });
-    } catch {
-      localStorage.removeItem('pc_token');
-      set({ user: null, isAuthenticated: false });
+      set({ user: data.user, isAuthenticated: true, authReady: true });
+    } catch (err: any) {
+      // Only a rejected login ends the session. A network hiccup must not sign anyone out.
+      if (err?.response?.status === 401) get().handleUnauthorized();
+      else set({ authReady: true });
     }
   },
 }));

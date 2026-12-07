@@ -209,7 +209,7 @@ export default function QuoteResultsPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {rate.isCheapest && (
                             <span className="bg-green-50 text-green-700 ring-1 ring-inset ring-green-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                              Best Value · Cheapest in {rate.currency}
+                              Best Value · Cheapest{rate.currency ? ` in ${rate.currency}` : ''}
                             </span>
                           )}
                           {rate.isFastest && (
@@ -226,7 +226,7 @@ export default function QuoteResultsPage() {
                       <Clock className="w-4 h-4 text-gray-300 shrink-0" />
                       <div>
                         <p className="text-sm font-semibold text-gray-700">
-                          {formatTransit(rate.transitDays, rate.serviceName) ?? (rate.estimatedDelivery ? 'Estimated delivery' : 'Delivery time not provided')}
+                          {formatTransit(rate.transitDays, rate.serviceName, rate.transitDaysUnit) ?? (rate.estimatedDelivery ? 'Estimated delivery' : 'Delivery time not provided')}
                         </p>
                         {rate.estimatedDelivery && (
                           <p className="text-xs text-gray-400">

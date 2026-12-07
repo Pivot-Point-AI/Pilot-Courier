@@ -7,6 +7,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { prepareRates, formatDeliveryDate, formatTransit } from '@/lib/rate-display';
 import { shipmentApi, paymentApi, authApi } from '@/lib/api';
+import { torontoDate } from '@/lib/dates';
 import type { Rate, Address } from '@/lib/api';
 import { Loader2, CheckCircle2, Download, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -94,6 +95,12 @@ export default function BookingClient() {
   const [clientSecret, setClientSecret] = useState('');
   const [amountDue, setAmountDue] = useState<{ amount: number; currency: string } | null>(null);
   const [trackingNumber, setTrackingNumber] = useState('');
+  // Card payment. `paymentTxId` is set the moment Stripe reports the card charged; from then on the
+  // booking must never be replaced or paid again, only confirmed (confirm-payment is safe to repeat).
+  const [paymentTxId, setPaymentTxId] = useState('');
+  const [confirmFailed, setConfirmFailed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [shipmentStatus, setShipmentStatus] = useState('');
 
   // Guest checkout. `guestAllowed` is null while the server is asked, then true/false. The server still decides
   // at booking time; this only chooses between the guest flow and the sign-in page.
@@ -237,8 +244,7 @@ export default function BookingClient() {
     }
 
     // Default pickup date to today
-    const today = new Date().toISOString().split('T')[0];
-    setPickupDate(today);
+    setPickupDate(torontoDate());
 
     if (user?.id) {
       const pref = readLocal<PickupPreference>(pickupPrefKey(user.id));
@@ -288,15 +294,18 @@ export default function BookingClient() {
   const removePkg = (id: string) => setPackages(p => p.length > 1 ? p.filter(pkg => pkg.id !== id) : p);
   const isInternational = !!shipper.country && !!recipient.country && shipper.country !== recipient.country;
 
-  const updateProduct = (id: string, field: keyof ProductRow, value: any) =>
+  const [productErrors, setProductErrors] = useState<Record<string, { quantity?: string; unitPrice?: string }>>({});
+  const updateProduct = (id: string, field: keyof ProductRow, value: any) => {
+    setProductErrors(prev => (prev[id] ? Object.fromEntries(Object.entries(prev).filter(([k]) => k !== id)) : prev));
     setProducts(p => p.map(row => row.id === id ? {
       ...row, [field]: value,
       // CUSMA only applies to goods Made In US/CA/MX; changing to any other origin clears a stale claim
       ...(field === 'madeIn' && !CUSMA_COUNTRIES.includes(value) ? { cusma: false } : {}),
     } : row));
+  };
   const addProduct = () => setProducts(p => [...p, mkProduct(shipper.country)]);
   const removeProduct = (id: string) => setProducts(p => p.length > 1 ? p.filter(row => row.id !== id) : p);
-  const productTotal = (row: ProductRow) => (parseFloat(row.quantity) || 0) * (parseFloat(row.unitPrice) || 0);
+  const productTotal = (row: ProductRow) => (Number(row.quantity) || 0) * (Number(row.unitPrice) || 0);
   const invoiceTotal = products.reduce((sum, row) => sum + productTotal(row), 0);
 
   const swapAddresses = () => {
@@ -316,19 +325,37 @@ export default function BookingClient() {
       if (!(recipient as any)[f]) { toast.error(`Shipping To: ${f.replace(/([A-Z])/g, ' $1').toLowerCase()} is required`); return false; }
     }
     if (packagingType !== 'Envelope') {
-      const first = packages[0];
-      if (!first.weight || !first.length || !first.width || !first.height) {
-        toast.error('Please complete package dimensions and weight for at least one package.');
-        return false;
+      // Every package row is booked, so every row needs real measurements (not only the first).
+      for (const [i, pkg] of packages.entries()) {
+        const complete = [pkg.weight, pkg.length, pkg.width, pkg.height].every(v => v.trim() !== '' && Number.isFinite(Number(v)) && Number(v) > 0);
+        if (!complete) {
+          toast.error(packages.length > 1 ? `Package ${i + 1}: please enter a weight and length, width and height greater than zero.` : 'Please complete package dimensions and weight.');
+          return false;
+        }
       }
       if (isInternational) {
+        // Customs lines: check EVERY product, collect all problems so they can be shown together.
+        const errors: Record<string, { quantity?: string; unitPrice?: string }> = {};
         for (const p of products) {
-          if (!p.description || !p.hsCode || !p.madeIn || !p.unitPrice) {
-            toast.error('Please complete all product information (description, HS code, made in, unit price) for customs.');
+          const e: { quantity?: string; unitPrice?: string } = {};
+          const qty = p.quantity.trim() === '' ? NaN : Number(p.quantity);
+          if (!Number.isInteger(qty) || qty < 1) e.quantity = 'Quantity must be a whole number, 1 or more.';
+          const price = p.unitPrice.trim() === '' ? NaN : Number(p.unitPrice);
+          if (!Number.isFinite(price) || price < 0) e.unitPrice = 'Unit price must be a number, 0 or more.';
+          if (e.quantity || e.unitPrice) errors[p.id] = e;
+        }
+        setProductErrors(errors);
+        if (Object.keys(errors).length) {
+          toast.error('Please correct the highlighted product quantity or unit price.');
+          return false;
+        }
+        for (const [i, p] of products.entries()) {
+          if (!p.description.trim() || !p.hsCode || !p.madeIn) {
+            toast.error(`Product ${i + 1}: please complete description, HS code and made in for customs.`);
             return false;
           }
           if (!normalizeHsCode(p.hsCode)) {
-            toast.error(`"${p.hsCode}" is not a valid HS code. Use the format 4901.99 (at least 6 digits).`);
+            toast.error(`Product ${i + 1}: "${p.hsCode}" is not a valid HS code. Use the format 4901.99 (at least 6 digits).`);
             return false;
           }
         }
@@ -416,7 +443,7 @@ export default function BookingClient() {
   };
 
   const handleSaveDraft = () => {
-    if (!user?.id) return;
+    if (!user?.id) { toast.error('Sign in to save your shipment as a draft.'); return; }
     const draft: BookingDraft = {
       version: DRAFT_VERSION, savedAt: new Date().toISOString(),
       shipper, recipient, saveShipperToBook, saveRecipientToBook, notifyRecipient,
@@ -497,20 +524,23 @@ export default function BookingClient() {
         taxType: taxType || undefined,
         currency: invoiceCurrency,
         products: products.map(p => ({
-          quantity: parseFloat(p.quantity) || 1,
+          quantity: Number(p.quantity),
           description: p.description,
           hsCode: normalizeHsCode(p.hsCode) || p.hsCode,
           madeIn: p.madeIn,
           cusma: p.cusma,
           // Always send true when the HS code requires it, even if the checkbox's own state hasn't been touched
           section232: p.section232 || (recipient.country === 'US' && isSection232Restricted(p.hsCode)),
-          unitPrice: parseFloat(p.unitPrice) || 0,
+          unitPrice: Number(p.unitPrice),
           totalPrice: productTotal(p),
         })),
         totalValue: invoiceTotal,
       } : undefined;
 
       const bookingBody = {
+        // The shipment from an earlier trip to the payment step in this session (customer pressed Back).
+        // The server cancels it so only one unpaid booking stays open. Never sent after a card was charged.
+        ...(createdId && !paymentTxId ? { supersedesShipmentId: createdId } : {}),
         shipper, recipient,
         parcels: pkgList,
         packagingType,
@@ -579,9 +609,13 @@ export default function BookingClient() {
     }
   };
 
+  const resetPaymentState = () => { setPaymentTxId(''); setConfirmFailed(false); setConfirming(false); setShipmentStatus(''); };
+
   const handleConfirmPayment = async (transactionId: string) => {
-    if (!createdId) return;
-    setBookLoading(true);
+    setPaymentTxId(transactionId);
+    setConfirmFailed(false);
+    if (!createdId) { setConfirmFailed(true); return; }
+    setConfirming(true);
     try {
       const { data } = await shipmentApi.confirmPayment(createdId, {
         method: 'stripe',
@@ -593,12 +627,15 @@ export default function BookingClient() {
         const saved = readGuestSession();
         if (saved) writeGuestSession({ ...saved, paid: true, trackingNumber: data.shipment?.trackingNumber });
       }
+      setShipmentStatus(data.shipment?.status || '');
       setStep(4);
-      toast.success(data.shipment?.labelBase64 ? 'Payment successful! Label is ready.' : data.message || 'Payment successful!');
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Failed to generate label.');
+      if (data.shipment?.status === 'label_pending') toast.success('Payment received. Your label is being prepared.');
+      else toast.success(data.shipment?.labelBase64 ? 'Payment successful! Label is ready.' : data.message || 'Payment successful!');
+    } catch {
+      // The card WAS charged. Keep the person on a calm panel with a retry, never back on a Pay button.
+      setConfirmFailed(true);
     } finally {
-      setBookLoading(false);
+      setConfirming(false);
     }
   };
 
@@ -609,6 +646,16 @@ export default function BookingClient() {
     a.download = `label-${trackingNumber || createdNumber}.pdf`;
     a.click();
   };
+
+  const labelPendingNotice = (
+    <div role="status" className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900 space-y-1">
+      <p className="font-semibold">Payment received. Your label is being prepared.</p>
+      <p>
+        Your booking number is <span className="font-mono font-semibold">{createdNumber}</span>. We are getting the label from the carrier and will email it to you.
+        If it has not arrived within a few hours, our support team will contact you. There is nothing more to pay.
+      </p>
+    </div>
+  );
 
   const totalWeight = quotedPackages().reduce((s, p) => s + (parseFloat(p.weight) || 0), 0);
 
@@ -656,7 +703,7 @@ export default function BookingClient() {
               dimUnit={dimUnit} setDimUnit={setDimUnit}
               weightUnit={weightUnit} setWeightUnit={setWeightUnit}
               addPkg={addPkg} sameAsAbove={sameAsAbove} allTheSame={allTheSame} removePkg={removePkg} updatePkg={updatePkg}
-              products={products}
+              products={products} productErrors={productErrors}
               updateProduct={updateProduct} addProduct={addProduct} removeProduct={removeProduct}
               productTotal={productTotal} invoiceTotal={invoiceTotal}
               taxType={taxType} setTaxType={setTaxType}
@@ -743,7 +790,7 @@ export default function BookingClient() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <p className="font-bold text-brand-navy text-lg">{selectedRate.carrierName} — {selectedRate.serviceName}</p>
-                    <p className="text-sm text-gray-500">{[formatTransit(selectedRate.transitDays, selectedRate.serviceName), selectedRate.estimatedDelivery ? `Est. ${formatDeliveryDate(selectedRate.estimatedDelivery)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
+                    <p className="text-sm text-gray-500">{[formatTransit(selectedRate.transitDays, selectedRate.serviceName, selectedRate.transitDaysUnit), selectedRate.estimatedDelivery ? `Est. ${formatDeliveryDate(selectedRate.estimatedDelivery)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
                   </div>
                   <p className="font-bold text-2xl text-brand-orange">${selectedRate.totalCharge.toFixed(2)} <span className="text-sm text-gray-400 font-normal">{selectedRate.currency}</span></p>
                 </div>
@@ -859,20 +906,41 @@ export default function BookingClient() {
                 <h2 className="text-lg font-semibold text-gray-700">Complete Payment</h2>
                 <p className="text-sm text-gray-400">Order: <span className="font-mono font-semibold text-brand-navy">{createdNumber}</span></p>
               </div>
-              <Elements stripe={getStripePromise()} options={{ clientSecret, appearance: { theme: 'stripe' } }}>
-                <StripePaymentForm
-                  amount={amountDue?.amount ?? selectedRate?.totalCharge ?? 0}
-                  currency={amountDue?.currency || selectedRate?.currency || 'CAD'}
-                  onSuccess={handleConfirmPayment}
-                  onBack={() => setStep(2)}
-                />
-              </Elements>
+              {paymentTxId ? (
+                <div role="status" aria-live="polite" className="bg-white border border-green-200 rounded-lg p-6 text-center space-y-3">
+                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto">
+                    {confirming ? <Loader2 className="w-6 h-6 animate-spin text-green-600" /> : <CheckCircle2 className="w-6 h-6 text-green-600" />}
+                  </div>
+                  <p className="font-semibold text-brand-navy">Your payment went through. We are confirming your booking.</p>
+                  <p className="text-sm text-gray-500">
+                    {confirming
+                      ? 'This takes a few seconds. Please keep this page open and do not pay again.'
+                      : `We could not reach our server to finish your booking ${createdNumber}. You will not be charged again. Check again in a moment; if this keeps happening, contact support with your order number.`}
+                  </p>
+                  {!confirming && confirmFailed && (
+                    <button type="button" onClick={() => handleConfirmPayment(paymentTxId)}
+                      className="px-6 py-2.5 text-sm font-semibold rounded text-white bg-brand-navy hover:bg-brand-navy/90 transition-all">
+                      Check again
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <Elements stripe={getStripePromise()} options={{ clientSecret, appearance: { theme: 'stripe' } }}>
+                  <StripePaymentForm
+                    amount={amountDue?.amount ?? selectedRate?.totalCharge ?? 0}
+                    currency={amountDue?.currency || selectedRate?.currency || ''}
+                    onSuccess={handleConfirmPayment}
+                    onBack={() => setStep(2)}
+                  />
+                </Elements>
+              )}
             </div>
           )}
 
           {/* ── STEP 4: VIEW & PRINT LABEL ───────────────────────────────── */}
           {step === 4 && guestToken && (
             <div className="max-w-2xl mx-auto space-y-4">
+              {shipmentStatus === 'label_pending' && labelPendingNotice}
               <GuestClaimPanel
                 shipmentId={createdId}
                 proof={{ guestToken }}
@@ -885,7 +953,7 @@ export default function BookingClient() {
                   onClick={() => {
                     if (!isAuthenticated && !window.confirm('Your label is not unlocked yet. You can still unlock it later from the link in your receipt email. Book another shipment now?')) return;
                     clearGuestSession();
-                    setGuestToken(''); setStep(0); setCreatedId(''); setCreatedNumber(''); setTrackingNumber(''); setLabelBase64(''); setClientSecret('');
+                    setGuestToken(''); setStep(0); setCreatedId(''); setCreatedNumber(''); setTrackingNumber(''); setLabelBase64(''); setClientSecret(''); resetPaymentState();
                     setAmountDue(null); setRates([]); setSelectedRate(null); setPackages([mkPkg()]); setAcceptTerms(false);
                   }}
                   className="text-sm text-brand-orange hover:underline"
@@ -901,29 +969,31 @@ export default function BookingClient() {
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                   <CheckCircle2 className="w-9 h-9 text-green-500" />
                 </div>
-                <h2 className="text-xl font-bold text-brand-navy mb-1">Shipment Created!</h2>
+                <h2 className="text-xl font-bold text-brand-navy mb-1">{shipmentStatus === 'label_pending' ? 'Payment received' : 'Shipment Created!'}</h2>
                 <p className="text-gray-500 text-sm mb-1">Order: <span className="font-mono font-semibold text-brand-navy">{createdNumber}</span></p>
                 {trackingNumber && (
                   <p className="text-gray-500 text-sm mb-4">Tracking: <span className="font-mono font-semibold text-brand-orange">{trackingNumber}</span></p>
                 )}
+
+                {shipmentStatus === 'label_pending' && <div className="mt-4 text-left">{labelPendingNotice}</div>}
 
                 <div className="flex flex-wrap gap-3 justify-center mt-6">
                   {labelBase64 ? (
                     <button onClick={downloadLabel} className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded text-white bg-brand-navy hover:bg-brand-navy/90 transition-all">
                       <Download className="w-4 h-4" /> Download Label (PDF)
                     </button>
-                  ) : (
+                  ) : shipmentStatus === 'label_pending' ? null : (
                     <p className="text-sm text-gray-400">Label is being generated…</p>
                   )}
                   {trackingNumber && (
-                    <a href={`/track?number=${trackingNumber}`} className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded border border-gray-300 text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all">
+                    <a href={`/track?number=${encodeURIComponent(trackingNumber)}`} className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold rounded border border-gray-300 text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all">
                       Track Shipment
                     </a>
                   )}
                 </div>
 
                 <div className="mt-6 pt-6 border-t border-gray-100 flex gap-3 justify-center">
-                  <button onClick={() => { setStep(0); setCreatedId(''); setCreatedNumber(''); setTrackingNumber(''); setLabelBase64(''); setClientSecret(''); setAmountDue(null); setRates([]); setSelectedRate(null); setPackages([mkPkg()]); }} className="text-sm text-brand-orange hover:underline">
+                  <button onClick={() => { setStep(0); resetPaymentState(); setCreatedId(''); setCreatedNumber(''); setTrackingNumber(''); setLabelBase64(''); setClientSecret(''); setAmountDue(null); setRates([]); setSelectedRate(null); setPackages([mkPkg()]); }} className="text-sm text-brand-orange hover:underline">
                     + New Shipment
                   </button>
                   <span className="text-gray-300">·</span>

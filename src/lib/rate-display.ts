@@ -5,7 +5,8 @@ import type { Rate } from './api';
 export function prepareRates(rates: Rate[]): Rate[] {
   rates = rates.map(rate => ({
     ...rate,
-    currency: (rate.currency || 'CAD').trim().toUpperCase(),
+    // No guessing: a missing currency stays empty and the amount is shown without a currency label.
+    currency: (rate.currency || '').trim().toUpperCase(),
     transitDays: typeof rate.transitDays === 'number' && rate.transitDays > 0 ? rate.transitDays : null,
   }));
   const known = rates.map(r => r.transitDays).filter((d): d is number => d !== null);
@@ -20,9 +21,9 @@ export function prepareRates(rates: Rate[]): Rate[] {
 // "3 business days", or null when the carrier gave no transit time (show nothing rather than a guess).
 // A service name that already promises days ("FedEx 2nd Day", "2Day") would clash with a different count
 // from the carrier ("2nd Day in 1 day"), so for those we show the estimated delivery date only.
-export function formatTransit(days: number | null | undefined, serviceName?: string): string | null {
+export function formatTransit(days: number | null | undefined, serviceName?: string, unit: 'business' | 'calendar' = 'business'): string | null {
   if (serviceName && /\b\d\s*(?:st|nd|rd|th)?\s*-?\s*day\b/i.test(serviceName)) return null;
-  return typeof days === 'number' && days > 0 ? `${days} business day${days !== 1 ? 's' : ''}` : null;
+  return typeof days === 'number' && days > 0 ? `${days} ${unit === 'calendar' ? '' : 'business '}day${days !== 1 ? 's' : ''}` : null;
 }
 
 export function formatDeliveryDate(value: string): string {

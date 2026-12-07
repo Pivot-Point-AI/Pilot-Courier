@@ -196,7 +196,7 @@ export default function InvoicesPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Total</p>
-                        <p className="font-bold text-[#00529B] text-base leading-tight">${amt.toFixed(2)} <span className="text-[10px] font-normal text-gray-400">{s.payment?.currency || 'CAD'}</span></p>
+                        <p className="font-bold text-[#00529B] text-base leading-tight">${amt.toFixed(2)} <span className="text-[10px] font-normal text-gray-400">{s.payment?.currency || ''}</span></p>
                       </div>
                     </div>
                   </div>
@@ -243,7 +243,7 @@ export default function InvoicesPage() {
                       <td className={`px-5 py-3 text-xs ${overdue ? 'text-[#c0392b]' : 'text-gray-600'}`}>
                         {dueDateStr(s.createdAt)}
                       </td>
-                      <td className="px-5 py-3 text-xs text-gray-600">{s.payment?.currency || 'CAD'}</td>
+                      <td className="px-5 py-3 text-xs text-gray-600">{s.payment?.currency || ''}</td>
                       <td className="px-5 py-3 text-xs font-semibold text-gray-800">${amt.toFixed(2)}</td>
                       <td className="px-5 py-3 text-xs text-gray-600">${(s.payment?.status === 'completed' ? 0 : amt).toFixed(2)}</td>
                       <td className="px-5 py-3">

@@ -226,6 +226,7 @@ export default function HeroSection() {
                 </div>
               ))}
             </div>
+            <p className="mt-2 text-[11px] text-gray-500">Illustrative example, not a live quote. Get your exact price in the quote tool.</p>
           </div>
         </div>
       </section>

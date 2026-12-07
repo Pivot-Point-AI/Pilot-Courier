@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
 import JsonLd from '@/components/seo/JsonLd';
+import AuthBootstrap from '@/components/AuthBootstrap';
 import { OG_IMAGE, SITE_NAME, SITE_URL, organizationSchema, serviceSchema, websiteSchema } from '@/lib/seo';
 
 const inter = Inter({
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 <html lang="en-CA" className={inter.variable}>
         <body className="font-sans antialiased bg-white text-gray-900">
         <JsonLd graph={[organizationSchema(), websiteSchema(), serviceSchema()]} />
+        <AuthBootstrap />
         {children}
         <Toaster
           position="top-right"

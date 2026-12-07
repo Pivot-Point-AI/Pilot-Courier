@@ -9,6 +9,8 @@ import { shipmentApi } from '@/lib/api';
 import { Search, Package, Truck, CheckCircle2, MapPin, Clock, Loader2, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+const MAX_TRACKING_LENGTH = 60; // real tracking numbers are far shorter; this only stops absurd input
+
 const STATUS_STEPS = [
   { key: 'paid', label: 'Order Confirmed', icon: CheckCircle2 },
   { key: 'label_generated', label: 'Label Generated', icon: Package },
@@ -79,13 +81,14 @@ function TrackPageContent() {
   useEffect(() => {
     const numberParam = searchParams.get('number');
     if (numberParam) {
-      setTrackingInput(numberParam);
-      handleTrack(numberParam);
+      const cleaned = numberParam.trim().slice(0, MAX_TRACKING_LENGTH);
+      setTrackingInput(cleaned);
+      handleTrack(cleaned);
     }
   }, [searchParams]);
 
   const handleTrack = async (number?: string) => {
-    const num = number || trackingInput.trim();
+    const num = (number || trackingInput).trim().slice(0, MAX_TRACKING_LENGTH);
     if (!num) { toast.error('Please enter a tracking number.'); return; }
 
     setLoading(true);
@@ -123,6 +126,7 @@ function TrackPageContent() {
               <input
                 type="text"
                 value={trackingInput}
+                maxLength={MAX_TRACKING_LENGTH}
                 onChange={e => setTrackingInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleTrack()}
                 placeholder="Enter tracking number..."

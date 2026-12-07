@@ -11,14 +11,14 @@ import {
 import toast from 'react-hot-toast';
 
 const STATUS_OPTIONS = [
-  'all', 'quote', 'pending_payment', 'paid', 'label_generated',
+  'all', 'quote', 'pending_payment', 'paid', 'label_pending', 'label_generated',
   'pickup_scheduled', 'in_transit', 'out_for_delivery', 'delivered',
   'cancelled', 'refunded'
 ];
 
 export default function AdminDashboard() {
   const router = useRouter();
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, isAuthenticated, authReady } = useAuthStore();
   const [stats, setStats] = useState<any>(null);
   const [shipments, setShipments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,10 +30,11 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<'shipments' | 'users'>('shipments');
 
   useEffect(() => {
+    if (!authReady) return; // the saved login is still being checked
     if (!isAuthenticated || user?.role !== 'admin') {
       router.push('/auth/login');
     }
-  }, [isAuthenticated, user, router]);
+  }, [isAuthenticated, user, authReady, router]);
 
   useEffect(() => {
     loadDashboard();

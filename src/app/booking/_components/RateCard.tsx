@@ -9,11 +9,11 @@ export function RateCard({ rate, selected, onSelect }: { rate: Rate; selected: b
       <CarrierLogo carrier={rate.carrierName} service={rate.serviceName} className="w-24 h-10" />
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-gray-800 text-sm">{rate.serviceName}{rate.dropOffOnly && <span className="ml-2 text-[11px] font-semibold text-red-600">Drop-off only</span>}</p>
-        <p className="text-xs text-gray-400">{[formatTransit(rate.transitDays, rate.serviceName), rate.estimatedDelivery ? `Est. ${formatDeliveryDate(rate.estimatedDelivery)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
+        <p className="text-xs text-gray-400">{[formatTransit(rate.transitDays, rate.serviceName, rate.transitDaysUnit), rate.estimatedDelivery ? `Est. ${formatDeliveryDate(rate.estimatedDelivery)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
       </div>
       <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap flex-shrink-0 w-full sm:w-auto justify-between sm:justify-end">
         <div className="flex items-center gap-2">
-          {rate.isCheapest && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Best Value · Cheapest in {rate.currency}</span>}
+          {rate.isCheapest && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Best Value · Cheapest{rate.currency ? ` in ${rate.currency}` : ''}</span>}
           {rate.isFastest && <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Fastest</span>}
         </div>
         <p className="font-bold text-lg text-brand-navy">${rate.totalCharge.toFixed(2)} <span className="text-xs font-normal text-gray-400">{rate.currency}</span></p>
