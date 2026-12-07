@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import Globe from '@/components/sections/Globe';
-import OrbitPlane from '@/components/sections/OrbitPlane';
 import {
   ShieldCheck,
   Tag,
@@ -108,9 +107,9 @@ export default function HeroSection() {
           />
         </div>
 
-        {/* Rotating globe motif with an orbiting plane, a subtle accent clear of the background artwork */}
-        <div className="hidden md:block absolute z-[1] top-[5%] right-[6%] w-[160px] h-[160px] lg:w-[200px] lg:h-[200px]">
-          <Globe className="absolute inset-0 pointer-events-none opacity-100 drop-shadow-[0_0_40px_rgba(23,62,115,0.7)]" />
+        {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane, clear of the background artwork */}
+        <div className="hidden md:block absolute z-[1] top-[8%] right-[9%] w-[190px] h-[190px] lg:w-[250px] lg:h-[250px] xl:w-[270px] xl:h-[270px]">
+          <Globe className="absolute inset-0 pointer-events-none" />
         </div>
 
         {/* Mobile-only white fade so text stays readable over the image */}
