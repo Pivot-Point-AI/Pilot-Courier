@@ -33,3 +33,14 @@ export function formatDeliveryDate(value: string): string {
   if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) return value;
   return date.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
+
+/** The delivery date to show, or undefined for none. A Sunday date is never shown (business days only). */
+export function showableDeliveryDate(value?: string | null): string | undefined {
+  if (!value) return undefined;
+  const day = value.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    const date = new Date(`${day}T12:00:00Z`);
+    if (!isNaN(date.getTime()) && date.getUTCDay() === 0) return undefined;
+  }
+  return value;
+}

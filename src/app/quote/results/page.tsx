@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { prepareRates, formatDeliveryDate, formatTransit } from '@/lib/rate-display';
+import { prepareRates, formatDeliveryDate, formatTransit, showableDeliveryDate } from '@/lib/rate-display';
 import type { Rate } from '@/lib/api';
 import CarrierLogo from '@/components/CarrierLogo';
 import { ArrowLeft, MapPin, Scale, Box, Sparkles, Clock } from 'lucide-react';
@@ -226,11 +226,11 @@ export default function QuoteResultsPage() {
                       <Clock className="w-4 h-4 text-gray-300 shrink-0" />
                       <div>
                         <p className="text-sm font-semibold text-gray-700">
-                          {formatTransit(rate.transitDays, rate.serviceName, rate.transitDaysUnit) ?? (rate.estimatedDelivery ? 'Estimated delivery' : 'Delivery time not provided')}
+                          {formatTransit(rate.transitDays, rate.serviceName, rate.transitDaysUnit) ?? (showableDeliveryDate(rate.estimatedDelivery) ? 'Estimated delivery' : 'Delivery time not provided')}
                         </p>
-                        {rate.estimatedDelivery && (
+                        {showableDeliveryDate(rate.estimatedDelivery) && (
                           <p className="text-xs text-gray-400">
-                            Est. {formatDeliveryDate(rate.estimatedDelivery)}
+                            Est. {formatDeliveryDate(rate.estimatedDelivery!)}
                           </p>
                         )}
                       </div>

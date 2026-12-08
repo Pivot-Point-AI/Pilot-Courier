@@ -6,6 +6,8 @@ export const COMPANY = {
     { display: '647-701-7778', tel: '6477017778' },
     { display: '1-888-200-1845', tel: '18882001845' },
   ],
+  // WhatsApp shares the main office number (647-701-7778). `wa.me` wants the country code and digits only.
+  whatsapp: { display: '647-701-7778', url: 'https://wa.me/16477017778' },
   address: {
     street: '30 Eglinton Ave W, Unit 401',
     city: 'Mississauga',

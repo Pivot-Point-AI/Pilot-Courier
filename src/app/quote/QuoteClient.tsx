@@ -382,7 +382,9 @@ export default function QuoteClient() {
                 <a className="font-semibold underline" href={COMPANY_MAILTO}>{COMPANY.email}</a> or call{' '}
                 {COMPANY.phones.map((ph, i) => (
                   <span key={ph.tel}>{i > 0 && ' / '}<a className="font-semibold underline" href={`tel:${ph.tel}`}>{ph.display}</a></span>
-                ))}.
+                ))}
+                , or message us on{' '}
+                <a className="font-semibold underline" href={COMPANY.whatsapp.url} target="_blank" rel="noopener noreferrer">WhatsApp {COMPANY.whatsapp.display}</a>.
               </p>
             </div>
           )}

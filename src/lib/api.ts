@@ -115,6 +115,10 @@ export const adminApi = {
   overridePrice: (id: string, price: number, note?: string) =>
     api.patch(`/admin/shipments/${id}/price`, { price, note }),
   getUsers: (params?: any) => api.get('/admin/users', { params }),
+  cancelShipment: (id: string, reason: string) => api.post(`/shipments/${id}/cancel`, { reason }),
+  retryLabel: (id: string, confirmNotBooked = false) => api.post(`/admin/shipments/${id}/retry-label`, confirmNotBooked ? { confirmNotBooked: true } : {}),
+  releaseLabel: (id: string) => api.post(`/admin/shipments/${id}/release-label`),
+  refund: (id: string, amount?: number) => api.post(`/admin/shipments/${id}/refund`, amount === undefined ? {} : { amount }),
 };
 
 // ── Types ─────────────────────────────────────────────────────────────────────

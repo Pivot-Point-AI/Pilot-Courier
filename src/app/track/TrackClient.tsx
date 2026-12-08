@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { formatDeliveryDate } from '@/lib/rate-display';
+import { formatDeliveryDate, showableDeliveryDate } from '@/lib/rate-display';
 import { shipmentApi } from '@/lib/api';
 import { Search, Package, Truck, CheckCircle2, MapPin, Clock, Loader2, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -151,6 +151,13 @@ function TrackPageContent() {
             <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" />
             <p className="font-700 text-gray-800 mb-1">Shipment Not Found</p>
             <p className="text-gray-500 text-sm">{error}</p>
+            {/^1Z[0-9A-Z]{16}$/i.test(trackingInput.trim()) && (
+              <p className="text-gray-500 text-sm mt-3">
+                This looks like a UPS number. If it was not booked on Pilot Courier, you can{' '}
+                <a className="font-semibold text-brand-orange underline" target="_blank" rel="noopener noreferrer"
+                  href={`https://www.ups.com/track?loc=en_CA&tracknum=${encodeURIComponent(trackingInput.trim().toUpperCase())}`}>track it on UPS</a>.
+              </p>
+            )}
           </div>
         )}
 
@@ -202,7 +209,7 @@ function TrackPageContent() {
                     <p className="font-semibold text-gray-800">{trackingData.serviceName}</p>
                   </div>
                 )}
-                {trackingData.estimatedDelivery && (
+                {showableDeliveryDate(trackingData.estimatedDelivery) && (
                   <div>
                     <p className="text-gray-400 text-xs">Est. Delivery</p>
                     <p className="font-semibold text-gray-800">

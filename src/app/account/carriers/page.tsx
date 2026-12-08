@@ -5,7 +5,7 @@ import CarrierLogo from '@/components/CarrierLogo';
 const NETPARCEL_CARRIERS = [
   'Asendia','Canada Post','Canpar','DayAndRoss','DHL','FedEx',
   'Freight','GLS Canada','ICS','Koorier','Loomis',
-  'net Parcel','netParcel','netParcel Freight','Polaris',
+  'Polaris',
   'Purolator','UPS','USPS','USPS GDE',
 ];
 
@@ -36,7 +36,7 @@ export default function CarriersPage() {
 
       {/* Tabs */}
       <div className="flex border-b border-gray-200 px-5 overflow-x-auto">
-        {[['netparcel', 'netParcel Carriers'], ['yours', 'Your Carrier Accounts']].map(([val, label]) => (
+        {[['netparcel', 'Available Carriers'], ['yours', 'Your Carrier Accounts']].map(([val, label]) => (
           <button key={val} onClick={() => setActiveTab(val as any)}
             className={`px-4 py-3 text-xs font-medium border-b-2 transition-all whitespace-nowrap ${activeTab === val ? 'border-[#00529B] text-[#00529B]' : 'border-transparent text-gray-400 hover:text-gray-600'}`}>
             {label}

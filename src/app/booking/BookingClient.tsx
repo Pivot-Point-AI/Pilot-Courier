@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { prepareRates, formatDeliveryDate, formatTransit } from '@/lib/rate-display';
+import { DropOffLink } from './_components/DropOffLink';
+import { prepareRates, formatDeliveryDate, formatTransit, showableDeliveryDate } from '@/lib/rate-display';
 import { shipmentApi, paymentApi, authApi } from '@/lib/api';
 import { torontoDate } from '@/lib/dates';
 import type { Rate, Address } from '@/lib/api';
@@ -790,7 +791,7 @@ export default function BookingClient() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <p className="font-bold text-brand-navy text-lg">{selectedRate.carrierName} — {selectedRate.serviceName}</p>
-                    <p className="text-sm text-gray-500">{[formatTransit(selectedRate.transitDays, selectedRate.serviceName, selectedRate.transitDaysUnit), selectedRate.estimatedDelivery ? `Est. ${formatDeliveryDate(selectedRate.estimatedDelivery)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
+                    <p className="text-sm text-gray-500">{[formatTransit(selectedRate.transitDays, selectedRate.serviceName, selectedRate.transitDaysUnit), showableDeliveryDate(selectedRate.estimatedDelivery) ? `Est. ${formatDeliveryDate(selectedRate.estimatedDelivery!)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
                   </div>
                   <p className="font-bold text-2xl text-brand-orange">${selectedRate.totalCharge.toFixed(2)} <span className="text-sm text-gray-400 font-normal">{selectedRate.currency}</span></p>
                 </div>
@@ -836,6 +837,7 @@ export default function BookingClient() {
                 <p className="font-semibold text-gray-700 mb-2">Shipping Details</p>
                 <div className="grid grid-cols-2 gap-2 text-gray-600">
                   <div><span className="text-gray-400">Method:</span> {selectedRate?.dropOffOnly ? 'I will drop off at the carrier (FedEx does not offer pickup)' : pickupMethod === 'schedule_pickup' ? `Pickup from my address on ${pickupDate}` : 'I will drop off at the carrier'}</div>
+                  {(selectedRate?.dropOffOnly || pickupMethod === 'drop_off') && selectedRate && <div className="col-span-2"><DropOffLink carrierName={selectedRate.carrierName} serviceName={selectedRate.serviceName} /></div>}
                   {pickupMethod === 'schedule_pickup' && !selectedRate?.dropOffOnly && <div><span className="text-gray-400">Window:</span> {readyHour}:{readyMin} – {closeHour}:{closeMin}</div>}
                   {signatureType !== 'none' && <div><span className="text-gray-400">Signature:</span> {signatureType.replace(/_/g, ' ')}</div>}
                   {saturdayDelivery && <div className="text-brand-orange font-medium">Saturday Delivery</div>}
@@ -948,6 +950,7 @@ export default function BookingClient() {
                 trackingNumber={trackingNumber}
                 contact={readGuestSession()?.contact || { name: shipper.name, email: guestEmail ?? shipper.email, phone: guestPhone ?? shipper.phone }}
               />
+              {(selectedRate?.dropOffOnly || pickupMethod === 'drop_off') && selectedRate && <p className="text-center text-sm text-gray-600">Drop-off: <DropOffLink carrierName={selectedRate.carrierName} serviceName={selectedRate.serviceName} /></p>}
               <div className="text-center">
                 <button
                   onClick={() => {
@@ -976,6 +979,7 @@ export default function BookingClient() {
                 )}
 
                 {shipmentStatus === 'label_pending' && <div className="mt-4 text-left">{labelPendingNotice}</div>}
+                {(selectedRate?.dropOffOnly || pickupMethod === 'drop_off') && selectedRate && <p className="mt-3 text-sm text-gray-600">Drop-off: <DropOffLink carrierName={selectedRate.carrierName} serviceName={selectedRate.serviceName} /></p>}
 
                 <div className="flex flex-wrap gap-3 justify-center mt-6">
                   {labelBase64 ? (

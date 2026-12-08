@@ -78,6 +78,72 @@ export default function AdminDashboard() {
     }
   };
 
+  const apiMessage = (err: any, fallback: string) => err?.response?.data?.message || fallback;
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const money = (n: number | undefined, cur = 'CAD') => `$${(n || 0).toFixed(2)} ${cur}`;
+  const afterAction = () => { loadShipments(); loadDashboard(); };
+
+  // 1. Cancel a shipment for a customer (the carrier must confirm first; the refund is a separate step).
+  const handleCancel = async (s: any) => {
+    const reason = window.prompt(`Cancel shipment ${s.shipmentNumber}? The carrier order is cancelled too. Reason (kept in the history):`, 'Cancelled by staff for the customer');
+    if (reason === null) return;
+    setBusyId(s._id);
+    try {
+      const { data } = await adminApi.cancelShipment(s._id, reason);
+      toast.success(data.refundNeedsReview
+        ? 'Cancelled. Check with the carrier, then use the Refund button.'
+        : data.refundAmount > 0 ? `Cancelled. Refund due: ${money(data.refundAmount, s.payment?.currency)}. Use the Refund button to pay it.` : 'Cancelled.');
+      afterAction();
+    } catch (err) { toast.error(apiMessage(err, 'Could not cancel this shipment.')); }
+    finally { setBusyId(null); }
+  };
+
+  // 2. Try the label again when the customer paid but the label was not made.
+  const handleRetryLabel = async (s: any) => {
+    let confirmNotBooked = false;
+    if (s.labelFailure === 'uncertain') {
+      confirmNotBooked = window.confirm('The carrier did not answer the first time, so the order may already exist.\n\nOpen NetParcel and check that there is NO order for this shipment. Click OK only if you have checked and it does not exist.');
+      if (!confirmNotBooked) return;
+    } else if (!window.confirm(`Try to create the label again for ${s.shipmentNumber}?`)) return;
+    setBusyId(s._id);
+    try {
+      const { data } = await adminApi.retryLabel(s._id, confirmNotBooked);
+      toast.success(`Label created. Tracking ${data.trackingNumber || ''}`);
+      afterAction();
+    } catch (err) { toast.error(apiMessage(err, 'The label could not be created.')); afterAction(); }
+    finally { setBusyId(null); }
+  };
+
+  // 4. Send a paid guest's label to the email on the booking, by hand.
+  const handleReleaseLabel = async (s: any) => {
+    if (!window.confirm(`Email the label for ${s.shipmentNumber} to ${s.guestEmail}?`)) return;
+    setBusyId(s._id);
+    try { await adminApi.releaseLabel(s._id); toast.success('Label emailed to the booking address.'); afterAction(); }
+    catch (err) { toast.error(apiMessage(err, 'Could not send the label.')); }
+    finally { setBusyId(null); }
+  };
+
+  // 3. Refund a cancelled shipment to the customer's original payment method.
+  const handleRefund = async (s: any) => {
+    const c = s.cancellation || {};
+    const cur = s.payment?.currency;
+    const hint = c.needsReview
+      ? `Cancelled after the booking day. Ask the carrier first.\nIf the carrier gives its cost back: ${money(c.ifCarrierRefunds, cur)}\nIf the carrier keeps its cost (our part only): ${c.ifCarrierKeeps !== undefined ? money(c.ifCarrierKeeps, cur) : 'price minus carrier cost'}`
+      : `Amount due by the rule: ${money(c.refundAmount, cur)}`;
+    const suggested = c.needsReview ? c.ifCarrierKeeps : c.refundAmount;
+    const answer = window.prompt(`Refund shipment ${s.shipmentNumber} (customer paid ${money(s.payment?.amount, cur)}).\n\n${hint}\n\nAmount to refund:`, suggested !== undefined ? String(suggested) : '');
+    if (answer === null) return;
+    const amount = Number(answer);
+    if (!(amount > 0)) { toast.error('Enter an amount above 0.'); return; }
+    if (!window.confirm(`Refund ${money(amount, cur)} to the customer's card? This cannot be undone.`)) return;
+    setBusyId(s._id);
+    try { const { data } = await adminApi.refund(s._id, amount); toast.success(data.message || 'Refunded.'); afterAction(); }
+    catch (err) { toast.error(apiMessage(err, 'The refund failed. Nothing was changed.')); }
+    finally { setBusyId(null); }
+  };
+
+  const CANCELLABLE = ['pending_payment', 'paid', 'label_pending', 'label_generated', 'pickup_scheduled'];
+
   const statCards = stats ? [
     { label: 'Total Shipments', value: stats.totalShipments, icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
     { label: "Today's Shipments", value: stats.todayShipments, icon: TrendingUp, color: 'text-green-600', bg: 'bg-green-50' },
@@ -202,13 +268,30 @@ export default function AdminDashboard() {
                         {new Date(s.createdAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: '2-digit' })}
                       </td>
                       <td className="px-4 py-3">
-                        <button
-                          onClick={() => setEditStatusId(s._id)}
-                          className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-brand-orange transition-colors"
-                          title="Edit Status"
-                        >
-                          <Edit2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-[11rem]">
+                          {s.status === 'label_pending' && s.payment?.status === 'completed' && (
+                            <button disabled={busyId === s._id} onClick={() => handleRetryLabel(s)} className="px-2 py-1 text-xs font-semibold rounded border border-brand-orange text-brand-orange hover:bg-orange-50 disabled:opacity-40">Retry label</button>
+                          )}
+                          {s.isGuest && !s.userId && s.payment?.status === 'completed' && s.guestEmail && !['cancelled', 'label_pending'].includes(s.status) && (
+                            <button disabled={busyId === s._id} onClick={() => handleReleaseLabel(s)} className="px-2 py-1 text-xs font-semibold rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-40">Send label</button>
+                          )}
+                          {CANCELLABLE.includes(s.status) && (
+                            <button disabled={busyId === s._id} onClick={() => handleCancel(s)} className="px-2 py-1 text-xs font-semibold rounded border border-red-300 text-red-600 hover:bg-red-50 disabled:opacity-40">Cancel</button>
+                          )}
+                          {s.status === 'cancelled' && s.payment?.status === 'completed' && !s.payment?.refundId && (
+                            <button disabled={busyId === s._id} onClick={() => handleRefund(s)} className="px-2 py-1 text-xs font-semibold rounded border border-green-600 text-green-700 hover:bg-green-50 disabled:opacity-40">Refund</button>
+                          )}
+                          {s.status === 'cancelled' && s.payment?.refundId && (
+                            <span className="text-xs text-green-700">Refunded{s.payment?.refundedAmount !== undefined ? ` $${Number(s.payment.refundedAmount).toFixed(2)}` : ''}</span>
+                          )}
+                          <button
+                            onClick={() => setEditStatusId(s._id)}
+                            className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-brand-orange transition-colors"
+                            title="Edit Status"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
