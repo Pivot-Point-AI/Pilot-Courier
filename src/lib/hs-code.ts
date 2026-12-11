@@ -18,3 +18,12 @@ export function normalizeHsCode(value: unknown): string | null {
   if (digits.length === 10) return `${digits.slice(0, 4)}.${digits.slice(4, 6)}.${digits.slice(6)}`;
   return null;
 }
+
+/**
+ * UPS, Purolator, FedEx, DHL and Asendia refuse a shipment to the US, after payment, unless every product has a
+ * 10-digit HTS code. Checked here before the customer pays.
+ */
+export const requiresTenDigitHts = (destinationCountry: unknown, carrierName: unknown): boolean =>
+  String(destinationCountry || '').toUpperCase() === 'US' && /ups|purolator|fedex|dhl|asendia/i.test(String(carrierName || ''));
+
+export const hasTenDigits = (hsCode: unknown): boolean => String(hsCode ?? '').replace(/\D/g, '').length === 10;

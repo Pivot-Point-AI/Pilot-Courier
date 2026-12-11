@@ -18,7 +18,7 @@ import { Elements } from '@stripe/react-stripe-js';
 import { getStripePromise } from './_lib/stripe';
 import { type PkgRow, type ProductRow, mkPkg, mkProduct, DEFAULT_SHIPPER, DEFAULT_RECIPIENT } from './_lib/types';
 import { tidyNumber } from '@/lib/number';
-import { normalizeHsCode } from '@/lib/hs-code';
+import { normalizeHsCode, requiresTenDigitHts, hasTenDigits } from '@/lib/hs-code';
 import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT, CUSMA_COUNTRIES, isSection232Restricted } from './_lib/constants';
 import { type BookingDraft, type PickupPreference, DRAFT_VERSION, draftKey, pickupPrefKey, readLocal, writeLocal, removeLocal } from './_lib/local-draft';
 import { StepBar } from './_components/StepBar';
@@ -357,6 +357,10 @@ export default function BookingClient() {
           }
           if (!normalizeHsCode(p.hsCode)) {
             toast.error(`Product ${i + 1}: "${p.hsCode}" is not a valid HS code. Use the format 4901.99 (at least 6 digits).`);
+            return false;
+          }
+          if (requiresTenDigitHts(recipient.country, selectedRate?.carrierName) && !hasTenDigits(p.hsCode)) {
+            toast.error(`Product ${i + 1}: ${selectedRate?.carrierName} to the United States needs a 10-digit HTS code (for example 6109.10.0004). Look it up at hts.usitc.gov.`, { duration: 9000 });
             return false;
           }
         }
