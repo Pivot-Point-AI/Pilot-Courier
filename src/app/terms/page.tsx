@@ -51,7 +51,8 @@ const sections: LegalSection[] = [
     title: 'Payment',
     blocks: [
       p(`Payment is due when you book, unless we have agreed otherwise in writing.`),
-      p(`We accept Interac e-Transfer, bank deposit, and card payment through the Website.`),
+      p(`Website checkout accepts card payments through Stripe or PayPal.`),
+      p(`If the Carrier finds your shipment weighs more than booked, you authorize Pilot Courier to charge the extra amount to the same payment method used for the booking, including PayPal. We record your agreement at checkout. A later charge is subject to the payment provider's required authorization.`),
       p(`If a payment is not made on time, we may charge interest of 1.5% per month (19.56% per year) on the amount owed, or the highest rate allowed by law, whichever is lower. We may also suspend your account until the amount is paid. You will pay our reasonable costs of collecting an overdue amount, including collection and legal fees.`),
     ],
   },
@@ -110,6 +111,7 @@ const sections: LegalSection[] = [
   {
     title: 'Cancellations and refunds',
     blocks: [
+      p(`The same cancellation and refund rules apply to card and PayPal payments. All refunds are reviewed and processed manually by our team and returned through the original payment method.`),
       p(`If you cancel a shipment on the same day you booked it, before the Carrier has collected the parcel and before the label has been used, we will refund the full shipping charge.`),
       p(`If you cancel on a later day, we first check with the Carrier. If the Carrier returns the shipping cost, we refund the full shipping charge. If the Carrier keeps its cost, we refund our own service charge only (the part of the price that is not the Carrier's cost).`),
       p(`A fee of $25 applies only to a pickup that is cancelled less than 1 hour before the pickup time, or after the driver is already on the way. If you cancel a pickup earlier than that, there is no fee.`),
@@ -181,7 +183,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms and Conditions"
-      lastUpdated="November 24, 2026"
+      lastUpdated="December 12, 2026"
       intro={intro}
       sections={sections}
     />

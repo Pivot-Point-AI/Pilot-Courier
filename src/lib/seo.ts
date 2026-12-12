@@ -240,7 +240,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: 'How can I pay?',
-        a: 'Payment is due when you book. You can pay by card on the website; Interac e-Transfer and bank deposit are also accepted under our Terms and Conditions.',
+        a: 'Payment is due when you book. Website checkout offers card payments through Stripe or PayPal when available. The same manual cancellation and refund rules apply to both payment methods under our Terms and Conditions.',
       },
       {
         q: 'Can the carrier pick up my parcel?',

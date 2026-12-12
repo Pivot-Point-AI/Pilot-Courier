@@ -68,7 +68,7 @@ export const authApi = {
 
 // ── Public config ─────────────────────────────────────────────────────────────
 export const configApi = {
-  getPublic: () => api.get<{ success: boolean; guestCheckout: 'off' | 'testers' | 'on' }>('/config/public'),
+  getPublic: () => api.get<{ success: boolean; guestCheckout: 'off' | 'testers' | 'on'; paypalClientId: string | null }>('/config/public'),
 };
 
 // A guest's booking token proves they hold that one booking: it can pay for it and claim it, nothing else.
@@ -101,9 +101,9 @@ export const shipmentApi = {
 // ── Payments ──────────────────────────────────────────────────────────────────
 export const paymentApi = {
   createStripeIntent: (shipmentId: string, guestToken?: string) => api.post('/payments/stripe/intent', { shipmentId }, guestHeaders(guestToken)),
-  createPayPalOrder: (shipmentId: string) => api.post('/payments/paypal/order', { shipmentId }),
-  capturePayPalOrder: (orderId: string, shipmentId: string) =>
-    api.post('/payments/paypal/capture', { orderId, shipmentId }),
+  createPayPalOrder: (shipmentId: string, guestToken?: string) => api.post('/payments/paypal/order', { shipmentId }, guestHeaders(guestToken)),
+  capturePayPalOrder: (orderId: string, shipmentId: string, guestToken?: string) =>
+    api.post('/payments/paypal/capture', { orderId, shipmentId }, guestHeaders(guestToken)),
 };
 
 // ── Admin ─────────────────────────────────────────────────────────────────────

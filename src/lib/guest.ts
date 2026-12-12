@@ -20,6 +20,7 @@ export interface GuestSession {
   amount: number;
   currency: string;
   paid: boolean;
+  paymentMethod?: 'stripe' | 'paypal';
   trackingNumber?: string;
   contact: GuestContact;
 }

@@ -7,7 +7,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { DropOffLink } from './_components/DropOffLink';
 import { prepareRates, formatDeliveryDate, formatTransit, showableDeliveryDate } from '@/lib/rate-display';
-import { shipmentApi, paymentApi, authApi } from '@/lib/api';
+import { shipmentApi, paymentApi, authApi, configApi } from '@/lib/api';
 import { torontoDate } from '@/lib/dates';
 import type { Rate, Address } from '@/lib/api';
 import { Loader2, CheckCircle2, Download, ArrowRight } from 'lucide-react';
@@ -26,6 +26,7 @@ import { ShipmentModeTabs } from './_components/ShipmentModeTabs';
 import { ShipmentDetailsStep } from './_components/ShipmentDetailsStep';
 import { RateCard } from './_components/RateCard';
 import { StripePaymentForm } from './_components/StripePaymentForm';
+import { PayPalPaymentForm } from './_components/PayPalPaymentForm';
 import { GuestClaimPanel } from './_components/GuestClaimPanel';
 import { guestFlowAvailable, readGuestSession, writeGuestSession, clearGuestSession, looksLikeEmail } from '@/lib/guest';
 
@@ -94,6 +95,10 @@ export default function BookingClient() {
   const [createdNumber, setCreatedNumber] = useState('');
   const [labelBase64, setLabelBase64] = useState('');
   const [clientSecret, setClientSecret] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
+  const [paypalClientId, setPaypalClientId] = useState('');
+  const [paypalOrderId, setPaypalOrderId] = useState('');
+  const [acceptWeightAdjustment, setAcceptWeightAdjustment] = useState(false);
   const [amountDue, setAmountDue] = useState<{ amount: number; currency: string } | null>(null);
   const [trackingNumber, setTrackingNumber] = useState('');
   // Card payment. `paymentTxId` is set the moment Stripe reports the card charged; from then on the
@@ -117,6 +122,9 @@ export default function BookingClient() {
 
   useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
+    configApi.getPublic().then(({ data }) => setPaypalClientId(data.paypalClientId || '')).catch(() => {});
+  }, []);
+  useEffect(() => {
     if (isAuthenticated) return;
     let cancelled = false;
     guestFlowAvailable().then(ok => { if (!cancelled) setGuestAllowed(ok); });
@@ -133,6 +141,17 @@ export default function BookingClient() {
     setGuestToken(saved.token);
     if (saved.trackingNumber) setTrackingNumber(saved.trackingNumber);
     if (saved.paid) { setStep(4); return; }
+    if (saved.paymentMethod === 'paypal') {
+      setPaymentMethod('paypal');
+      try {
+        const { data } = await paymentApi.createPayPalOrder(saved.shipmentId, saved.token);
+        setPaypalOrderId(data.orderId);
+        setAmountDue({ amount: data.amount, currency: data.currency });
+        if (['APPROVED', 'COMPLETED'].includes(data.orderStatus)) { setPaymentTxId(data.orderId); setConfirmFailed(true); }
+        setStep(3);
+      } catch { toast.error('Unable to restore PayPal checkout. Please contact support with your order number.'); }
+      return;
+    }
     try {
       const { data } = await paymentApi.createStripeIntent(saved.shipmentId, saved.token);
       setClientSecret(data.clientSecret);
@@ -502,6 +521,7 @@ export default function BookingClient() {
 
   const handleBook = async () => {
     if (!selectedRate) { toast.error('Please select a shipping service.'); return; }
+    if (!acceptWeightAdjustment) { toast.error('Please agree to carrier weight adjustments to continue.'); return; }
     const contactEmail = (guestEmail ?? shipper.email ?? '').trim();
     const contactPhone = (guestPhone ?? shipper.phone ?? '').trim();
     if (guestFlow) {
@@ -543,6 +563,7 @@ export default function BookingClient() {
       } : undefined;
 
       const bookingBody = {
+        acceptWeightAdjustment: true,
         // The shipment from an earlier trip to the payment step in this session (customer pressed Back).
         // The server cancels it so only one unpaid booking stays open. Never sent after a card was charged.
         ...(createdId && !paymentTxId ? { supersedesShipmentId: createdId } : {}),
@@ -582,6 +603,7 @@ export default function BookingClient() {
         writeGuestSession({
           shipmentId: bookData.shipmentId, shipmentNumber: bookData.shipmentNumber, token: bookingGuestToken,
           amount: selectedRate.totalCharge, currency: selectedRate.currency, paid: false,
+          paymentMethod,
           contact: { name: shipper.name, email: contactEmail, phone: contactPhone },
         });
       }
@@ -593,9 +615,11 @@ export default function BookingClient() {
         }
       }
       if (!guestFlow) void saveToAddressBook();
-      // Fetch Stripe payment intent
-      const { data: intentData } = await paymentApi.createStripeIntent(bookData.shipmentId, bookingGuestToken);
-      setClientSecret(intentData.clientSecret);
+      const { data: intentData } = paymentMethod === 'paypal'
+        ? await paymentApi.createPayPalOrder(bookData.shipmentId, bookingGuestToken)
+        : await paymentApi.createStripeIntent(bookData.shipmentId, bookingGuestToken);
+      setClientSecret(intentData.clientSecret || '');
+      setPaypalOrderId(intentData.orderId || '');
       setAmountDue({ amount: intentData.amount, currency: intentData.currency });
       setStep(3);
     } catch (err: any) {
@@ -614,7 +638,7 @@ export default function BookingClient() {
     }
   };
 
-  const resetPaymentState = () => { setPaymentTxId(''); setConfirmFailed(false); setConfirming(false); setShipmentStatus(''); };
+  const resetPaymentState = () => { setPaymentTxId(''); setConfirmFailed(false); setConfirming(false); setShipmentStatus(''); setPaypalOrderId(''); setAcceptWeightAdjustment(false); };
 
   const handleConfirmPayment = async (transactionId: string) => {
     setPaymentTxId(transactionId);
@@ -622,7 +646,9 @@ export default function BookingClient() {
     if (!createdId) { setConfirmFailed(true); return; }
     setConfirming(true);
     try {
-      const { data } = await shipmentApi.confirmPayment(createdId, {
+      const { data } = paymentMethod === 'paypal'
+        ? await paymentApi.capturePayPalOrder(transactionId, createdId, guestToken || undefined)
+        : await shipmentApi.confirmPayment(createdId, {
         method: 'stripe',
         transactionId,
       }, guestToken || undefined);
@@ -890,13 +916,31 @@ export default function BookingClient() {
               )}
 
               {/* Payment action */}
+              <div className="bg-white border border-gray-200 rounded-lg p-5 space-y-4">
+                <fieldset className="space-y-2">
+                  <legend className="font-semibold text-sm text-gray-700 mb-2">Payment method</legend>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="paymentMethod" checked={paymentMethod === 'stripe'} onChange={() => setPaymentMethod('stripe')} />
+                    Card through Stripe
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="radio" name="paymentMethod" checked={paymentMethod === 'paypal'} disabled={!paypalClientId} onChange={() => setPaymentMethod('paypal')} />
+                    PayPal{!paypalClientId && ' (temporarily unavailable)'}
+                  </label>
+                </fieldset>
+                <label className="flex items-start gap-2 text-sm text-gray-700">
+                  <input type="checkbox" checked={acceptWeightAdjustment} onChange={e => setAcceptWeightAdjustment(e.target.checked)} className="mt-1 accent-brand-orange" />
+                  <span>If the carrier finds my shipment weighs more than booked, I authorize Pilot Courier to charge the extra amount to the same payment method I use for this booking, including PayPal.</span>
+                </label>
+                <p className="text-xs text-gray-500">By proceeding, you agree to our <Link href="/terms" target="_blank" rel="noopener" className="underline">Terms and refund policy</Link>. Refunds for card and PayPal payments are reviewed and processed manually by our team.</p>
+              </div>
               <div className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button onClick={() => setStep(1)} className="px-5 py-2 text-sm font-semibold border border-gray-300 rounded text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all bg-white order-2 sm:order-1">
                   ← Back
                 </button>
                 <button
                   onClick={handleBook}
-                  disabled={bookLoading}
+                  disabled={bookLoading || !acceptWeightAdjustment}
                   className="px-6 py-2.5 text-sm font-semibold rounded text-white bg-brand-orange hover:bg-orange-600 transition-all flex items-center justify-center gap-2 disabled:opacity-60 order-1 sm:order-2"
                 >
                   {bookLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</> : <>Proceed to Payment <ArrowRight className="w-4 h-4" /></>}
@@ -906,7 +950,7 @@ export default function BookingClient() {
           )}
 
           {/* ── STEP 3: PAYMENT ── */}
-          {step === 3 && clientSecret && (
+          {step === 3 && (clientSecret || paypalOrderId) && (
             <div className="max-w-xl mx-auto space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <h2 className="text-lg font-semibold text-gray-700">Complete Payment</h2>
@@ -917,11 +961,11 @@ export default function BookingClient() {
                   <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto">
                     {confirming ? <Loader2 className="w-6 h-6 animate-spin text-green-600" /> : <CheckCircle2 className="w-6 h-6 text-green-600" />}
                   </div>
-                  <p className="font-semibold text-brand-navy">Your payment went through. We are confirming your booking.</p>
+                  <p className="font-semibold text-brand-navy">We are checking your payment and confirming your booking.</p>
                   <p className="text-sm text-gray-500">
                     {confirming
                       ? 'This takes a few seconds. Please keep this page open and do not pay again.'
-                      : `We could not reach our server to finish your booking ${createdNumber}. You will not be charged again. Check again in a moment; if this keeps happening, contact support with your order number.`}
+                      : `We need to check the payment status for booking ${createdNumber}. Do not start another payment. Check again in a moment; if this keeps happening, contact support with your order number.`}
                   </p>
                   {!confirming && confirmFailed && (
                     <button type="button" onClick={() => handleConfirmPayment(paymentTxId)}
@@ -930,6 +974,11 @@ export default function BookingClient() {
                     </button>
                   )}
                 </div>
+              ) : paymentMethod === 'paypal' ? (
+                paypalClientId ? <PayPalPaymentForm clientId={paypalClientId} amount={amountDue?.amount ?? 0} currency={amountDue?.currency || 'CAD'} orderId={paypalOrderId}
+                  onApprove={handleConfirmPayment} onBack={() => setStep(2)}
+                  onError={() => toast.error('PayPal could not open checkout. Please try again or contact support.')} />
+                  : <p role="status">PayPal is unavailable. Please contact support with your order number.</p>
               ) : (
                 <Elements stripe={getStripePromise()} options={{ clientSecret, appearance: { theme: 'stripe' } }}>
                   <StripePaymentForm
