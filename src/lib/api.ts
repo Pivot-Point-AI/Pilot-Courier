@@ -108,6 +108,9 @@ export const paymentApi = {
 
 // ── Admin ─────────────────────────────────────────────────────────────────────
 export const adminApi = {
+  adjustments: (id: string) => api.get(`/admin/shipments/${id}/adjustments`),
+  chargeAdjustment: (id: string, body: { invoiceReference: string; carrierAmount: number; carrierWeight: string }) => api.post(`/admin/shipments/${id}/charge-adjustment`, body),
+  approveCustoms: (id: string, codes: string[]) => api.post(`/admin/shipments/${id}/approve-customs`, { codes }),
   getDashboard: () => api.get('/admin/dashboard'),
   getShipments: (params?: any) => api.get('/admin/shipments', { params }),
   updateStatus: (id: string, status: string, note?: string) =>

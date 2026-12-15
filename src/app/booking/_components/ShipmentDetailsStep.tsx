@@ -1,4 +1,5 @@
 'use client';
+import { CustomsMatch } from './CustomsMatch';
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, ArrowLeftRight, Plus, Copy, CopyPlus, Trash2, Package, ShoppingCart, ShieldAlert, X } from 'lucide-react';
 import type { Address } from '@/lib/api';
@@ -356,7 +357,7 @@ export function ShipmentDetailsStep(props: {
               <span />
               <span className="text-xs font-medium text-gray-500 text-center">Quantity{req}</span>
               <span className="text-xs font-medium text-gray-500">Description{req}</span>
-              <span className="text-xs font-medium text-brand-navy underline cursor-pointer">HS Code{req}</span>
+              <span className="text-xs font-medium text-brand-navy underline cursor-pointer">Closest item</span>
               <span className="text-xs font-medium text-gray-500">Made In{req}</span>
               <span className="text-xs font-medium text-gray-500 text-center">CUSMA?</span>
               <span className="text-xs font-medium text-gray-500 text-center" title="Required for steel/aluminum and derivative HS codes shipping to the US">232?</span>
@@ -371,7 +372,7 @@ export function ShipmentDetailsStep(props: {
                   <span className="text-xs text-gray-400 font-mono">{String(idx + 1).padStart(2, '0')}.</span>
                   <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" aria-invalid={!!productErrors?.[p.id]?.quantity} className={`${inp} text-center ${productErrors?.[p.id]?.quantity ? 'border-red-500 ring-1 ring-red-300' : ''}`} />
                   <input type="text" value={p.description} onChange={e => updateProduct(p.id, 'description', e.target.value)} placeholder="Description" className={inp} />
-                  <input type="text" value={p.hsCode} onChange={e => updateProduct(p.id, 'hsCode', e.target.value)} placeholder="HS Code (e.g. 4901.99)" className={inp} />
+                  <CustomsMatch product={p} update={updateProduct} />
                   <CountrySelect value={p.madeIn} onChange={code => updateProductMadeIn(p, code)} placeholder="Select" />
                   <input type="checkbox" checked={p.cusma} disabled={!CUSMA_COUNTRIES.includes(p.madeIn)}
                     title={CUSMA_COUNTRIES.includes(p.madeIn) ? undefined : 'CUSMA only applies to goods Made In the US, Canada or Mexico'}
@@ -433,8 +434,8 @@ export function ShipmentDetailsStep(props: {
                       <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" aria-invalid={!!productErrors?.[p.id]?.quantity} className={`${inp} text-center ${productErrors?.[p.id]?.quantity ? 'border-red-500 ring-1 ring-red-300' : ''}`} />
                     </div>
                     <div>
-                      <label className="text-[11px] text-gray-400 block mb-0.5">HS Code{req}</label>
-                      <input type="text" value={p.hsCode} onChange={e => updateProduct(p.id, 'hsCode', e.target.value)} placeholder="HS Code (e.g. 4901.99)" className={inp} />
+                      <label className="text-[11px] text-gray-400 block mb-0.5">Closest item</label>
+                      <CustomsMatch product={p} update={updateProduct} />
                     </div>
                   </div>
                   <div>

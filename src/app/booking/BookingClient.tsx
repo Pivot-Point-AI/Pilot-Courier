@@ -370,18 +370,15 @@ export default function BookingClient() {
           return false;
         }
         for (const [i, p] of products.entries()) {
-          if (!p.description.trim() || !p.hsCode || !p.madeIn) {
-            toast.error(`Product ${i + 1}: please complete description, HS code and made in for customs.`);
+          if (!p.description.trim() || !p.madeIn) {
+            toast.error(`Product ${i + 1}: please complete description and made in for customs.`);
             return false;
           }
-          if (!normalizeHsCode(p.hsCode)) {
+          if (p.hsCode && !normalizeHsCode(p.hsCode)) {
             toast.error(`Product ${i + 1}: "${p.hsCode}" is not a valid HS code. Use the format 4901.99 (at least 6 digits).`);
             return false;
           }
-          if (requiresTenDigitHts(recipient.country, selectedRate?.carrierName) && !hasTenDigits(p.hsCode)) {
-            toast.error(`Product ${i + 1}: ${selectedRate?.carrierName} to the United States needs a 10-digit HTS code (for example 6109.10.0004). Look it up at hts.usitc.gov.`, { duration: 9000 });
-            return false;
-          }
+
         }
       }
     }
@@ -552,6 +549,7 @@ export default function BookingClient() {
           quantity: Number(p.quantity),
           description: p.description,
           hsCode: normalizeHsCode(p.hsCode) || p.hsCode,
+          catalogueId: p.catalogueId, material: p.material, audience: p.audience,
           madeIn: p.madeIn,
           cusma: p.cusma,
           // Always send true when the HS code requires it, even if the checkbox's own state hasn't been touched
@@ -660,7 +658,7 @@ export default function BookingClient() {
       }
       setShipmentStatus(data.shipment?.status || '');
       setStep(4);
-      if (data.shipment?.status === 'label_pending') toast.success('Payment received. Your label is being prepared.');
+      if (data.shipment?.status === 'label_pending') toast.success('Payment received. We will confirm customs details if needed and email your label shortly.');
       else toast.success(data.shipment?.labelBase64 ? 'Payment successful! Label is ready.' : data.message || 'Payment successful!');
     } catch {
       // The card WAS charged. Keep the person on a calm panel with a retry, never back on a Pay button.
@@ -680,10 +678,10 @@ export default function BookingClient() {
 
   const labelPendingNotice = (
     <div role="status" className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900 space-y-1">
-      <p className="font-semibold">Payment received. Your label is being prepared.</p>
+      <p className="font-semibold">Payment received. We will confirm customs details if needed and email your label shortly.</p>
       <p>
         Your booking number is <span className="font-mono font-semibold">{createdNumber}</span>. We are getting the label from the carrier and will email it to you.
-        If it has not arrived within a few hours, our support team will contact you. There is nothing more to pay.
+          If it has not arrived within a few hours, our support team will contact you. Your booking payment has been received.
       </p>
     </div>
   );
@@ -930,7 +928,7 @@ export default function BookingClient() {
                 </fieldset>
                 <label className="flex items-start gap-2 text-sm text-gray-700">
                   <input type="checkbox" checked={acceptWeightAdjustment} onChange={e => setAcceptWeightAdjustment(e.target.checked)} className="mt-1 accent-brand-orange" />
-                  <span>If the carrier finds my shipment weighs more than booked, I authorize Pilot Courier to charge the extra amount to the same payment method I use for this booking, including PayPal.</span>
+                  <span>I authorize Pilot Courier to save my payment method securely with the payment provider and charge it later for any carrier weight adjustment, including applicable service charges. I will receive an email with the booked weight, carrier weight and amount charged. PayPal is available when connected and authorized.</span>
                 </label>
                 <p className="text-xs text-gray-500">By proceeding, you agree to our <Link href="/terms" target="_blank" rel="noopener" className="underline">Terms and refund policy</Link>. Refunds for card and PayPal payments are reviewed and processed manually by our team.</p>
               </div>

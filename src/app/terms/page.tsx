@@ -51,8 +51,8 @@ const sections: LegalSection[] = [
     title: 'Payment',
     blocks: [
       p(`Payment is due when you book, unless we have agreed otherwise in writing.`),
-      p(`Website checkout accepts card payments through Stripe or PayPal.`),
-      p(`If the Carrier finds your shipment weighs more than booked, you authorize Pilot Courier to charge the extra amount to the same payment method used for the booking, including PayPal. We record your agreement at checkout. A later charge is subject to the payment provider's required authorization.`),
+      p(`Website checkout accepts card payments through Stripe or PayPal when available.`),
+      p(`If the Carrier finds your shipment weighs more than booked, you authorize Pilot Courier to save your payment method securely with the payment provider and charge it later for the weight adjustment, including applicable service charges, using the original payment method, including PayPal when available. We will email the booked weight, carrier weight and amount charged. We record your agreement at checkout. A later charge is subject to the payment provider's required authorization.`),
       p(`If a payment is not made on time, we may charge interest of 1.5% per month (19.56% per year) on the amount owed, or the highest rate allowed by law, whichever is lower. We may also suspend your account until the amount is paid. You will pay our reasonable costs of collecting an overdue amount, including collection and legal fees.`),
     ],
   },
@@ -183,7 +183,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms and Conditions"
-      lastUpdated="December 12, 2026"
+      lastUpdated="December 15, 2026"
       intro={intro}
       sections={sections}
     />

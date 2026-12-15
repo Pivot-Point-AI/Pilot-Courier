@@ -9,6 +9,7 @@ import {
   TrendingUp, Clock, Loader2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import ShipmentPanel from './ShipmentPanel';
 
 const STATUS_OPTIONS = [
   'all', 'quote', 'pending_payment', 'paid', 'label_pending', 'label_generated',
@@ -20,6 +21,7 @@ export default function AdminDashboard() {
   const router = useRouter();
   const { user, isAuthenticated, authReady } = useAuthStore();
   const [stats, setStats] = useState<any>(null);
+  const [selectedShipment, setSelectedShipment] = useState<any>(null);
   const [shipments, setShipments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -37,12 +39,12 @@ export default function AdminDashboard() {
   }, [isAuthenticated, user, authReady, router]);
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    if (authReady && isAuthenticated && user?.role === 'admin') loadDashboard();
+  }, [authReady, isAuthenticated, user?.role]);
 
   useEffect(() => {
-    loadShipments();
-  }, [search, statusFilter, page]);
+    if (authReady && isAuthenticated && user?.role === 'admin') loadShipments();
+  }, [search, statusFilter, page, authReady, isAuthenticated, user?.role]);
 
   const loadDashboard = async () => {
     try {
@@ -152,6 +154,8 @@ export default function AdminDashboard() {
     { label: 'Total Customers', value: stats.totalUsers, icon: Users, color: 'text-cyan-600', bg: 'bg-cyan-50' },
   ] : [];
 
+  if (!authReady || !isAuthenticated || user?.role !== 'admin') return <div className="p-12 text-center">Checking Admin access…</div>;
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Admin Nav */}
@@ -233,7 +237,7 @@ export default function AdminDashboard() {
                 <tbody className="divide-y divide-gray-50">
                   {shipments.map((s: any) => (
                     <tr key={s._id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs text-brand-navy font-semibold">{s.shipmentNumber}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-brand-navy font-semibold"><button onClick={() => setSelectedShipment(s)} className="underline text-left">{s.shipmentNumber}</button></td>
                       <td className="px-4 py-3">
                         <p className="font-semibold text-gray-800 text-xs">{s.userId?.firstName || 'Guest'} {s.userId?.lastName || ''}</p>
                         <p className="text-gray-400 text-xs">{s.userId?.email || s.guestEmail || '—'}</p>
@@ -263,13 +267,17 @@ export default function AdminDashboard() {
                             {s.status?.replace(/_/g, ' ')}
                           </span>
                         )}
+                        {s.labelFailureMessage && <p className="mt-2 text-xs text-red-700 whitespace-normal max-w-sm">{s.labelFailureMessage}</p>}
+                        {s.customsReview?.required && <p className="mt-2 text-xs text-amber-800">Customs review required. Confirm the item codes in the Admin shipment panel before issuing the label.</p>}
+                        {s.lastLabelAttemptAt && <p className="mt-1 text-xs text-gray-500">Last label attempt {new Date(s.lastLabelAttemptAt).toLocaleString()} · {s.labelAttempts || 0} attempts</p>}
                       </td>
                       <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
                         {new Date(s.createdAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: '2-digit' })}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5 min-w-[11rem]">
-                          {s.status === 'label_pending' && s.payment?.status === 'completed' && (
+                          <button onClick={() => setSelectedShipment(s)} className="px-2 py-1 text-xs font-semibold rounded border border-gray-300 hover:bg-gray-50">View shipment</button>
+                          {s.status === 'label_pending' && s.payment?.status === 'completed' && !s.customsReview?.required && (
                             <button disabled={busyId === s._id} onClick={() => handleRetryLabel(s)} className="px-2 py-1 text-xs font-semibold rounded border border-brand-orange text-brand-orange hover:bg-orange-50 disabled:opacity-40">Retry label</button>
                           )}
                           {s.isGuest && !s.userId && s.payment?.status === 'completed' && s.guestEmail && !['cancelled', 'label_pending'].includes(s.status) && (
@@ -320,6 +328,7 @@ export default function AdminDashboard() {
           )}
         </div>
       </div>
+      {selectedShipment && <ShipmentPanel key={selectedShipment._id} shipment={selectedShipment} onClose={() => setSelectedShipment(null)} onChanged={afterAction} />}
     </div>
   );
 }

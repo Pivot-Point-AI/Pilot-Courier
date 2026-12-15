@@ -23,6 +23,9 @@ export interface ProductRow {
   quantity: string;
   description: string;
   hsCode: string;
+  catalogueId?: string;
+  material?: string;
+  audience?: string;
   madeIn: string;
   cusma: boolean;
   section232: boolean;
