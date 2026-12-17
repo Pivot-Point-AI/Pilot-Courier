@@ -35,54 +35,37 @@ export function TrackBox() {
   );
 }
 
-/** A menu of the page's sections that stays under the site header and highlights the one being read. */
-export function SectionNav({ sections }: { sections: { id: string; label: string }[] }) {
-  const [active, setActive] = useState(sections[0]?.id);
-  const [top, setTop] = useState(96);
-  const bar = useRef<HTMLDivElement>(null);
-
-  // Sit right under the fixed site header, whatever its height (it differs when signed in).
-  useEffect(() => {
-    const header = document.querySelector('header');
-    if (!header) return;
-    const measure = () => setTop(Math.round(header.getBoundingClientRect().height));
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(header);
-    return () => ro.disconnect();
-  }, []);
-
-  // The section crossing the middle of the screen is the one being read.
-  useEffect(() => {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    sections.forEach(s => { const el = document.getElementById(s.id); if (el) io.observe(el); });
-    return () => io.disconnect();
-  }, [sections]);
-
-  // On phones the menu scrolls sideways: keep the highlighted entry in view (moves the menu only, never the page).
-  useEffect(() => {
-    const el = bar.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-    const box = bar.current;
-    if (el && box) box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
-  }, [active]);
-
+/** The services, filterable by the question the visitor arrives with. The cards are rendered on the server
+ *  (so every service is in the HTML) and only shown or hidden here. */
+export function ServiceGrid({ groups, items }: {
+  groups: { id: string; label: string }[];
+  items: { group: string; wide?: boolean; node: React.ReactNode }[];
+}) {
+  const [filter, setFilter] = useState('all');
+  const shown = filter === 'all' ? items : items.filter(i => i.group === filter);
+  const chips = [{ id: 'all', label: 'All services' }, ...groups];
   return (
-    <nav aria-label="On this page" style={{ top }} className="sticky z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-      <div ref={bar} className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {sections.map(s => {
-          const on = s.id === active;
+    <div>
+      <div role="group" aria-label="Filter services" className="-mx-4 px-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {chips.map(c => {
+          const n = c.id === 'all' ? items.length : items.filter(i => i.group === c.id).length;
+          const on = filter === c.id;
           return (
-            <a key={s.id} href={`#${s.id}`} data-id={s.id} aria-current={on ? 'location' : undefined}
-              className={`relative flex-shrink-0 px-3 py-3.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00529B] ${on ? 'text-brand-navy' : 'text-slate-600 hover:text-slate-900'}`}>
-              {s.label}
-              <span aria-hidden className={`absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-orange-600 transition-transform duration-300 motion-reduce:transition-none ${on ? 'scale-x-100' : 'scale-x-0'}`} />
-            </a>
+            <button key={c.id} type="button" aria-pressed={on} onClick={e => { setFilter(c.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
+              className={`inline-flex flex-shrink-0 items-center gap-2 h-10 px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00529B] focus-visible:ring-offset-2 ${
+                on ? 'bg-brand-navy text-white' : 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:ring-brand-navy hover:text-brand-navy'}`}>
+              {c.label}
+              <span className={`min-w-[1.5rem] rounded-full px-1.5 text-xs tabular-nums ${on ? 'bg-white/20' : 'bg-slate-100 text-slate-600'}`}>{n}</span>
+            </button>
           );
         })}
       </div>
-    </nav>
+      <ul key={filter} className="mt-6 sm:mt-8 grid sm:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-5 animate-fade-in motion-reduce:animate-none">
+        {shown.map((i, k) => (
+          <li key={k} className={`flex ${i.wide ? 'lg:col-span-3' : 'lg:col-span-2'}`}>{i.node}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

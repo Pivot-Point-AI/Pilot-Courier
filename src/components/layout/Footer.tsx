@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
 import { formsApi } from '@/lib/api';
-import { Phone, Mail } from 'lucide-react';
+import { Phone, Mail, MapPin, ArrowUp, Check, Loader2 } from 'lucide-react';
 import { COMPANY, COMPANY_ADDRESS_LINE1, COMPANY_ADDRESS_LINE2, COMPANY_MAILTO } from '@/lib/company';
 
 const footerLinks = {
@@ -46,10 +46,27 @@ const LinkedinIcon = () => (
   </svg>
 );
 
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00529B] focus-visible:ring-offset-2';
+const linkCls = `inline-block py-2 md:py-0 text-sm text-slate-600 hover:text-[#00529B] hover:underline underline-offset-4 decoration-[#00529B]/40 transition-colors rounded ${FOCUS}`;
+
+function FooterLinks({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+  return (
+    <nav aria-label={title}>
+      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      <ul className="mt-4 space-y-0 md:space-y-3">
+        {links.map(({ href, label }) => (
+          <li key={label}><Link href={href} className={linkCls}>{label}</Link></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState(''); // spam trap, hidden from people
   const [subscribing, setSubscribing] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +75,8 @@ export default function Footer() {
       await formsApi.subscribe({ email, website });
       toast.success('You\'re subscribed. Thanks!');
       setEmail('');
+      setSubscribed(true);
+      setTimeout(() => setSubscribed(false), 4000);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Could not subscribe. Please try again.');
     } finally {
@@ -65,22 +84,32 @@ export default function Footer() {
     }
   };
 
-  return (
-    <footer className="bg-white border-t border-gray-200 font-sans">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-[220px_1fr_1fr_1fr_240px] gap-x-6 gap-y-8 lg:gap-12 py-12 lg:py-20">
+  const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const contact = `group flex items-start gap-3 py-1.5 md:py-0 text-sm text-slate-700 hover:text-[#00529B] transition-colors rounded ${FOCUS}`;
+  const icon = 'w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400 group-hover:text-[#00529B] transition-colors';
 
-          {/* Brand */}
-          <div className="order-1 col-span-2 lg:order-none lg:col-span-1 pr-0 lg:pr-4">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto" />
+  return (
+    <footer className="bg-slate-50 border-t border-slate-200 font-sans">
+      <div className="max-w-7xl mx-auto px-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.5fr] gap-x-8 gap-y-10 lg:gap-x-10 py-12 lg:py-16">
+          {/* Brand and contact */}
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+            <Link href="/" className={`inline-flex rounded ${FOCUS}`}>
+              <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto mix-blend-multiply" />
             </Link>
-            <p className="text-sm text-gray-500 leading-snug mb-1 max-w-[200px]">
+            <p className="mt-4 text-sm text-slate-600 leading-relaxed max-w-[250px]">
               Canadian courier aggregator. Up to 72% off standard rates.
             </p>
-            <p className="text-xs text-gray-500 mb-4 max-w-[200px]">
-              {COMPANY_ADDRESS_LINE1}<br/>{COMPANY_ADDRESS_LINE2}
-            </p>
+            <ul className="mt-5 space-y-0 md:space-y-2.5">
+              {COMPANY.phones.map(p => (
+                <li key={p.tel}><a href={`tel:${p.tel}`} className={contact}><Phone className={icon} aria-hidden="true" /><span className="font-medium">{p.display}</span></a></li>
+              ))}
+              <li><a href={COMPANY_MAILTO} className={contact}><Mail className={icon} aria-hidden="true" /><span className="font-medium">{COMPANY.email}</span></a></li>
+              <li className="flex items-start gap-3 py-1.5 md:py-0 text-sm text-slate-600">
+                <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400" aria-hidden="true" />
+                <span>{COMPANY_ADDRESS_LINE1}<br />{COMPANY_ADDRESS_LINE2}</span>
+              </li>
+            </ul>
             {/* Social icons hidden until the real profile links are provided (they were href="#").
                To restore, uncomment this block.
             <div className="flex items-center gap-2">
@@ -97,77 +126,49 @@ export default function Footer() {
             */}
           </div>
 
-          {/* Company */}
-          <div className="order-2 lg:order-none">
-            <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Company</h3>
-            <ul className="space-y-0 md:space-y-2">
-              {footerLinks.company.map(({ href, label }) => (
-                <li key={label}>
-                  <Link href={href} className="inline-block py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div className="order-4 col-span-2 lg:order-none lg:col-span-1">
-            <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Support</h3>
-            <ul className="space-y-0 md:space-y-2">
-              {footerLinks.support.map(({ href, label }) => (
-                <li key={label}>
-                  <Link href={href} className="inline-block py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 space-y-1">
-              <a href="tel:6477017778" className="flex items-center gap-2 py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />647-701-7778</a>
-              <a href="tel:18882001845" className="flex items-center gap-2 py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition"><Phone className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />1-888-200-1845</a>
-              <a href={COMPANY_MAILTO} className="flex items-start gap-2 py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition"><Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" aria-hidden="true" /><span className="break-all">{COMPANY.email}</span></a>
-            </div>
-          </div>
-
-          {/* Services */}
-          <div className="order-3 lg:order-none">
-            <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-3">Services</h3>
-            <ul className="space-y-0 md:space-y-2">
-              {footerLinks.services.map(({ href, label }) => (
-                <li key={label}>
-                  <Link href={href} className="inline-block py-2 md:py-0 text-sm text-gray-600 hover:text-brand-orange transition">{label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterLinks title="Company" links={footerLinks.company} />
+          <FooterLinks title="Services" links={footerLinks.services} />
+          <FooterLinks title="Support" links={footerLinks.support} />
 
           {/* Stay Updated */}
-          <div className="order-5 col-span-2 lg:order-none lg:col-span-1">
-            <h3 className="text-xs font-bold tracking-widest text-gray-500 uppercase mb-2">Stay Updated</h3>
-            <p className="text-sm text-gray-500 leading-snug mb-3">Get shipping tips, updates, and promotions.</p>
-            <form className="relative flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-2" onSubmit={handleSubscribe}>
-              <input type="email" placeholder="Your email" value={email} onChange={e => setEmail(e.target.value)} required aria-label="Email address"
-                className="h-10 w-full px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
-              <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
-                <label>Website<input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></label>
-              </div>
-              <button type="submit" disabled={subscribing} className="h-10 px-4 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm transition whitespace-nowrap disabled:opacity-60">
-                {subscribing ? 'Subscribing…' : 'Subscribe'}
-              </button>
-            </form>
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+            <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6">
+              <h3 className="text-sm font-semibold text-slate-900">Stay Updated</h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-snug">Get shipping tips, updates, and promotions.</p>
+              <form className="relative mt-4 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-2" onSubmit={handleSubscribe}>
+                <input type="email" placeholder="Your email" value={email} onChange={e => setEmail(e.target.value)} required aria-label="Email address"
+                  className="h-11 min-w-0 flex-auto rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#00529B] focus:ring-2 focus:ring-[#00529B]/20" />
+                <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                  <label>Website<input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></label>
+                </div>
+                <button type="submit" disabled={subscribing}
+                  className={`inline-flex h-11 items-center justify-center gap-1.5 px-5 rounded-lg font-semibold text-sm text-white whitespace-nowrap transition-colors disabled:opacity-70 ${subscribed ? 'bg-emerald-700' : 'bg-[#00529B] hover:bg-[#00417c]'} ${FOCUS}`}>
+                  {subscribing ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />Subscribing…</>
+                    : subscribed ? <><Check className="w-4 h-4" aria-hidden="true" />Subscribed</>
+                    : 'Subscribe'}
+                </button>
+              </form>
+            </div>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-gray-200 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-sm text-gray-500">
+        <div className="border-t border-slate-200 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="text-sm text-slate-500">
             © {new Date().getFullYear()} {COMPANY.name} All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             {[
               { label: 'Privacy', href: '/privacy' },
               { label: 'Terms', href: '/terms' },
               { label: 'Contact', href: '/contact' },
             ].map(({ label, href }) => (
-              <Link key={label} href={href} className="inline-block py-2 md:py-0 text-sm text-gray-500 hover:text-brand-orange transition">{label}</Link>
+              <Link key={label} href={href} className={`inline-block py-2 md:py-0 text-sm text-slate-500 hover:text-[#00529B] transition-colors rounded ${FOCUS}`}>{label}</Link>
             ))}
+            <button type="button" onClick={toTop} aria-label="Back to top"
+              className={`group inline-flex w-9 h-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 hover:border-[#00529B] hover:text-[#00529B] transition-colors ${FOCUS}`}>
+              <ArrowUp className="w-4 h-4 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />
+            </button>
           </div>
         </div>
       </div>
