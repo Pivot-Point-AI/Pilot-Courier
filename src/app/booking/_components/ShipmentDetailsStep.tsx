@@ -5,7 +5,7 @@ import { Loader2, ArrowLeftRight, Plus, Copy, CopyPlus, Trash2, Package, Shoppin
 import type { Address } from '@/lib/api';
 import { FREIGHT_CLASSES } from '../../quote/_lib/constants';
 import { PACKAGING_TYPES, MAX_PACKAGES, TAX_TYPES, HOURS, MINS, PICKUP_LOCS, CUSMA_COUNTRIES, isSection232Restricted, METAL_PERCENT_OPTIONS } from '../_lib/constants';
-import type { PkgRow, ProductRow } from '../_lib/types';
+import { cleanSku, type PkgRow, type ProductRow } from '../_lib/types';
 import { volumetricWeight } from '@/lib/dim-weight';
 import { torontoDate } from '@/lib/dates';
 import { inp, lbl, req } from './styles';
@@ -109,6 +109,7 @@ export function ShipmentDetailsStep(props: {
   };
   const fillProduct = (p: ProductRow, sp: SavedProduct) => {
     updateProduct(p.id, 'description', sp.description || sp.productName || '');
+    if (sp.productCode) updateProduct(p.id, 'sku', cleanSku(sp.productCode));
     if (sp.harmonizedCode) {
       // A code typed in by hand replaces any "closest item" match; the usual HS-code checks still run at Get Quote / booking.
       updateProduct(p.id, 'catalogueId', '');
@@ -432,7 +433,13 @@ export function ShipmentDetailsStep(props: {
                     )}
                   </div>
                 </div>
-                <SavedProductPicker items={savedProducts} onPick={sp => fillProduct(p, sp)} className="mt-1 pl-8" />
+                <div className="mt-1 pl-8 flex flex-wrap items-center gap-x-6 gap-y-1">
+                  <label className="flex items-center gap-2 text-[11px] text-gray-500">
+                    <span className="whitespace-nowrap">Product code / SKU (optional)</span>
+                    <input type="text" aria-label="Product code or SKU" value={p.sku} maxLength={50} onChange={e => updateProduct(p.id, 'sku', cleanSku(e.target.value))} className="border border-gray-200 rounded-md px-2 py-1 text-xs text-gray-700 w-44 focus:outline-none focus:border-brand-navy" />
+                  </label>
+                  <SavedProductPicker items={savedProducts} onPick={sp => fillProduct(p, sp)} />
+                </div>
                 </div>
               ))}
             </div>
@@ -470,6 +477,10 @@ export function ShipmentDetailsStep(props: {
                   <div>
                     <label className="text-[11px] text-gray-400 block mb-0.5">Description{req}</label>
                     <input type="text" value={p.description} onChange={e => updateProduct(p.id, 'description', e.target.value)} placeholder="Description" className={`${inp} w-full`} />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-gray-400 block mb-0.5">Product code / SKU (optional)</label>
+                    <input type="text" value={p.sku} maxLength={50} onChange={e => updateProduct(p.id, 'sku', cleanSku(e.target.value))} className={`${inp} w-full`} />
                   </div>
                   <div>
                     <label className="text-[11px] text-gray-400 block mb-0.5">Made In{req}</label>

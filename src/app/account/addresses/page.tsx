@@ -6,7 +6,7 @@ import { Trash2, Edit2, Eye, Loader2, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   inp, lbl, COUNTRY_OPTIONS, countryCode, useProvinces,
-  ModalShell, ConfirmDeleteModal, ImportCsvModal,
+  ModalShell, FormRow, ConfirmDeleteModal, ImportCsvModal,
 } from '../_saved-items/ui';
 
 const EMPTY = {
@@ -22,15 +22,17 @@ const CSV_EXAMPLE = ['Example Inc', 'Jane Doe', 'jane@example.com', '4165550123'
 const POSTAL_CA = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 const POSTAL_US = /^\d{5}(-\d{4})?$/;
 
+// Required fields follow netParcel's Add New Contact: Address Line 1, City, Country, Company, Contact Name, Phone.
+// Email, Province / State and Zip / Postal code are optional (but checked when filled in).
 function validate(f: Form): string | null {
-  if (!f.name.trim()) return 'Contact name is required.';
   if (!f.street.trim()) return 'Address line 1 is required.';
   if (!f.city.trim()) return 'City is required.';
-  if ((f.country === 'CA' || f.country === 'US') && !f.province) return 'State / province is required for Canada and the United States.';
-  if (!f.postalCode.trim()) return 'Zip / postal code is required.';
-  if (f.country === 'CA' && !POSTAL_CA.test(f.postalCode.trim())) return 'Enter a valid Canadian postal code, e.g. M5V 2T6.';
-  if (f.country === 'US' && !POSTAL_US.test(f.postalCode.trim())) return 'Enter a valid US ZIP code, e.g. 90210.';
-  if (f.phone.trim() && (!/^[0-9+()\-.\s]+$/.test(f.phone) || f.phone.replace(/\D/g, '').length < 7)) return 'Enter a valid phone number (at least 7 digits).';
+  if (!f.company.trim()) return 'Company is required.';
+  if (!f.name.trim()) return 'Contact name is required.';
+  if (!f.phone.trim()) return 'Phone is required.';
+  if (f.postalCode.trim() && f.country === 'CA' && !POSTAL_CA.test(f.postalCode.trim())) return 'Enter a valid Canadian postal code, e.g. M5V 2T6.';
+  if (f.postalCode.trim() && f.country === 'US' && !POSTAL_US.test(f.postalCode.trim())) return 'Enter a valid US ZIP code, e.g. 90210.';
+  if (!/^[0-9+()\-.\s]+$/.test(f.phone) || f.phone.replace(/\D/g, '').length < 7) return 'Enter a valid phone number (at least 7 digits).';
   if (f.email.trim() && !/^[^\s@,;<>"']+@[^\s@,;<>"']+\.[^\s@,;<>"']+$/.test(f.email.trim())) return 'Enter a valid email address.';
   return null;
 }
@@ -228,53 +230,59 @@ export default function AddressBookPage() {
 
       {/* Add / Edit / View Contact Modal */}
       {modal && (
-        <ModalShell title={modal.mode === 'add' ? 'Add New Contact' : modal.mode === 'edit' ? 'Edit Contact' : 'View Contact'} onClose={closeModal} wide>
-          <fieldset disabled={readOnly} className="p-5 space-y-3 max-h-[70vh] overflow-y-auto border-0 min-w-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label className={lbl}>Company</label><input className={inp} maxLength={100} value={form.company} onChange={e => f('company', e.target.value)} /></div>
-              <div><label className={lbl}>Contact Name {!readOnly && <span className="text-red-500">*</span>}</label><input className={inp} maxLength={100} value={form.name} onChange={e => f('name', e.target.value)} /></div>
-              <div><label className={lbl}>Email</label><input className={inp} type="email" maxLength={254} value={form.email} onChange={e => f('email', e.target.value)} /></div>
-              <div><label className={lbl}>Phone</label><input className={inp} type="tel" maxLength={30} value={form.phone} onChange={e => f('phone', e.target.value)} /></div>
-              <div className="sm:col-span-2"><label className={lbl}>Address Line 1 {!readOnly && <span className="text-red-500">*</span>}</label><input className={inp} maxLength={120} value={form.street} onChange={e => f('street', e.target.value)} /></div>
-              <div className="sm:col-span-2"><label className={lbl}>Address Line 2</label><input className={inp} maxLength={120} value={form.street2} onChange={e => f('street2', e.target.value)} /></div>
-              <div><label className={lbl}>City {!readOnly && <span className="text-red-500">*</span>}</label><input className={inp} maxLength={80} value={form.city} onChange={e => f('city', e.target.value)} /></div>
-              <div><label className={lbl}>Country {!readOnly && <span className="text-red-500">*</span>}</label>
-                <select className={inp} value={form.country} onChange={e => f('country', e.target.value)}>
-                  {COUNTRY_OPTIONS.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
-                </select>
-              </div>
-              <div><label className={lbl}>State / Province {!readOnly && (form.country === 'CA' || form.country === 'US') && <span className="text-red-500">*</span>}</label>
-                {provinces.length > 0 ? (
-                  <select className={inp} value={form.province} onChange={e => f('province', e.target.value)}>
-                    <option value="">Select</option>
-                    {form.province && !provinceKnown && <option value={form.province}>{form.province}</option>}
-                    {provinces.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+        <ModalShell title={modal.mode === 'add' ? 'Add New Contact' : modal.mode === 'edit' ? 'Edit Contact' : 'View Contact'} onClose={closeModal} size="xl">
+          <fieldset disabled={readOnly} className="p-5 max-h-[70vh] overflow-y-auto border-0 min-w-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+              {/* Left column: the address */}
+              <div className="space-y-3">
+                <FormRow label="Address Line 1" required={!readOnly}><input className={inp} maxLength={120} value={form.street} onChange={e => f('street', e.target.value)} /></FormRow>
+                <FormRow label="Address Line 2"><input className={inp} maxLength={120} value={form.street2} onChange={e => f('street2', e.target.value)} /></FormRow>
+                <FormRow label="City" required={!readOnly}><input className={inp} maxLength={80} value={form.city} onChange={e => f('city', e.target.value)} /></FormRow>
+                <FormRow label="Province / State">
+                  {provinces.length > 0 ? (
+                    <select className={inp} value={form.province} onChange={e => f('province', e.target.value)}>
+                      <option value=""></option>
+                      {form.province && !provinceKnown && <option value={form.province}>{form.province}</option>}
+                      {provinces.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+                    </select>
+                  ) : (
+                    <input className={inp} maxLength={60} value={form.province} onChange={e => f('province', e.target.value)} />
+                  )}
+                </FormRow>
+                <FormRow label="Zip / Postal code"><input className={inp} maxLength={20} value={form.postalCode} onChange={e => f('postalCode', e.target.value)} /></FormRow>
+                <FormRow label="Country" required={!readOnly}>
+                  <select className={inp} value={form.country} onChange={e => f('country', e.target.value)}>
+                    {COUNTRY_OPTIONS.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
                   </select>
-                ) : (
-                  <input className={inp} maxLength={60} value={form.province} onChange={e => f('province', e.target.value)} />
-                )}
+                </FormRow>
               </div>
-              <div><label className={lbl}>Zip / Postal Code {!readOnly && <span className="text-red-500">*</span>}</label><input className={inp} maxLength={20} value={form.postalCode} onChange={e => f('postalCode', e.target.value)} /></div>
+              {/* Right column: the contact */}
+              <div className="space-y-3 md:self-start">
+                <FormRow label="Company" required={!readOnly}><input className={inp} maxLength={100} value={form.company} onChange={e => f('company', e.target.value)} /></FormRow>
+                <FormRow label="Contact Name" required={!readOnly}><input className={inp} maxLength={100} value={form.name} onChange={e => f('name', e.target.value)} /></FormRow>
+                <FormRow label="Email"><input className={inp} type="email" maxLength={254} value={form.email} onChange={e => f('email', e.target.value)} /></FormRow>
+                <FormRow label="Phone" required={!readOnly}><input className={inp} type="tel" maxLength={30} value={form.phone} onChange={e => f('phone', e.target.value)} /></FormRow>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
-              <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"><input type="checkbox" checked={form.residential} onChange={e => f('residential', e.target.checked)} className="accent-[#00529B]" /> Residential</label>
-              <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"><input type="checkbox" checked={form.isDefaultFrom} onChange={e => f('isDefaultFrom', e.target.checked)} className="accent-[#00529B]" /> Default From</label>
-              <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer"><input type="checkbox" checked={form.isDefaultTo} onChange={e => f('isDefaultTo', e.target.checked)} className="accent-[#00529B]" /> Default To</label>
+            <div className="flex flex-wrap gap-x-8 gap-y-2 pt-5">
+              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer"><input type="checkbox" checked={form.residential} onChange={e => f('residential', e.target.checked)} className="accent-[#00529B]" /> Residential</label>
+              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer"><input type="checkbox" checked={form.isDefaultFrom} onChange={e => f('isDefaultFrom', e.target.checked)} className="accent-[#00529B]" /> Default Ship From Address</label>
+              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer"><input type="checkbox" checked={form.isDefaultTo} onChange={e => f('isDefaultTo', e.target.checked)} className="accent-[#00529B]" /> Default Ship To Address</label>
             </div>
           </fieldset>
           {formError && <div role="alert" className="mx-5 mb-3 bg-red-50 border border-red-200 rounded px-3 py-2 text-xs text-red-700">{formError}</div>}
-          <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100">
+          <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100 justify-end">
             {readOnly ? (
               <>
-                <button onClick={() => setModal({ mode: 'edit', id: modal.id })} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex-1 sm:flex-initial">Edit</button>
                 <button onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Close</button>
+                <button onClick={() => setModal({ mode: 'edit', id: modal.id })} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex-1 sm:flex-initial">Edit</button>
               </>
             ) : (
               <>
+                <button onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Cancel</button>
                 <button onClick={handleSave} disabled={saving} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center gap-2 disabled:opacity-60 flex-1 sm:flex-initial justify-center">
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Save Contact
                 </button>
-                <button onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Cancel</button>
               </>
             )}
           </div>

@@ -1,8 +1,9 @@
 'use client';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CheckCircle2, LifeBuoy, Mail, Search } from 'lucide-react';
+import { CheckCircle2, LifeBuoy, Mail, Paperclip, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { saveBlob, attachmentFilename, formatBytes } from '@/lib/save-blob';
 import { adminApi, apiMessage, when } from '@/admin-panel/lib/api';
 import { useAttention } from '@/admin-panel/lib/attention';
 import { p } from '@/admin-panel/lib/paths';
@@ -50,6 +51,20 @@ function TicketDrawer({ row, onClose, onSaved }: { row: any; onClose: () => void
       </div>
       <Block title="Customer"><Row k="Name" v={row.customer} /><Row k="Email" v={row.email} /><Row k="Type" v={t.type} /><Row k="Order" v={t.orderNumber} /><Row k="Sent" v={when(t.createdAt)} />{t.handledAt && <Row k="Last handled" v={when(t.handledAt)} />}</Block>
       <Block title="Message"><p className="text-sm text-slate-700 whitespace-pre-wrap py-1.5">{t.message}</p></Block>
+      {(t.attachments || []).length > 0 && (
+        <Block title="Documents">
+          <ul className="py-1.5 space-y-1.5">
+            {t.attachments.map((a: any) => (
+              <li key={a._id}>
+                <button type="button" className="text-sm text-brand-navy hover:underline inline-flex items-center gap-1.5 text-left break-all"
+                  onClick={async () => { try { const { data } = await adminApi.downloadTicketAttachment(a._id); saveBlob(data, attachmentFilename(a)); } catch { toast.error('Could not download the document.'); } }}>
+                  <Paperclip className="w-3.5 h-3.5 flex-shrink-0" aria-hidden /> {attachmentFilename(a)} <span className="text-xs text-slate-400">({formatBytes(a.size)})</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
       <Block title="Your response">
         <label className="block text-[13px] font-medium text-slate-700 mb-3">Status
           <select className="input mt-1" value={status} onChange={e => setStatus(e.target.value)}>{Object.entries(TICKET_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>

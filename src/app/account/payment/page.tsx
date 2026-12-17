@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/lib/store';
-import { authApi } from '@/lib/api';
+import { authApi, paymentApi } from '@/lib/api';
 import { Loader2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -31,7 +31,15 @@ export default function AccountPaymentPage() {
   const { user, fetchMe } = useAuthStore();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [card, setCard] = useState<{ cardBrand?: string; cardLast4?: string; cardExpMonth?: number; cardExpYear?: number } | null>(null);
   const u: any = user;
+
+  // Display-only card details from the most recent paid shipment; a failure just leaves the row blank.
+  useEffect(() => {
+    let alive = true;
+    paymentApi.history({ limit: 20, page: 1 }).then(({ data }) => { if (alive) setCard(data?.card || null); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
   const [form, setForm] = useState({
     company: '', firstName: '', lastName: '', invoicingEmail: '', phone: '',
     street: '', street2: '', city: '', province: '', postalCode: '', country: 'CA', notify: 'On',
@@ -145,7 +153,15 @@ export default function AccountPaymentPage() {
             <div>
               <p className="font-semibold text-gray-800 mb-1">Payment Method</p>
               <p className="text-gray-500">Stripe / PayPal</p>
-              <p className="text-gray-400 text-xs mt-1">Cards are entered securely at checkout. No card details are stored on your account.</p>
+              <p className="text-gray-400 text-xs mt-1">Cards are entered securely at checkout. We keep only the last 4 digits and expiry for display, never the full number.</p>
+            </div>
+            <div>
+              <p className="font-semibold text-gray-800 mb-1">Last 4 digits on Card</p>
+              <p className="text-gray-500">{card?.cardLast4 ? `\u2022\u2022\u2022\u2022 ${card.cardLast4}` : ''}</p>
+            </div>
+            <div>
+              <p className="font-semibold text-gray-800 mb-1">Expiry Month / Year</p>
+              <p className="text-gray-500">{card?.cardExpMonth && card?.cardExpYear ? `${String(card.cardExpMonth).padStart(2, '0')} / ${card.cardExpYear}` : ''}</p>
             </div>
             <div>
               <p className="font-semibold text-gray-800 mb-1">Billing Address</p>
@@ -154,13 +170,6 @@ export default function AccountPaymentPage() {
           </div>
         </div>
 
-        {/* API Credentials */}
-        <div className="border border-gray-200 rounded-lg bg-[#fafbfc] px-6 py-5 self-start">
-          <div className="flex items-center gap-2 text-base text-gray-700 pb-3 border-b border-gray-200">
-            <span className="text-[#c0392b]">&#128100;</span> API Credentials
-          </div>
-          <p className="pt-5 text-sm text-gray-500">API access is available on request. Please <Link href="/account/tickets" className="text-[#00529B] hover:underline">contact support</Link>.</p>
-        </div>
       </div>
 
       {/* Edit modal */}

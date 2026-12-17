@@ -69,6 +69,10 @@ export const authApi = {
   getTickets: (params?: { dateFrom?: string; dateTo?: string; ticketNumber?: string; orderNumber?: string; type?: string; status?: string; tzOffset?: number }) =>
     api.get('/auth/tickets', { params }),
   createTicket: (data: any) => api.post('/auth/tickets', data),
+  // Ticket documents: JSON with the file as base64 (PDF/PNG/JPG, max 2 MB); downloads come back as a blob.
+  uploadTicketAttachment: (ticketId: string, body: { originalName: string; fileName: string; data: string }) =>
+    api.post(`/auth/tickets/${ticketId}/attachments`, body),
+  downloadTicketAttachment: (id: string) => api.get(`/auth/tickets/attachments/${id}`, { responseType: 'blob' }),
   // Stores (connection requests)
   getStores: () => api.get('/auth/stores'),
   addStore: (data: { platform: string; storeName: string; storeUrl: string }) => api.post('/auth/stores', data),
@@ -106,6 +110,7 @@ export const shipmentApi = {
   cancel: (id: string, reason: string) => api.post(`/shipments/${id}/cancel`, { reason }),
   getMyShipments: (params?: { page?: number; limit?: number; status?: string; excludeStatus?: string; sortBy?: string; sortDir?: 'asc' | 'desc'; search?: string; tracking?: string; reference?: string; shipFromTo?: string; carrier?: string; service?: string; orderFrom?: string; orderTo?: string; dateFrom?: string; dateTo?: string }) =>
     api.get('/shipments/my', { params }),
+  getMyShipment: (id: string) => api.get(`/shipments/${id}`),
   downloadInvoice: (id: string) => api.get(`/shipments/${id}/invoice`),
   downloadLabel: (id: string) => api.get(`/shipments/${id}/label`),
 };

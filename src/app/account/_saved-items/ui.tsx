@@ -46,7 +46,7 @@ export function useProvinces(country: string): { label: string; value: string }[
   return list;
 }
 
-export function ModalShell({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
+export function ModalShell({ title, onClose, children, wide, size }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean; size?: 'xl' }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
@@ -54,7 +54,7 @@ export function ModalShell({ title, onClose, children, wide }: { title: string; 
   }, [onClose]);
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`bg-white rounded-lg shadow-2xl w-full ${wide ? 'max-w-lg' : 'max-w-md'} max-h-[90vh] overflow-y-auto`}>
+      <div className={`bg-white rounded-lg shadow-2xl w-full ${size === 'xl' ? 'max-w-3xl' : wide ? 'max-w-lg' : 'max-w-md'} max-h-[90vh] overflow-y-auto`}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <h3 className="font-semibold text-gray-800">{title}</h3>
           <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
@@ -62,6 +62,16 @@ export function ModalShell({ title, onClose, children, wide }: { title: string; 
         {children}
       </div>
     </div>
+  );
+}
+
+/** One label + control row, label on the left (netParcel's contact form layout); stacks on narrow screens. */
+export function FormRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <label className="grid grid-cols-1 sm:grid-cols-[120px_1fr] sm:items-center gap-x-3 gap-y-0.5">
+      <span className="text-xs font-medium text-gray-800">{label}{required && <span className="text-red-600">*</span>}</span>
+      {children}
+    </label>
   );
 }
 

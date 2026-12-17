@@ -16,6 +16,7 @@ export const adminApi = {
   setCustomerActive: (id: string, isActive: boolean) => api.patch(`/admin/users/${id}/active`, { isActive }),
   tickets: (params?: Record<string, any>) => api.get('/admin/tickets', { params }),
   updateTicket: (userId: string, ticketId: string, body: { status?: string; adminNote?: string }) => api.patch(`/admin/tickets/${userId}/${ticketId}`, body),
+  downloadTicketAttachment: (id: string) => api.get(`/admin/tickets/attachments/${id}`, { responseType: 'blob' }),
   messages: (params?: Record<string, any>) => api.get('/admin/messages', { params }),
   updateMessage: (id: string, body: { status?: string; note?: string }) => api.patch(`/admin/messages/${id}`, body),
   adjustmentList: (params?: Record<string, any>) => api.get('/admin/adjustments', { params }),

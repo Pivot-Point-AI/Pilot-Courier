@@ -564,6 +564,7 @@ export default function BookingClient() {
           quantity: Number(p.quantity),
           description: p.description,
           hsCode: normalizeHsCode(p.hsCode) || p.hsCode,
+          ...(p.sku.trim() ? { sku: p.sku.trim() } : {}),
           catalogueId: p.catalogueId, material: p.material, audience: p.audience,
           madeIn: p.madeIn,
           cusma: p.cusma,

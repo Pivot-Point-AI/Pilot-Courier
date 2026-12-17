@@ -23,6 +23,7 @@ export interface ProductRow {
   quantity: string;
   description: string;
   hsCode: string;
+  sku: string; // optional product code / SKU, sent to the carrier on the customs invoice
   catalogueId?: string;
   material?: string;
   audience?: string;
@@ -36,9 +37,12 @@ export interface ProductRow {
   unitPrice: string;
 }
 
+/** Letters, digits, - _ and single spaces only, at most 50 characters (matches the server's rule for the SKU). */
+export const cleanSku = (v: string): string => String(v ?? '').replace(/[^A-Za-z0-9_\- ]/g, '').replace(/\s{2,}/g, ' ').slice(0, 50);
+
 export const mkProduct = (madeIn = ''): ProductRow => ({
   id: Math.random().toString(36).slice(2),
-  quantity: '1', description: '', hsCode: '', madeIn,
+  quantity: '1', description: '', hsCode: '', sku: '', madeIn,
   cusma: false, section232: false, countryOfSmelt: '', metalPercent: '0', unitPrice: '0.00',
 });
 

@@ -1,9 +1,20 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { authApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/store';
-import { Loader2, X } from 'lucide-react';
+import { saveBlob, attachmentFilename, formatBytes } from '@/lib/save-blob';
+import { Loader2, X, Paperclip } from 'lucide-react';
 import toast from 'react-hot-toast';
+
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
+
+const readBase64 = (file: File) => new Promise<string>((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(String(r.result).split(',')[1] || '');
+  r.onerror = () => reject(r.error);
+  r.readAsDataURL(file);
+});
 
 const inp = 'w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:border-[#00529B] bg-white';
 const lbl = 'block text-xs text-gray-500 mb-0.5';
@@ -32,6 +43,25 @@ export default function TicketsPage() {
   const [form, setForm] = useState(emptyForm(''));
   const [sf, setSf] = useState({ ...EMPTY_FILTERS });
   const [filterError, setFilterError] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const resetForm = () => { setForm(emptyForm(user?.email || '')); setFile(null); setFileName(''); if (fileInput.current) fileInput.current.value = ''; };
+
+  const pickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0] || null;
+    if (f && f.size > MAX_FILE_BYTES) { toast.error('The file is larger than 2 MB.'); e.target.value = ''; return; }
+    if (f && !FILE_TYPES.includes(f.type) && !/\.(pdf|png|jpe?g)$/i.test(f.name)) { toast.error('Only PDF, PNG or JPG files are accepted.'); e.target.value = ''; return; }
+    setFile(f);
+  };
+
+  const download = async (a: any) => {
+    try {
+      const { data } = await authApi.downloadTicketAttachment(a._id);
+      saveBlob(data, attachmentFilename(a));
+    } catch { toast.error('Could not download the document.'); }
+  };
 
   const runSearch = async (filters = sf) => {
     if (filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo) {
@@ -54,7 +84,7 @@ export default function TicketsPage() {
 
   const handleReset = () => { setSf({ ...EMPTY_FILTERS }); setTickets([]); setSearched(false); setFilterError(''); };
 
-  const openNew = () => { setForm(emptyForm(user?.email || '')); setShowModal(true); };
+  const openNew = () => { resetForm(); setShowModal(true); };
 
   // The account email arrives after sign-in data loads: fill it into a form that is still untouched.
   useEffect(() => { if (user?.email) setForm(p => (p.contactEmail ? p : { ...p, contactEmail: user.email })); }, [user?.email]);
@@ -65,9 +95,17 @@ export default function TicketsPage() {
     setSaving(true);
     try {
       const { data } = await authApi.createTicket({ ...form, subject: form.subject.trim(), message: form.message.trim() });
-      toast.success(`${data.ticket?.ticketNumber ? `Ticket ${data.ticket.ticketNumber}` : 'Ticket'} submitted. Our team will respond shortly.`);
+      const label = data.ticket?.ticketNumber ? `Ticket ${data.ticket.ticketNumber}` : 'Ticket';
+      let attachFailed = '';
+      if (file && data.ticket?._id) {
+        try {
+          await authApi.uploadTicketAttachment(data.ticket._id, { originalName: file.name, fileName: fileName.trim(), data: await readBase64(file) });
+        } catch (err: any) { attachFailed = err?.response?.data?.message || 'the document could not be uploaded'; }
+      }
+      if (attachFailed) toast.error(`${label} was submitted, but the document was not attached: ${attachFailed}`, { duration: 7000 });
+      else toast.success(`${label} submitted. Our team will respond shortly.`);
       setShowModal(false);
-      setForm(emptyForm(user?.email || ''));
+      resetForm();
       if (searched) await runSearch();
     } catch (err: any) { toast.error(err?.response?.data?.message || 'Failed to submit ticket.'); }
     finally { setSaving(false); }
@@ -187,6 +225,17 @@ export default function TicketsPage() {
               {viewing.adminNote && (
                 <div className="grid grid-cols-[96px_1fr] gap-3"><dt className="text-xs text-gray-500 pt-0.5">Our reply</dt><dd className="text-gray-800 whitespace-pre-wrap break-words">{viewing.adminNote}</dd></div>
               )}
+              {(viewing.attachments || []).length > 0 && (
+                <div className="grid grid-cols-[96px_1fr] gap-3"><dt className="text-xs text-gray-500 pt-0.5">Document</dt>
+                  <dd className="space-y-1">
+                    {viewing.attachments.map((a: any) => (
+                      <button key={a._id} type="button" onClick={() => download(a)} className="flex items-center gap-1.5 text-[#00529B] hover:underline text-left break-all">
+                        <Paperclip className="w-3.5 h-3.5 flex-shrink-0" aria-hidden /> {attachmentFilename(a)} <span className="text-xs text-gray-400">({formatBytes(a.size)})</span>
+                      </button>
+                    ))}
+                  </dd>
+                </div>
+              )}
             </dl>
             <div className="px-5 py-4 border-t border-gray-100">
               <button onClick={() => setViewing(null)} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 hover:border-gray-400">Close</button>
@@ -198,33 +247,40 @@ export default function TicketsPage() {
       {/* New Ticket */}
       {showModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Open New Ticket">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <h3 className="font-semibold text-gray-800">Open New Ticket</h3>
               <button onClick={() => setShowModal(false)} aria-label="Close"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
-            <div className="p-5 space-y-3">
+            <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 items-start">
+             <div className="space-y-3">
               <div><label htmlFor="nt-subject" className={lbl}>Subject <span className="text-red-500">*</span></label><input id="nt-subject" className={inp} value={form.subject} maxLength={150} onChange={e => f('subject', e.target.value)} placeholder="Brief description of your issue" /></div>
               <div><label htmlFor="nt-email" className={lbl}>Email</label><input id="nt-email" type="email" className={inp} value={form.contactEmail} maxLength={254} onChange={e => f('contactEmail', e.target.value)} /></div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label htmlFor="nt-type" className={lbl}>Type <span className="text-red-500">*</span></label>
-                  <select id="nt-type" className={inp} value={form.type} onChange={e => f('type', e.target.value)}>
-                    <option value="">Select type</option>
-                    {TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-                <div><label htmlFor="nt-order" className={lbl}>Order #</label><input id="nt-order" className={inp} value={form.orderNumber} maxLength={40} onChange={e => f('orderNumber', e.target.value)} placeholder="PC-..." /></div>
+              <div><label htmlFor="nt-type" className={lbl}>Type <span className="text-red-500">*</span></label>
+                <select id="nt-type" className={inp} value={form.type} onChange={e => f('type', e.target.value)}>
+                  <option value="">Select type</option>
+                  {TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
               </div>
+              <div><label htmlFor="nt-order" className={lbl}>Order #</label><input id="nt-order" className={inp} value={form.orderNumber} maxLength={40} onChange={e => f('orderNumber', e.target.value)} placeholder="PC-..." /></div>
               <div><label htmlFor="nt-comments" className={lbl}>Comments <span className="text-red-500">*</span></label>
                 <textarea id="nt-comments" className={`${inp} h-28 resize-none`} value={form.message} maxLength={MAX_COMMENT} onChange={e => f('message', e.target.value)} placeholder="Describe your issue in detail..." />
                 <p className="text-right text-xs text-gray-400 mt-0.5">{MAX_COMMENT - form.message.length} characters left</p>
               </div>
+             </div>
+             <div className="space-y-3">
+              <div><label htmlFor="nt-doc" className={lbl}>Document</label>
+                <input id="nt-doc" ref={fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={pickFile} className="block w-full text-xs text-gray-600 file:mr-3 file:px-3 file:py-1.5 file:text-xs file:border file:border-gray-300 file:rounded file:bg-gray-50 file:text-gray-700" />
+                <p className="text-[11px] text-gray-400 mt-1">PDF, PNG or JPG, up to 2 MB.</p>
+              </div>
+              <div><label htmlFor="nt-fname" className={lbl}>File Name</label><input id="nt-fname" className={inp} value={fileName} maxLength={80} disabled={!file} onChange={e => setFileName(e.target.value)} placeholder={file ? file.name.replace(/\.[^.]+$/, '') : ''} /></div>
+             </div>
             </div>
             <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100">
               <button onClick={handleSave} disabled={saving} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-2 disabled:opacity-60 flex-1 sm:flex-initial">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Save
               </button>
-              <button onClick={() => setForm(emptyForm(user?.email || ''))} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Reset</button>
+              <button onClick={resetForm} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Reset</button>
               <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Cancel</button>
             </div>
           </div>

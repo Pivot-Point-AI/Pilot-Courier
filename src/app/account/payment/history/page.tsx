@@ -12,9 +12,11 @@ const PER_PAGE = ['20', '30', '40', '50', 'ALL'];
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const defaultFrom = () => { const d = new Date(); d.setDate(d.getDate() - 15); return isoDay(d); };
 
-type Tx = { type: 'shipment' | 'invoice'; id: string; reference: string; shipmentNumber: string; date: string; method?: string; amount: number; currency: string; status: string };
+type Tx = { type: 'shipment' | 'invoice'; id: string; reference: string; shipmentNumber: string; date: string; method?: string; amount: number; currency: string; status: string; cardBrand?: string; cardLast4?: string; cardExpMonth?: number; cardExpYear?: number };
 
 const methodName = (m?: string) => (m === 'stripe' ? 'Stripe' : m === 'paypal' ? 'PayPal' : m ? m : '');
+const cardText = (r: Tx) => (r.cardLast4 ? `${r.cardBrand ? r.cardBrand.charAt(0).toUpperCase() + r.cardBrand.slice(1) + ' ' : ''}\u2022\u2022\u2022\u2022 ${r.cardLast4}` : '');
+const expText = (r: Tx) => (r.cardExpMonth && r.cardExpYear ? `${String(r.cardExpMonth).padStart(2, '0')} / ${r.cardExpYear}` : '');
 
 export default function PaymentHistoryPage() {
   const [from, setFrom] = useState(defaultFrom());
@@ -98,6 +100,8 @@ export default function PaymentHistoryPage() {
               <th className="py-2 pr-4 font-semibold">Reference</th>
               <th className="py-2 pr-4 font-semibold">Shipment</th>
               <th className="py-2 pr-4 font-semibold">Method</th>
+              <th className="py-2 pr-4 font-semibold">Card</th>
+              <th className="py-2 pr-4 font-semibold">Expiry</th>
               <th className="py-2 pr-4 font-semibold text-right">Amount</th>
               <th className="py-2 font-semibold">Status</th>
             </tr>
@@ -110,6 +114,8 @@ export default function PaymentHistoryPage() {
                 <td className="py-2.5 pr-4 font-mono text-xs">{r.reference}</td>
                 <td className="py-2.5 pr-4 font-mono text-xs">{r.shipmentNumber}</td>
                 <td className="py-2.5 pr-4">{methodName(r.method)}</td>
+                <td className="py-2.5 pr-4 whitespace-nowrap">{cardText(r)}</td>
+                <td className="py-2.5 pr-4 whitespace-nowrap">{expText(r)}</td>
                 <td className="py-2.5 pr-4 text-right whitespace-nowrap">{r.currency} {r.amount.toFixed(2)}</td>
                 <td className="py-2.5">{r.status}</td>
               </tr>

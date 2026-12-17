@@ -523,7 +523,7 @@ export default function HistoryTrackingPage() {
                   />
                   <CarrierLogo carrier={carrierName} service={serviceName} className="w-20 h-10" />
                   <div className="flex-1 min-w-0">
-                    <p className="font-mono text-[13px] font-bold text-gray-800 tracking-tight">{s.shipmentNumber}</p>
+                    <Link href={`/account/shipments/${s._id}`} className="font-mono text-[13px] font-bold text-gray-800 tracking-tight hover:underline block">{s.shipmentNumber}</Link>
                     <p className="text-[11px] text-gray-400">{fmtDate(s.createdAt)}</p>
                   </div>
                   <StatusCell s={s} />
@@ -667,7 +667,7 @@ export default function HistoryTrackingPage() {
 
                     {/* Order # */}
                     <td className="px-3 py-3">
-                      <p className="font-mono text-xs font-semibold text-brand-navy">{s.shipmentNumber}</p>
+                      <Link href={`/account/shipments/${s._id}`} className="font-mono text-xs font-semibold text-brand-navy hover:text-brand-orange hover:underline">{s.shipmentNumber}</Link>
                       {s.netparcelOrderId && (
                         <p className="text-xs text-gray-400">{s.netparcelOrderId}</p>
                       )}
