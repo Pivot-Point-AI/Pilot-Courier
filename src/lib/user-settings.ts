@@ -13,6 +13,7 @@ export interface UserSettings {
   shopifyDutiesTaxes: boolean;
   addressValidation: boolean;
   showRetailPrices: boolean;
+  skipPayment: boolean;
 }
 
 export type UserSettingsState = UserSettings & { configured: boolean };
@@ -27,6 +28,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   shopifyDutiesTaxes: false,
   addressValidation: true,
   showRetailPrices: false,
+  skipPayment: false,
 };
 
 /**

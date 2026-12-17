@@ -23,7 +23,7 @@ const ROWS: Row[] = [
   { key: 'unit', label: 'unit', options: [{ value: 'metric', label: 'metric' }, { value: 'imperial', label: 'imperial' }] },
   { key: 'labelSize', label: 'labelSize', options: [{ value: '4x6', label: 'label4x6' }, { value: 'letter', label: 'labelLetter' }] },
   { key: 'shopifyDutiesTaxes', label: 'shopify', options: [{ value: true, label: 'yes' }, { value: false, label: 'no' }] },
-  // "Skip payment confirmation" is rendered separately below (always No, locked).
+  { key: 'skipPayment', label: 'skipPayment', options: [{ value: true, label: 'yes' }, { value: false, label: 'no' }] },
   { key: 'addressValidation', label: 'addressValidation', options: [{ value: true, label: 'enabled' }, { value: false, label: 'disabled' }] },
   { key: 'showRetailPrices', label: 'retail', options: [{ value: true, label: 'yes' }, { value: false, label: 'no' }] },
 ];
@@ -88,23 +88,9 @@ export default function SettingsPage() {
         <div className="max-w-5xl mx-auto bg-white px-6 sm:px-5 pt-8 pb-10">
           <h1 className="text-lg text-gray-800 mb-5">{t('systemSettings')}</h1>
 
-          {ROWS.slice(0, 7).map(row => <SettingRow key={row.key} row={row} value={form[row.key]} onChange={set} label={optionLabel} t={t} />)}
+          {ROWS.slice(0, 8).map(row => <SettingRow key={row.key} row={row} value={form[row.key]} onChange={set} label={optionLabel} t={t} />)}
 
-          {/* Skip payment confirmation: locked to "No", like netParcel with 3D Secure on */}
-          <div className={rowCls}>
-            <div className="text-sm text-gray-600">
-              {t('skipPayment')}
-              <p className="text-xs text-gray-600 mt-3">{t('skipPaymentNote')}</p>
-            </div>
-            <label className="flex items-center gap-3 text-sm text-gray-500">
-              <input type="radio" name="skipPayment" disabled className={radio} /> {t('yes')}
-            </label>
-            <label className="flex items-center gap-3 text-sm text-gray-500">
-              <input type="radio" name="skipPayment" checked readOnly disabled className={radio} /> {t('no')}
-            </label>
-          </div>
-
-          {ROWS.slice(7).map(row => <SettingRow key={row.key} row={row} value={form[row.key]} onChange={set} label={optionLabel} t={t} />)}
+          {ROWS.slice(8).map(row => <SettingRow key={row.key} row={row} value={form[row.key]} onChange={set} label={optionLabel} t={t} />)}
           <div className="border-t border-gray-200" />
 
           <button
