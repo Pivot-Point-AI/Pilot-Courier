@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import { authApi } from '@/lib/api';
 import toast from 'react-hot-toast';
-import { AuthHeading, AuthLoading, AuthShell, PasswordInput, SubmitButton, authButton, authLink, usePasswordToggle } from '../_ui';
+import { AuthHeading, AuthLoading, AuthShell, MatchHint, PasswordInput, PasswordMeter, SubmitButton, authButton, authLink, usePasswordToggle } from '../_ui';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -54,8 +54,10 @@ function ResetPasswordForm() {
         <>
           <AuthHeading title="Set a new password">Your new password must be different from your previous one.</AuthHeading>
           <form onSubmit={handleSubmit} className="space-y-5">
-            <PasswordInput label="New password" hint="At least 8 characters" autoComplete="new-password" value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} required {...toggle} />
+            <PasswordInput label="New password" hint={form.password ? undefined : 'At least 8 characters'} autoComplete="new-password" value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} required {...toggle} />
+            <PasswordMeter value={form.password} />
             <PasswordInput label="Confirm new password" autoComplete="new-password" shown={toggle.shown} value={form.confirmPassword} onChange={e => setForm(p => ({ ...p, confirmPassword: e.target.value }))} required />
+            <MatchHint password={form.password} confirm={form.confirmPassword} />
             <SubmitButton busy={isLoading} busyText="Resetting...">Reset Password</SubmitButton>
           </form>
           <p className="mt-6 pt-6 border-t border-slate-200"><Link href="/auth/login" className={authLink}>Back to Sign In</Link></p>

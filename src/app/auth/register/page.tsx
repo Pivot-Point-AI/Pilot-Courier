@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/lib/store';
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import toast from 'react-hot-toast';
-import { AuthHeading, AuthInput, AuthLoading, AuthShell, PasswordInput, SubmitButton, authLink, usePasswordToggle } from '../_ui';
+import { AuthHeading, AuthInput, AuthLoading, AuthShell, MatchHint, PasswordInput, PasswordMeter, SubmitButton, authLink, looksLikeEmailAddress, usePasswordToggle } from '../_ui';
 
 function RegisterForm() {
   const router = useRouter();
@@ -54,10 +54,12 @@ function RegisterForm() {
           <AuthInput label="First name" name="firstName" autoComplete="given-name" value={form.firstName} onChange={handleChange} required />
           <AuthInput label="Last name" name="lastName" autoComplete="family-name" value={form.lastName} onChange={handleChange} required />
         </div>
-        <AuthInput label="Email address" type="email" name="email" autoComplete="email" value={form.email} onChange={handleChange} placeholder="you@example.com" required />
+        <AuthInput label="Email address" type="email" name="email" autoComplete="email" value={form.email} onChange={handleChange} placeholder="you@example.com" required valid={looksLikeEmailAddress(form.email)} />
         <AuthInput label="Phone number" type="tel" name="phone" autoComplete="tel" value={form.phone} onChange={handleChange} placeholder="+1 416 555 0100" required />
-        <PasswordInput label="Password" hint="At least 8 characters" name="password" autoComplete="new-password" value={form.password} onChange={handleChange} required minLength={8} {...toggle} />
-        <PasswordInput label="Confirm password" name="confirmPassword" autoComplete="new-password" value={form.confirmPassword} onChange={handleChange} required />
+        <PasswordInput label="Password" hint={form.password ? undefined : 'At least 8 characters'} name="password" autoComplete="new-password" value={form.password} onChange={handleChange} required minLength={8} {...toggle} />
+        <PasswordMeter value={form.password} />
+        <PasswordInput label="Confirm password" name="confirmPassword" autoComplete="new-password" shown={toggle.shown} value={form.confirmPassword} onChange={handleChange} required />
+        <MatchHint password={form.password} confirm={form.confirmPassword} />
 
         <label className="flex items-start gap-3 text-sm text-slate-700 cursor-pointer">
           <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-px w-[18px] h-[18px] flex-shrink-0 accent-[#00529B]" />

@@ -49,6 +49,7 @@ const DICT = {
   save: { en: 'Save Settings', fr: 'Enregistrer les paramètres' },
   saving: { en: 'Saving…', fr: 'Enregistrement…' },
   saved: { en: 'Settings saved.', fr: 'Paramètres enregistrés.' },
+  unsavedChanges: { en: 'You have unsaved changes', fr: 'Vous avez des modifications non enregistrées' },
   saveFailed: { en: 'Could not save settings.', fr: "Impossible d'enregistrer les paramètres." },
 } as const;
 
