@@ -82,16 +82,16 @@ function QueueInner() {
               <tbody className="divide-y divide-slate-100">
                 {rows.map(g => (
                   <tr key={g._id} className="row-link" onClick={() => openGuest(g)}>
-                    <td className="td font-mono text-xs font-semibold text-brand-navy">{g.shipmentNumber}</td>
-                    <td className="td">{g.guestEmail || '—'}</td>
-                    <td className="td">{g.guestPhone || '—'}</td>
-                    <td className="td whitespace-nowrap">{g.selectedRate?.carrierName} {g.selectedRate?.serviceName}</td>
+                    <td className="td whitespace-nowrap font-mono text-xs font-semibold text-brand-navy">{g.shipmentNumber}</td>
+                    <td className="td whitespace-nowrap">{g.guestEmail || '—'}</td>
+                    <td className="td whitespace-nowrap">{g.guestPhone || '—'}</td>
+                    <td className="td whitespace-nowrap">{(g.selectedRate?.serviceName || "").toLowerCase().startsWith((g.selectedRate?.carrierName || "~").toLowerCase()) ? g.selectedRate?.serviceName : `${g.selectedRate?.carrierName ?? ""} ${g.selectedRate?.serviceName ?? ""}`.trim()}</td>
                     <td className="td font-semibold whitespace-nowrap">{money(g.payment?.amount, g.payment?.currency)}</td>
                     <td className="td text-xs text-slate-400 whitespace-nowrap">{when(g.payment?.paidAt)}</td>
-                    <td className="td"><StatusBadge status={g.status} /></td>
+                    <td className="td whitespace-nowrap"><StatusBadge status={g.status} /></td>
                     <td className="td">{g.guestRemindersSent ?? 0}</td>
                     <td className="td" onClick={e => e.stopPropagation()}>
-                      {g.guestEmail && g.status !== 'label_pending' && <button className="btn btn-outline !h-8" disabled={busy === g._id} onClick={() => sendLabel(g)}>Send label</button>}
+                      {g.guestEmail && g.status !== 'label_pending' && <button className="btn btn-outline !h-8 whitespace-nowrap" disabled={busy === g._id} onClick={() => sendLabel(g)}>Send label</button>}
                     </td>
                   </tr>
                 ))}
