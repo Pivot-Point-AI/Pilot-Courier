@@ -24,8 +24,12 @@ function LoginForm() {
       sessionStorage.removeItem('pc_redirect_after_login');
       // A page the person was heading to always wins. Otherwise use the "default page after login" they saved in
       // System Settings; anyone who never saved it keeps the old behaviour (the home page).
-      const saved = useAuthStore.getState().user?.settings;
-      const afterLogin = saved?.configured ? (saved.defaultPage === 'booking' ? '/booking' : '/quote') : '/';
+      // Staff accounts go straight to the admin panel instead of the home page.
+      const signedInUser = useAuthStore.getState().user;
+      const saved = signedInUser?.settings;
+      const afterLogin = signedInUser?.role === 'admin'
+        ? '/admin'
+        : saved?.configured ? (saved.defaultPage === 'booking' ? '/booking' : '/quote') : '/';
       router.push(requested ? safeRedirectPath(requested, afterLogin) : afterLogin);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Login failed. Please check your credentials.');
