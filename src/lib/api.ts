@@ -111,6 +111,9 @@ export const shipmentApi = {
   getMyShipments: (params?: { page?: number; limit?: number; status?: string; excludeStatus?: string; sortBy?: string; sortDir?: 'asc' | 'desc'; search?: string; tracking?: string; reference?: string; shipFromTo?: string; carrier?: string; service?: string; orderFrom?: string; orderTo?: string; dateFrom?: string; dateTo?: string }) =>
     api.get('/shipments/my', { params }),
   getMyShipment: (id: string) => api.get(`/shipments/${id}`),
+  // Pay now on a saved, unpaid booking: the server re-quotes it and returns a new booking (or 409 RATE_CHANGED with fresh rates).
+  resume: (id: string, data: { acceptWeightAdjustment: boolean; expectedTotal?: number }) =>
+    api.post<{ success: boolean; shipmentId: string; shipmentNumber: string }>(`/shipments/${id}/resume`, data),
   downloadInvoice: (id: string) => api.get(`/shipments/${id}/invoice`),
   downloadLabel: (id: string) => api.get(`/shipments/${id}/label`),
 };
@@ -129,7 +132,17 @@ export const paymentApi = {
   createPayPalOrder: (shipmentId: string, guestToken?: string) => api.post('/payments/paypal/order', { shipmentId }, guestHeaders(guestToken)),
   capturePayPalOrder: (orderId: string, shipmentId: string, guestToken?: string) =>
     api.post('/payments/paypal/capture', { orderId, shipmentId }, guestHeaders(guestToken)),
+  // Saved cards. Every call except cardsConfig answers 404 until the server turns the feature on.
+  cardsConfig: () => api.get<{ success: boolean; enabled: boolean }>('/payments/cards/config'),
+  listCards: () => api.get<{ success: boolean; cards: SavedCard[] }>('/payments/cards'),
+  cardSetup: () => api.post<{ success: boolean; clientSecret: string }>('/payments/cards/setup'),
+  setDefaultCard: (paymentMethodId: string) => api.post(`/payments/cards/${encodeURIComponent(paymentMethodId)}/default`),
+  paySaved: (shipmentId: string, paymentMethodId?: string) =>
+    api.post<{ success: boolean; status?: string; requiresAction?: boolean; clientSecret?: string; intentId: string }>('/payments/stripe/pay-saved', { shipmentId, ...(paymentMethodId ? { paymentMethodId } : {}) }),
 };
+
+/** A card saved with Stripe: brand, last 4 and expiry only. */
+export interface SavedCard { id: string; brand: string; last4: string; expMonth: number; expYear: number; isDefault: boolean }
 
 // ── Admin ─────────────────────────────────────────────────────────────────────
 export const adminApi = {

@@ -1,14 +1,15 @@
 'use client';
-// Shared pieces for the Address Book, Products and Packages pages: modal shell, styled delete confirmation,
-// CSV upload popup (netParcel's "Upload ..." popup), country list and province lookup.
+// Shared pieces for the saved-item pages: delete confirmation, CSV upload popup, country list and province lookup.
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, X, Download } from 'lucide-react';
+import { Download, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { ALL_COUNTRIES } from '@/app/booking/_lib/constants';
 import { fetchProvinces } from '@/app/booking/_lib/geo';
+import { Alert, Button, Checkbox, Modal } from '../_ui/kit';
 
-export const inp = 'w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:border-[#00529B] bg-white disabled:bg-gray-50 disabled:text-gray-500';
-export const lbl = 'block text-xs text-gray-500 mb-0.5';
+export const fileInput =
+  'block w-full text-sm text-slate-700 rounded-lg border border-slate-300 bg-white cursor-pointer focus:outline-none focus:border-[#00529B] focus:ring-[3px] focus:ring-[#00529B]/15 ' +
+  'file:mr-3 file:h-10 file:px-4 file:border-0 file:border-r file:border-slate-300 file:bg-slate-50 file:text-sm file:font-semibold file:text-slate-700 hover:file:bg-slate-100';
 
 /** Canada and United States first, then everything else alphabetically (same list the booking page uses). */
 export const COUNTRY_OPTIONS: { code: string; name: string }[] = (() => {
@@ -17,6 +18,9 @@ export const COUNTRY_OPTIONS: { code: string; name: string }[] = (() => {
   const rest = ALL_COUNTRIES.filter(c => c.code !== 'CA' && c.code !== 'US').sort((a, b) => a.name.localeCompare(b.name));
   return [...first, ...rest];
 })();
+
+/** The same list, in the shape the searchable dropdown takes. */
+export const COUNTRY_CHOICES = COUNTRY_OPTIONS.map(c => ({ value: c.code, label: c.name }));
 
 /** Turns a stored country (2-letter code, or an old free-text name) into a code the dropdown understands. */
 export function countryCode(value: unknown, fallback = 'CA'): string {
@@ -46,48 +50,16 @@ export function useProvinces(country: string): { label: string; value: string }[
   return list;
 }
 
-export function ModalShell({ title, onClose, children, wide, size }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean; size?: 'xl' }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`bg-white rounded-lg shadow-2xl w-full ${size === 'xl' ? 'max-w-3xl' : wide ? 'max-w-lg' : 'max-w-md'} max-h-[90vh] overflow-y-auto`}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="font-semibold text-gray-800">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600"><X className="w-5 h-5" /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-/** One label + control row, label on the left (netParcel's contact form layout); stacks on narrow screens. */
-export function FormRow({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <label className="grid grid-cols-1 sm:grid-cols-[120px_1fr] sm:items-center gap-x-3 gap-y-0.5">
-      <span className="text-xs font-medium text-gray-800">{label}{required && <span className="text-red-600">*</span>}</span>
-      {children}
-    </label>
-  );
-}
-
 export function ConfirmDeleteModal({ title, message, busy, onConfirm, onCancel }: {
   title: string; message: string; busy?: boolean; onConfirm: () => void; onCancel: () => void;
 }) {
   return (
-    <ModalShell title={title} onClose={onCancel}>
-      <div className="px-5 py-5 text-sm text-gray-600">{message}</div>
-      <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100 justify-end">
-        <button onClick={onCancel} disabled={busy} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 hover:border-gray-400">Cancel</button>
-        <button onClick={onConfirm} disabled={busy} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#c0392b] hover:bg-[#c0392b]/90 flex items-center gap-2 disabled:opacity-60">
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} {title}
-        </button>
-      </div>
-    </ModalShell>
+    <Modal title={title} size="sm" busy={busy} onClose={onCancel} footer={<>
+      <Button onClick={onCancel} disabled={busy}>Cancel</Button>
+      <Button variant="danger" onClick={onConfirm} busy={busy}>{title}</Button>
+    </>}>
+      <p className="text-sm text-slate-700">{message}</p>
+    </Modal>
   );
 }
 
@@ -133,46 +105,27 @@ export function ImportCsvModal({ title, noun, eraseLabel, templateName, headers,
   };
 
   return (
-    <ModalShell title={title} onClose={onClose} wide>
-      <div className="p-5 space-y-4">
-        <button type="button" onClick={() => downloadCsvTemplate(templateName, headers, example)}
-          className="w-full flex items-center gap-3 text-left bg-yellow-50 border border-yellow-100 rounded px-4 py-3 text-xs text-gray-700 hover:bg-yellow-100/60">
-          <Download className="w-6 h-6 text-gray-800 flex-shrink-0" />
-          <span>Please see this file as a template to create your {noun}. <span className="underline text-[#00529B]">Download {templateName}</span></span>
-        </button>
-        <div className="text-xs text-gray-700">
-          <p className="font-semibold mb-1">Please follow the instructions to upload the file to create your {noun}</p>
-          <ol className="list-decimal pl-5 space-y-1 text-gray-500">
-            <li>Download the {templateName} file by clicking on the Download icon.</li>
-            <li>Open it in a spreadsheet and make your changes (keep the header row).</li>
-            <li>Save the file with .csv extension.</li>
-            <li>Browse the newly created file and upload it by clicking on the Upload button.</li>
-          </ol>
-          <p className="mt-2 text-gray-400">Up to 500 rows per file. If any row is invalid, nothing is imported.</p>
-        </div>
-        <div className="border-t border-gray-100 pt-4 space-y-3">
-          <div>
-            <label className={lbl}>Upload file <span className="text-red-500">*</span></label>
-            <input ref={input} type="file" accept=".csv,text/csv" onChange={e => { setFile(e.target.files?.[0] || null); setErrors([]); }}
-              className="block w-full text-xs text-gray-600 file:mr-3 file:px-3 file:py-1.5 file:border file:border-gray-300 file:rounded file:bg-white file:text-xs" />
-          </div>
-          <label className="flex items-center gap-2 text-xs text-gray-600 cursor-pointer">
-            <input type="checkbox" checked={erase} onChange={e => setErase(e.target.checked)} className="accent-[#00529B]" /> {eraseLabel}
-          </label>
-          {erase && <p className="text-xs text-red-600">All your current {noun === 'address book' ? 'contacts' : 'products'} will be deleted and replaced by this file.</p>}
-        </div>
-        {errors.length > 0 && (
-          <div role="alert" className="bg-red-50 border border-red-200 rounded px-3 py-2 text-xs text-red-700 space-y-0.5 max-h-40 overflow-y-auto">
-            {errors.map((e, i) => <p key={i}>{e}</p>)}
-          </div>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100 justify-end">
-        <button onClick={onClose} disabled={busy} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 hover:border-gray-400">Cancel</button>
-        <button onClick={submit} disabled={busy} className="px-6 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center gap-2 disabled:opacity-60">
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Upload
-        </button>
-      </div>
-    </ModalShell>
+    <Modal title={title} busy={busy} onClose={onClose} onSubmit={submit} footer={<>
+      <Button onClick={onClose} disabled={busy}>Cancel</Button>
+      <Button type="submit" variant="primary" icon={Upload} busy={busy}>Upload file</Button>
+    </>}>
+      <ol className="space-y-6">
+        <li>
+          <p className="text-sm font-semibold text-slate-900">1. Download the template</p>
+          <p className="mt-1 text-sm text-slate-600">Open it in a spreadsheet, keep the header row, and add one line per entry.</p>
+          <Button className="mt-3" icon={Download} onClick={() => downloadCsvTemplate(templateName, headers, example)}>{templateName}</Button>
+        </li>
+        <li>
+          <p className="text-sm font-semibold text-slate-900">2. Upload your {noun}</p>
+          <p className="mt-1 text-sm text-slate-600">Save the file as .csv, up to 500 rows. If any row is invalid, nothing is imported.</p>
+          <input ref={input} type="file" accept=".csv,text/csv" aria-label="CSV file" onChange={e => { setFile(e.target.files?.[0] || null); setErrors([]); }} className={`${fileInput} mt-3`} />
+          <div className="mt-4"><Checkbox label={eraseLabel} checked={erase} onChange={e => setErase(e.target.checked)} /></div>
+          {erase && <p className="mt-1 text-sm text-red-700">All your current {noun === 'address book' ? 'contacts' : 'products'} will be deleted and replaced by this file.</p>}
+        </li>
+      </ol>
+      {errors.length > 0 && (
+        <Alert className="mt-5 max-h-40 overflow-y-auto space-y-1">{errors.map((e, i) => <p key={i}>{e}</p>)}</Alert>
+      )}
+    </Modal>
   );
 }

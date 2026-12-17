@@ -1,11 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Plus, X, Store, Loader2 } from 'lucide-react';
+import { Plus, Store, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { authApi } from '@/lib/api';
-
-const inp = 'w-full border border-gray-300 rounded px-3 py-2 text-sm text-gray-800 focus:outline-none focus:border-[#00529B] bg-white';
-const lbl = 'block text-xs text-gray-500 mb-1';
+import { Button, EmptyState, Field, IconButton, LoadingRows, Modal, PageHeader, Panel, Pill, RowCard, RowCards, Select, Table, Td, Tr, inp } from '../_ui/kit';
 
 // The platform list is netParcel's own.
 const PLATFORMS = [
@@ -21,6 +19,7 @@ export default function StoresPage() {
   const [showModal, setShowModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Partial<typeof EMPTY>>({});
   const [form, setForm] = useState({ ...EMPTY });
 
   useEffect(() => {
@@ -30,12 +29,16 @@ export default function StoresPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const f = (field: string, value: string) => setForm(p => ({ ...p, [field]: value }));
+  const f = (field: keyof typeof EMPTY, value: string) => { setForm(p => ({ ...p, [field]: value })); setErrors(p => ({ ...p, [field]: undefined })); };
+  const openAdd = () => { setErrors({}); setShowModal(true); };
 
   const handleSave = async () => {
-    if (!form.platform || !form.storeName.trim() || !form.storeUrl.trim()) {
-      toast.error('Platform, store name and store URL are required.'); return;
-    }
+    const problems: Partial<typeof EMPTY> = {};
+    if (!form.platform) problems.platform = 'Choose your store platform.';
+    if (!form.storeName.trim()) problems.storeName = 'Enter the store name.';
+    if (!form.storeUrl.trim()) problems.storeUrl = 'Enter the store web address.';
+    setErrors(problems);
+    if (Object.keys(problems).length) return;
     setSaving(true);
     try {
       const { data } = await authApi.addStore({ platform: form.platform, storeName: form.storeName.trim(), storeUrl: form.storeUrl.trim() });
@@ -59,100 +62,64 @@ export default function StoresPage() {
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
-        <h2 className="text-base font-semibold text-gray-800">Manage Stores</h2>
-        <button onClick={() => setShowModal(true)}
-          className="px-4 py-1.5 text-xs font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-1.5 w-full sm:w-auto">
-          <Plus className="w-3.5 h-3.5" /> Add New Store +
-        </button>
-      </div>
+    <>
+      <PageHeader title="Stores" description="Tell us about your online store. Saving it does not connect it automatically: our team contacts you to finish the integration.">
+        <Button variant="primary" icon={Plus} onClick={openAdd}>Add store</Button>
+      </PageHeader>
 
-      <div className="px-6 py-6">
-        {loading ? (
-          <Loader2 className="w-5 h-5 animate-spin text-[#00529B]" />
+      <Panel>
+        {loading ? <LoadingRows rows={3} /> : stores.length === 0 ? (
+          <EmptyState icon={Store} title="No stores yet" action={<Button icon={Plus} onClick={openAdd}>Add store</Button>}>
+            Shopify, WooCommerce, Amazon, eBay, Etsy and other platforms are on the list.
+          </EmptyState>
         ) : (
-          <div className="space-y-3">
-            <p className="text-sm text-gray-600">
-              <span className="font-bold text-lg text-gray-700 mr-2">{stores.length}</span>
-              <span className="font-semibold">Stores Saved</span>
-            </p>
-            {stores.length > 0 && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[560px]">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      {['Store', 'Platform', 'URL', 'Status', ''].map(h => (
-                        <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-gray-500">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {stores.map((s: any) => (
-                      <tr key={s._id}>
-                        <td className="px-3 py-3">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Store className="w-4 h-4 text-[#00529B] flex-shrink-0" />
-                            <span className="font-semibold text-gray-800 truncate">{s.storeName}</span>
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-xs text-gray-600">{s.platform}</td>
-                        <td className="px-3 py-3 text-xs text-gray-500 break-all">{s.storeUrl}</td>
-                        <td className="px-3 py-3"><span className="text-xs px-2 py-0.5 rounded bg-yellow-100 text-yellow-700 font-medium whitespace-nowrap">{s.status}</span></td>
-                        <td className="px-3 py-3 text-right">
-                          <button onClick={() => handleRemove(s._id)} disabled={removing === s._id}
-                            className="text-xs text-red-500 hover:text-red-700 disabled:opacity-50">
-                            {removing === s._id ? 'Removing...' : 'Delete'}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <p className="text-xs text-gray-400">
-              Saving a store does not connect it automatically. Our team will contact you to finish the integration.
-            </p>
-          </div>
+          <>
+            <RowCards>
+              {stores.map((s: any) => (
+                <RowCard key={s._id} title={s.storeName} subtitle={s.storeUrl} badge={<Pill tone="amber">{s.status}</Pill>} facts={[['Platform', s.platform]]}
+                  actions={<Button icon={Trash2} busy={removing === s._id} onClick={() => handleRemove(s._id)}>Delete</Button>} />
+              ))}
+            </RowCards>
+            <div className="hidden md:block">
+              <Table columns={['Store', 'Platform', 'Web address', 'Status', { label: 'Actions', hidden: true }]}>
+                {stores.map((s: any) => (
+                  <Tr key={s._id}>
+                    <Td strong>{s.storeName}</Td>
+                    <Td>{s.platform}</Td>
+                    <Td className="break-all">{s.storeUrl}</Td>
+                    <Td><Pill tone="amber">{s.status}</Pill></Td>
+                    <Td right><IconButton label={`Delete ${s.storeName}`} icon={Trash2} danger busy={removing === s._id} onClick={() => handleRemove(s._id)} /></Td>
+                  </Tr>
+                ))}
+              </Table>
+            </div>
+          </>
         )}
-      </div>
+      </Panel>
 
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Add New Store">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-800">Add New Store</h3>
-              <button onClick={() => setShowModal(false)} aria-label="Close"><X className="w-5 h-5 text-gray-400 hover:text-gray-600" /></button>
-            </div>
-            <div className="p-5 space-y-4">
-              <div>
-                <label htmlFor="store-platform" className={lbl}>Platform <span className="text-red-500">*</span></label>
-                <select id="store-platform" className={inp} value={form.platform} onChange={e => f('platform', e.target.value)}>
-                  <option value="">--Select Cart--</option>
+        <Modal title="Add store" size="sm" busy={saving} onClose={() => setShowModal(false)} onSubmit={handleSave} footer={<>
+          <Button onClick={() => setShowModal(false)} disabled={saving}>Cancel</Button>
+          <Button type="submit" variant="primary" busy={saving}>Save store</Button>
+        </>}>
+          <div className="space-y-4">
+            <Field label="Platform" required error={errors.platform}>
+              {a => (
+                <Select value={form.platform} onChange={e => f('platform', e.target.value)} {...a}>
+                  <option value="">Select platform</option>
                   {PLATFORMS.map(p => <option key={p} value={p}>{p}</option>)}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="store-name" className={lbl}>Store Name <span className="text-red-500">*</span></label>
-                <input id="store-name" className={inp} value={form.storeName} maxLength={80} onChange={e => f('storeName', e.target.value)} placeholder="My Store" />
-              </div>
-              <div>
-                <label htmlFor="store-url" className={lbl}>Store URL <span className="text-red-500">*</span></label>
-                <input id="store-url" className={inp} value={form.storeUrl} maxLength={200} onChange={e => f('storeUrl', e.target.value)} placeholder="https://mystore.com" />
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-3 justify-end px-5 py-4 border-t border-gray-100">
-              <button onClick={() => setShowModal(false)}
-                className="px-5 py-2 text-sm border border-gray-300 rounded text-gray-600 hover:border-gray-400 flex-1 sm:flex-initial">Cancel</button>
-              <button onClick={handleSave} disabled={saving}
-                className="px-6 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 disabled:opacity-60 flex items-center justify-center gap-2 flex-1 sm:flex-initial">
-                {saving && <Loader2 className="w-4 h-4 animate-spin" />} Save Store
-              </button>
-            </div>
+                </Select>
+              )}
+            </Field>
+            <Field label="Store name" required error={errors.storeName}>
+              {a => <input className={inp} value={form.storeName} maxLength={80} onChange={e => f('storeName', e.target.value)} placeholder="My Store" {...a} />}
+            </Field>
+            <Field label="Store web address" required error={errors.storeUrl}>
+              {a => <input className={inp} type="url" value={form.storeUrl} maxLength={200} onChange={e => f('storeUrl', e.target.value)} placeholder="https://mystore.com" {...a} />}
+            </Field>
           </div>
-        </div>
+        </Modal>
       )}
-    </div>
+    </>
   );
 }

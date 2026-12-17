@@ -27,6 +27,8 @@ import { ShipmentModeTabs } from './_components/ShipmentModeTabs';
 import { ShipmentDetailsStep } from './_components/ShipmentDetailsStep';
 import { RateCard } from './_components/RateCard';
 import { StripePaymentForm } from './_components/StripePaymentForm';
+import { SavedCardPay } from './_components/SavedCardPay';
+import { useSavedCards } from '@/lib/saved-cards';
 import { PayPalPaymentForm } from './_components/PayPalPaymentForm';
 import { GuestClaimPanel } from './_components/GuestClaimPanel';
 import { guestFlowAvailable, readGuestSession, writeGuestSession, clearGuestSession, looksLikeEmail } from '@/lib/guest';
@@ -36,6 +38,10 @@ export default function BookingClient() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
   const appliedSettings = useAppliedSettings(); // null until the person has saved System Settings
+  const savedCards = useSavedCards(); // enabled stays false unless the server has saved cards switched on
+  // One-click card payment: only for a signed-in person who chose "Skip Payment Confirmation Page" and has a saved card.
+  const savedCard = isAuthenticated && savedCards.enabled && appliedSettings?.skipPayment === true ? savedCards.defaultCard : null;
+  const [savedMode, setSavedMode] = useState(false);
   const [step, setStep] = useState(0); // 0=details, 1=quote, 2=review, 3=label
 
   // Addresses
@@ -629,6 +635,21 @@ export default function BookingClient() {
         }
       }
       if (!guestFlow) void saveToAddressBook();
+      setSavedMode(false);
+      if (!guestFlow && paymentMethod === 'stripe' && savedCard) {
+        // Show the saved-card button instead of the card form. The amount shown is the one the server stored for this booking.
+        try {
+          const { data: stored } = await shipmentApi.getMyShipment(bookData.shipmentId);
+          const due = stored?.shipment?.payment;
+          if (typeof due?.amount === 'number' && typeof due?.currency === 'string') {
+            setClientSecret(''); setPaypalOrderId('');
+            setAmountDue({ amount: due.amount, currency: due.currency });
+            setSavedMode(true);
+            setStep(3);
+            return;
+          }
+        } catch { /* fall back to the normal card form below */ }
+      }
       const { data: intentData } = paymentMethod === 'paypal'
         ? await paymentApi.createPayPalOrder(bookData.shipmentId, bookingGuestToken)
         : await paymentApi.createStripeIntent(bookData.shipmentId, bookingGuestToken);
@@ -649,6 +670,18 @@ export default function BookingClient() {
       toast.error(message);
     } finally {
       setBookLoading(false);
+    }
+  };
+
+  // "Use a different card": open the normal card form for this same booking.
+  const useDifferentCard = async () => {
+    try {
+      const { data } = await paymentApi.createStripeIntent(createdId);
+      setClientSecret(data.clientSecret || '');
+      setAmountDue({ amount: data.amount, currency: data.currency });
+      setSavedMode(false);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Could not open the card form. Please try again.');
     }
   };
 
@@ -964,7 +997,7 @@ export default function BookingClient() {
           )}
 
           {/* ── STEP 3: PAYMENT ── */}
-          {step === 3 && (clientSecret || paypalOrderId) && (
+          {step === 3 && (clientSecret || paypalOrderId || (savedMode && savedCard)) && (
             <div className="max-w-xl mx-auto space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <h2 className="text-lg font-semibold text-gray-700">Complete Payment</h2>
@@ -988,6 +1021,9 @@ export default function BookingClient() {
                     </button>
                   )}
                 </div>
+              ) : savedMode && savedCard && paymentMethod === 'stripe' ? (
+                <SavedCardPay shipmentId={createdId} card={savedCard} amount={amountDue?.amount ?? 0} currency={amountDue?.currency || ''}
+                  onSuccess={handleConfirmPayment} onUseDifferent={useDifferentCard} onBack={() => setStep(2)} />
               ) : paymentMethod === 'paypal' ? (
                 paypalClientId ? <PayPalPaymentForm clientId={paypalClientId} amount={amountDue?.amount ?? 0} currency={amountDue?.currency || 'CAD'} orderId={paypalOrderId}
                   onApprove={handleConfirmPayment} onBack={() => setStep(2)}
@@ -1002,6 +1038,14 @@ export default function BookingClient() {
                     onBack={() => setStep(2)}
                   />
                 </Elements>
+              )}
+              {isAuthenticated && !paymentTxId && (
+                <div className="text-center text-sm text-gray-500 pt-1">
+                  Not ready to pay?{' '}
+                  <button type="button" onClick={() => { toast.success('Saved. You have not been charged.'); router.push('/account/shipments'); }}
+                    className="text-brand-orange font-medium hover:underline">Save for later</button>
+                  <p className="text-xs text-gray-400 mt-1">It stays in History &amp; Tracking as Pending Payment. We check the price again when you pay.</p>
+                </div>
               )}
             </div>
           )}

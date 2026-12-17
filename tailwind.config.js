@@ -60,10 +60,15 @@ module.exports = {
         'float':        'float 3s ease-in-out infinite',
         'pulse-slow':   'pulse 3s ease-in-out infinite',
         'spin-slow':    'spin 8s linear infinite',
+        'modal-in':     'modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
         fadeUp: {
           '0%':   { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        modalIn: {
+          '0%':   { opacity: '0', transform: 'translateY(12px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         fadeIn: {

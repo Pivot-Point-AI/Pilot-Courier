@@ -1,10 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { authApi } from '@/lib/api';
-import { Plus, Trash2, Edit2, Loader2 } from 'lucide-react';
+import { Box, Pencil, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useSettingsForForm } from '@/lib/user-settings';
-import { inp, lbl, ModalShell, ConfirmDeleteModal } from '../_saved-items/ui';
+import { ConfirmDeleteModal } from '../_saved-items/ui';
+import { Button, Checkbox, EmptyState, Field, IconButton, LoadingRows, Modal, PageHeader, Panel, Pill, RowCard, RowCards, Table, Td, Tr, inp } from '../_ui/kit';
 
 // No pre-filled numbers: a person must type the real size and weight of the box.
 const EMPTY = { name: '', description: '', length: '', width: '', height: '', weight: '', specialHandling: false };
@@ -78,133 +79,79 @@ export default function PackagesPage() {
 
   const f = (field: keyof Form, value: any) => setForm(p => ({ ...p, [field]: value }));
   const numField = (field: 'length' | 'width' | 'height' | 'weight', label: string, unit: string) => (
-    <div>
-      <label className={lbl}>{label} ({unit}) <span className="text-red-500">*</span></label>
-      <input type="number" inputMode="decimal" min="0.01" step="0.01" className={inp} value={form[field]} onChange={e => f(field, e.target.value)} />
-    </div>
+    <Field label={`${label} (${unit})`} required>
+      {a => <input type="number" inputMode="decimal" min="0.01" step="0.01" className={inp} value={form[field]} onChange={e => f(field, e.target.value)} {...a} />}
+    </Field>
   );
+  const size = (p: any) => `${p.length} × ${p.width} × ${p.height} ${p.dimensionUnit || ''}`;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
-        <h2 className="text-base font-semibold text-gray-800">Manage Packages</h2>
-        <button onClick={openAdd} className="px-4 py-1.5 text-xs font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-1.5 w-full sm:w-auto">
-          <Plus className="w-3.5 h-3.5" /> Add New Package +
-        </button>
-      </div>
+    <>
+      <PageHeader title="Packages" description="Save the boxes you use often. When you quote or book, pick one from the list instead of typing its size and weight.">
+        <Button variant="primary" icon={Plus} onClick={openAdd}>Add package</Button>
+      </PageHeader>
 
-      {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-[#00529B]" /></div>
-      ) : packages.length === 0 ? (
-        <div className="px-6 py-8">
-          <p className="text-sm font-semibold text-gray-700 mb-2">Do you ship using the same box dimensions and weights on a regular basis? If you do, then capturing and storing you common package types will save you time.</p>
-          <p className="text-sm font-semibold text-gray-700">Simply capture your package details here, and the next time you quote a shipment, simply choose your package from the drop-down list. No need to input dimensions or weights. You&apos;re all set.</p>
-        </div>
-      ) : (
-        <>
-        {/* Mobile cards */}
-        <div className="md:hidden p-3 space-y-3 bg-gray-50">
-          {packages.map((p: any) => (
-            <div key={p._id} className="rounded-2xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition-all overflow-hidden">
-              <div className="flex items-center gap-3 px-4 pt-4">
-                <div className="w-10 h-10 rounded-xl bg-[#00529B] text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-sm">
-                  {(p.name || '?').slice(0, 2).toUpperCase()}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-[#c0392b] text-sm truncate">{p.name}</p>
-                  <p className="text-xs text-gray-500 truncate">{p.description}</p>
-                </div>
-                <span className={`text-xs px-2 py-0.5 rounded flex-shrink-0 ${p.specialHandling ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500'}`}>{p.specialHandling ? 'Special' : 'Standard'}</span>
-              </div>
-              <div className="px-4 pt-3 pb-4">
-                <div className="grid grid-cols-2 gap-3 bg-gray-50 rounded-xl px-3 py-2.5 text-xs">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Dimensions</p>
-                    <p className="text-gray-700 font-medium">{p.length}×{p.width}×{p.height} {p.dimensionUnit}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Weight</p>
-                    <p className="text-gray-700 font-medium">{p.weight} {p.weightUnit}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 border-t border-gray-100 divide-x divide-gray-100 bg-gray-50/60">
-                <button onClick={() => openEdit(p)} className="flex items-center justify-center gap-1 py-3 text-[11px] font-semibold text-gray-500 hover:bg-white hover:text-[#00529B] transition-colors">
-                  <Edit2 className="w-4 h-4" /> Edit
-                </button>
-                <button onClick={() => setConfirmId(p._id)} className="flex items-center justify-center gap-1 py-3 text-[11px] font-semibold text-gray-500 hover:bg-red-50 hover:text-red-500 transition-colors">
-                  <Trash2 className="w-4 h-4" /> Delete
-                </button>
-              </div>
+      <Panel>
+        {loading ? <LoadingRows /> : packages.length === 0 ? (
+          <EmptyState icon={Box} title="No saved packages yet" action={<Button icon={Plus} onClick={openAdd}>Add package</Button>}>
+            Add a box once, and its dimensions and weight fill in for you on your next quote.
+          </EmptyState>
+        ) : (
+          <>
+            <RowCards>
+              {packages.map((p: any) => (
+                <RowCard key={p._id} title={p.name} subtitle={p.description} badge={p.specialHandling ? <Pill tone="orange">Special handling</Pill> : undefined}
+                  facts={[['Size (L × W × H)', size(p)], ['Weight', `${p.weight} ${p.weightUnit || ''}`]]}
+                  actions={<>
+                    <Button icon={Pencil} onClick={() => openEdit(p)}>Edit</Button>
+                    <Button icon={Trash2} onClick={() => setConfirmId(p._id)}>Delete</Button>
+                  </>} />
+              ))}
+            </RowCards>
+            <div className="hidden md:block">
+              <Table columns={['Name', 'Description', 'Size (L × W × H)', 'Weight', 'Special handling', { label: 'Actions', hidden: true }]}>
+                {packages.map((p: any) => (
+                  <Tr key={p._id}>
+                    <Td strong>{p.name}</Td>
+                    <Td>{p.description}</Td>
+                    <Td nowrap className="tabular-nums">{size(p)}</Td>
+                    <Td nowrap className="tabular-nums">{p.weight} {p.weightUnit}</Td>
+                    <Td>{p.specialHandling ? <Pill tone="orange">Yes</Pill> : 'No'}</Td>
+                    <Td right nowrap>
+                      <IconButton label={`Edit ${p.name}`} icon={Pencil} onClick={() => openEdit(p)} />
+                      <IconButton label={`Delete ${p.name}`} icon={Trash2} danger onClick={() => setConfirmId(p._id)} />
+                    </Td>
+                  </Tr>
+                ))}
+              </Table>
             </div>
-          ))}
-        </div>
+          </>
+        )}
+      </Panel>
 
-        {/* Desktop table */}
-        <div className="hidden md:block">
-        <table className="w-full text-sm">
-          <thead><tr className="border-b border-gray-100">{['Name','Description','Dimensions (L×W×H)','Weight','Handling',''].map(h => (
-            <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-gray-400">{h}</th>
-          ))}</tr></thead>
-          <tbody className="divide-y divide-gray-50">
-            {packages.map((p: any) => (
-              <tr key={p._id} className="hover:bg-gray-50">
-                <td className="px-5 py-3 font-medium text-[#c0392b]">{p.name}</td>
-                <td className="px-5 py-3 text-gray-500 text-xs">{p.description}</td>
-                <td className="px-5 py-3 text-gray-600 text-xs">{p.length}×{p.width}×{p.height} {p.dimensionUnit}</td>
-                <td className="px-5 py-3 text-gray-600 text-xs">{p.weight} {p.weightUnit}</td>
-                <td className="px-5 py-3"><span className={`text-xs px-2 py-0.5 rounded ${p.specialHandling ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500'}`}>{p.specialHandling ? 'Yes' : 'No'}</span></td>
-                <td className="px-5 py-3">
-                  <div className="flex items-center gap-2">
-                    <button title="Edit" aria-label="Edit package" onClick={() => openEdit(p)} className="p-1 text-gray-400 hover:text-[#00529B] transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
-                    <button title="Delete" aria-label="Delete package" onClick={() => setConfirmId(p._id)} className="p-1 text-gray-400 hover:text-red-500 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
-        </>
-      )}
-
-      {/* Add / Edit Package Modal */}
       {modal && (
-        <ModalShell title={modal.id ? 'Edit Package' : 'Add New Package'} onClose={closeModal} wide>
-          <div className="p-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label className={lbl}>Package Name <span className="text-red-500">*</span></label><input className={inp} maxLength={60} value={form.name} onChange={e => f('name', e.target.value)} /></div>
-              <div><label className={lbl}>Description <span className="text-red-500">*</span></label><input className={inp} maxLength={120} value={form.description} onChange={e => f('description', e.target.value)} /></div>
-            </div>
-            {/* DOM / tab order is Length, Width, Height, Weight; on wide screens Length+Width sit in the left column like netParcel. */}
-            <div className="border-t border-gray-100 mt-3 pt-3 grid grid-cols-1 sm:grid-cols-2 sm:grid-flow-col sm:grid-rows-2 gap-3">
-              {numField('length', 'Length', modal.dim)}
-              {numField('width', 'Width', modal.dim)}
-              {numField('height', 'Height', modal.dim)}
-              {numField('weight', 'Weight', modal.wt)}
-            </div>
-            <div className="border-t border-gray-100 mt-3 pt-3">
-              <label className={lbl}>Special Handling <span className="text-red-500">*</span></label>
-              <select className={`${inp} sm:w-40`} value={form.specialHandling ? 'yes' : 'no'} onChange={e => f('specialHandling', e.target.value === 'yes')}>
-                <option value="no">No</option>
-                <option value="yes">Yes</option>
-              </select>
-            </div>
+        <Modal title={modal.id ? 'Edit package' : 'Add package'} busy={saving} onClose={closeModal} onSubmit={handleSave} error={formError} footer={<>
+          <Button onClick={closeModal} disabled={saving}>Cancel</Button>
+          <Button type="submit" variant="primary" busy={saving}>Save package</Button>
+        </>}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+            <Field label="Package name" required>{a => <input className={inp} maxLength={60} value={form.name} onChange={e => f('name', e.target.value)} {...a} />}</Field>
+            <Field label="Description" required>{a => <input className={inp} maxLength={120} value={form.description} onChange={e => f('description', e.target.value)} {...a} />}</Field>
           </div>
-          {formError && <div role="alert" className="mx-5 mb-3 bg-red-50 border border-red-200 rounded px-3 py-2 text-xs text-red-700">{formError}</div>}
-          <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100">
-            <button onClick={handleSave} disabled={saving} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-2 disabled:opacity-60 flex-1 sm:flex-initial">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} {modal.id ? 'Save Package' : 'Create New Package'}
-            </button>
-            <button onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Cancel</button>
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {numField('length', 'Length', modal.dim)}
+            {numField('width', 'Width', modal.dim)}
+            {numField('height', 'Height', modal.dim)}
+            {numField('weight', 'Weight', modal.wt)}
           </div>
-        </ModalShell>
+          <div className="mt-4"><Checkbox label="Needs special handling" checked={form.specialHandling} onChange={e => f('specialHandling', e.target.checked)} /></div>
+        </Modal>
       )}
 
       {confirmId && (
-        <ConfirmDeleteModal title="Delete Package" message="Are you sure you want to delete this package? This cannot be undone."
+        <ConfirmDeleteModal title="Delete package" message="Delete this saved package? This can't be undone."
           busy={deleting} onConfirm={handleDelete} onCancel={() => setConfirmId(null)} />
       )}
-    </div>
+    </>
   );
 }

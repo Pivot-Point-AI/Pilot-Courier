@@ -3,8 +3,10 @@ import { useState, useEffect, useRef } from 'react';
 import { authApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/store';
 import { saveBlob, attachmentFilename, formatBytes } from '@/lib/save-blob';
-import { Loader2, X, Paperclip } from 'lucide-react';
+import { LifeBuoy, Paperclip, Plus, SearchX } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { fileInput as fileInputCls } from '../_saved-items/ui';
+import { Alert, Button, EmptyState, Field, LoadingRows, Modal, PageHeader, Panel, Pill, RowCard, RowCards, Select, Table, Td, Tr, inp, link } from '../_ui/kit';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
@@ -16,15 +18,10 @@ const readBase64 = (file: File) => new Promise<string>((resolve, reject) => {
   r.readAsDataURL(file);
 });
 
-const inp = 'w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:border-[#00529B] bg-white';
-const lbl = 'block text-xs text-gray-500 mb-0.5';
-
 // Types and statuses are netParcel's. Older tickets are mapped onto these by the server.
 const TICKET_TYPES = ['Billing', 'Tech Support', 'Others'];
 const TICKET_STATUSES = ['Initiated', 'In Progress', 'Closed'];
-const STATUS_COLOR: Record<string, string> = {
-  Initiated: 'bg-yellow-100 text-yellow-700', 'In Progress': 'bg-blue-100 text-blue-700', Closed: 'bg-gray-100 text-gray-500',
-};
+const STATUS_TONE: Record<string, 'amber' | 'blue' | 'gray'> = { Initiated: 'amber', 'In Progress': 'blue', Closed: 'gray' };
 const MAX_COMMENT = 400;
 
 const EMPTY_FILTERS = { dateFrom: '', dateTo: '', ticketNum: '', orderNum: '', type: 'All', status: 'All' };
@@ -37,6 +34,7 @@ export default function TicketsPage() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<{ subject?: string; type?: string; message?: string }>({});
   const [showModal, setShowModal] = useState(false);
   const [viewing, setViewing] = useState<any>(null);
   const [saving, setSaving] = useState(false);
@@ -47,7 +45,7 @@ export default function TicketsPage() {
   const [fileName, setFileName] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const resetForm = () => { setForm(emptyForm(user?.email || '')); setFile(null); setFileName(''); if (fileInput.current) fileInput.current.value = ''; };
+  const resetForm = () => { setErrors({}); setForm(emptyForm(user?.email || '')); setFile(null); setFileName(''); if (fileInput.current) fileInput.current.value = ''; };
 
   const pickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] || null;
@@ -90,8 +88,13 @@ export default function TicketsPage() {
   useEffect(() => { if (user?.email) setForm(p => (p.contactEmail ? p : { ...p, contactEmail: user.email })); }, [user?.email]);
 
   const handleSave = async () => {
-    if (!form.subject.trim() || !form.message.trim()) { toast.error('Subject and comments are required.'); return; }
-    if (!form.type) { toast.error('Please choose a ticket type.'); return; }
+    const problems = {
+      ...(!form.subject.trim() ? { subject: 'Enter a short subject.' } : {}),
+      ...(!form.type ? { type: 'Choose what this is about.' } : {}),
+      ...(!form.message.trim() ? { message: 'Tell us what happened.' } : {}),
+    };
+    setErrors(problems);
+    if (Object.keys(problems).length) return;
     setSaving(true);
     try {
       const { data } = await authApi.createTicket({ ...form, subject: form.subject.trim(), message: form.message.trim() });
@@ -111,181 +114,121 @@ export default function TicketsPage() {
     finally { setSaving(false); }
   };
 
-  const f = (field: string, value: string) => setForm(p => ({ ...p, [field]: value }));
+  const f = (field: string, value: string) => { setForm(p => ({ ...p, [field]: value })); setErrors(p => ({ ...p, [field]: undefined })); };
+  const status = (t: any) => <Pill tone={STATUS_TONE[t.statusLabel]}>{t.statusLabel}</Pill>;
   const sfSet = (field: string, value: string) => setSf(p => ({ ...p, [field]: value }));
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100">
-        <h2 className="text-base font-semibold text-gray-800">Search Ticket</h2>
-      </div>
+    <>
+      <PageHeader title="Support tickets" description="Ask us about a shipment, a bill or the website, and follow our replies here.">
+        <Button variant="primary" icon={Plus} onClick={openNew}>New ticket</Button>
+      </PageHeader>
 
-      {/* Search filters */}
-      <div className="px-6 py-5 border-b border-gray-100">
-        {filterError && <p role="alert" className="mb-3 text-sm text-red-600">{filterError}</p>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-          <div><label htmlFor="tk-from" className={lbl}>From Date</label><input id="tk-from" type="date" value={sf.dateFrom} onChange={e => sfSet('dateFrom', e.target.value)} className={inp} /></div>
-          <div><label htmlFor="tk-to" className={lbl}>To Date</label><input id="tk-to" type="date" value={sf.dateTo} onChange={e => sfSet('dateTo', e.target.value)} className={inp} /></div>
-          <div><label htmlFor="tk-num" className={lbl}>Ticket #</label><input id="tk-num" type="text" inputMode="numeric" value={sf.ticketNum} onChange={e => sfSet('ticketNum', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') runSearch(); }} className={inp} /></div>
-          <div><label htmlFor="tk-order" className={lbl}>Order #</label><input id="tk-order" type="text" value={sf.orderNum} onChange={e => sfSet('orderNum', e.target.value)} onKeyDown={e => { if (e.key === 'Enter') runSearch(); }} className={inp} /></div>
-          <div><label htmlFor="tk-type" className={lbl}>Type</label>
-            <select id="tk-type" value={sf.type} onChange={e => sfSet('type', e.target.value)} className={inp}>
-              <option value="All">All</option>
-              {TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </div>
-          <div><label htmlFor="tk-status" className={lbl}>Status</label>
-            <select id="tk-status" value={sf.status} onChange={e => sfSet('status', e.target.value)} className={inp}>
-              <option value="All">All</option>
-              {TICKET_STATUSES.map(t => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button onClick={() => runSearch()} disabled={loading} className="px-5 py-1.5 text-xs font-semibold border border-gray-300 rounded text-gray-600 hover:border-[#00529B] hover:text-[#00529B] transition-all flex-1 sm:flex-initial disabled:opacity-60">Search</button>
-          <button onClick={handleReset} className="px-4 py-1.5 text-xs border border-gray-300 rounded text-gray-500 hover:border-gray-400 flex-1 sm:flex-initial">Reset</button>
-          <button onClick={openNew} className="px-4 py-1.5 text-xs font-semibold border border-[#00529B] rounded text-[#00529B] hover:bg-[#00529B] hover:text-white transition-all flex-1 sm:flex-initial">New Ticket</button>
-        </div>
-      </div>
-
-      {/* Results: nothing is listed until Search is pressed, like netParcel. */}
-      {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-[#00529B]" /></div>
-      ) : !searched ? null : tickets.length === 0 ? (
-        <div className="px-6 py-8 text-center"><p className="text-gray-400 text-sm">No tickets found.</p></div>
-      ) : (
-        <>
-          <div className="md:hidden p-3 space-y-3 bg-gray-50">
-            {tickets.map((t: any) => (
-              <div key={t._id} className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
-                <div className="flex items-center gap-3 px-4 pt-4">
-                  <div className="w-10 h-10 rounded-xl bg-[#00529B] text-white flex items-center justify-center font-bold text-[10px] flex-shrink-0 shadow-sm">#{t.ticketNumber}</div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-800 text-sm truncate">{t.subject}</p>
-                    <p className="text-[11px] text-gray-400">{fmt(t.createdAt)}</p>
-                  </div>
-                  <span className={`text-xs px-2 py-0.5 rounded font-medium ${STATUS_COLOR[t.statusLabel] || 'bg-gray-100 text-gray-500'}`}>{t.statusLabel}</span>
-                </div>
-                <div className="px-4 pt-3 pb-4 space-y-2 text-xs">
-                  <div className="grid grid-cols-2 gap-3 bg-gray-50 rounded-xl px-3 py-2.5">
-                    <div><p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Type</p><p className="text-gray-700 font-medium">{t.type}</p></div>
-                    <div className="text-right"><p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Order #</p><p className="text-gray-700 font-medium">{t.orderNumber || '—'}</p></div>
-                  </div>
-                </div>
-                <div className="border-t border-gray-100 bg-gray-50/60">
-                  <button onClick={() => setViewing(t)} className="w-full flex items-center justify-center gap-1 py-3 text-[11px] font-semibold text-[#00529B] hover:bg-white transition-colors">View</button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="hidden md:block">
-            <table className="w-full text-sm">
-              <thead><tr className="border-b border-gray-100">{['Ticket #', 'Subject', 'Type', 'Order #', 'Status', 'Date', ''].map(h => (
-                <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-gray-400">{h}</th>
-              ))}</tr></thead>
-              <tbody className="divide-y divide-gray-50">
-                {tickets.map((t: any) => (
-                  <tr key={t._id} className="hover:bg-gray-50">
-                    <td className="px-5 py-3 font-mono text-xs text-[#00529B]">{t.ticketNumber}</td>
-                    <td className="px-5 py-3 font-medium text-gray-800 text-sm">{t.subject}</td>
-                    <td className="px-5 py-3 text-gray-500 text-xs">{t.type}</td>
-                    <td className="px-5 py-3 text-gray-500 text-xs">{t.orderNumber || '—'}</td>
-                    <td className="px-5 py-3"><span className={`text-xs px-2 py-0.5 rounded font-medium ${STATUS_COLOR[t.statusLabel] || 'bg-gray-100 text-gray-500'}`}>{t.statusLabel}</span></td>
-                    <td className="px-5 py-3 text-xs text-gray-400">{fmt(t.createdAt)}</td>
-                    <td className="px-5 py-3"><button onClick={() => setViewing(t)} className="text-xs text-[#00529B] hover:underline">View</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-
-      {/* View Ticket */}
-      {viewing && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`Ticket ${viewing.ticketNumber}`}>
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-800">Ticket # {viewing.ticketNumber}</h3>
-              <button onClick={() => setViewing(null)} aria-label="Close"><X className="w-5 h-5 text-gray-400" /></button>
+      <Panel>
+        <form onSubmit={e => { e.preventDefault(); runSearch(); }} className="px-5 sm:px-6 py-5 border-b border-slate-200">
+          {filterError && <Alert className="mb-4">{filterError}</Alert>}
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] items-end gap-4">
+            <Field label="From date">{a => <input type="date" value={sf.dateFrom} onChange={e => sfSet('dateFrom', e.target.value)} className={inp} {...a} />}</Field>
+            <Field label="To date">{a => <input type="date" value={sf.dateTo} onChange={e => sfSet('dateTo', e.target.value)} className={inp} {...a} />}</Field>
+            <Field label="Ticket #">{a => <input inputMode="numeric" value={sf.ticketNum} onChange={e => sfSet('ticketNum', e.target.value)} className={inp} {...a} />}</Field>
+            <Field label="Order #">{a => <input value={sf.orderNum} onChange={e => sfSet('orderNum', e.target.value)} className={inp} {...a} />}</Field>
+            <Field label="Type">
+              {a => <Select value={sf.type} onChange={e => sfSet('type', e.target.value)} {...a}><option value="All">All</option>{TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}</Select>}
+            </Field>
+            <Field label="Status">
+              {a => <Select value={sf.status} onChange={e => sfSet('status', e.target.value)} {...a}><option value="All">All</option>{TICKET_STATUSES.map(t => <option key={t} value={t}>{t}</option>)}</Select>}
+            </Field>
+            <div className="flex gap-2 [&>*]:flex-1 min-[420px]:col-span-2 md:col-span-3 lg:col-span-1">
+              <Button type="submit" busy={loading}>Search</Button>
+              <Button variant="ghost" onClick={handleReset}>Reset</Button>
             </div>
-            <dl className="p-5 space-y-3 text-sm">
-              {([
-                ['Subject', viewing.subject],
-                ['Status', viewing.statusLabel],
-                ['Type', viewing.type],
-                ['Order #', viewing.orderNumber || '—'],
-                ['Email', viewing.contactEmail || '—'],
-                ['Opened', fmt(viewing.createdAt)],
-              ] as [string, string][]).map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[96px_1fr] gap-3"><dt className="text-xs text-gray-500 pt-0.5">{k}</dt><dd className="text-gray-800 break-words">{v}</dd></div>
+          </div>
+        </form>
+
+        {/* Nothing is listed until Search is pressed, like netParcel. */}
+        {loading && !searched ? <LoadingRows rows={4} /> : !searched ? (
+          <EmptyState icon={LifeBuoy} title="Find your tickets">Press Search to see all your tickets, or narrow them down with the filters first.</EmptyState>
+        ) : tickets.length === 0 ? (
+          <EmptyState icon={SearchX} title="No tickets found">Try a wider date range, or a different type or status.</EmptyState>
+        ) : (
+          <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+            <RowCards>
+              {tickets.map((t: any) => (
+                <RowCard key={t._id} title={t.subject} subtitle={`Ticket ${t.ticketNumber}, ${fmt(t.createdAt)}`} badge={status(t)} facts={[['Type', t.type], ['Order #', t.orderNumber]]}
+                  actions={<Button onClick={() => setViewing(t)}>View ticket</Button>} />
               ))}
-              <div className="grid grid-cols-[96px_1fr] gap-3"><dt className="text-xs text-gray-500 pt-0.5">Comments</dt><dd className="text-gray-800 whitespace-pre-wrap break-words">{viewing.message}</dd></div>
-              {viewing.adminNote && (
-                <div className="grid grid-cols-[96px_1fr] gap-3"><dt className="text-xs text-gray-500 pt-0.5">Our reply</dt><dd className="text-gray-800 whitespace-pre-wrap break-words">{viewing.adminNote}</dd></div>
-              )}
-              {(viewing.attachments || []).length > 0 && (
-                <div className="grid grid-cols-[96px_1fr] gap-3"><dt className="text-xs text-gray-500 pt-0.5">Document</dt>
-                  <dd className="space-y-1">
-                    {viewing.attachments.map((a: any) => (
-                      <button key={a._id} type="button" onClick={() => download(a)} className="flex items-center gap-1.5 text-[#00529B] hover:underline text-left break-all">
-                        <Paperclip className="w-3.5 h-3.5 flex-shrink-0" aria-hidden /> {attachmentFilename(a)} <span className="text-xs text-gray-400">({formatBytes(a.size)})</span>
-                      </button>
-                    ))}
-                  </dd>
-                </div>
-              )}
-            </dl>
-            <div className="px-5 py-4 border-t border-gray-100">
-              <button onClick={() => setViewing(null)} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 hover:border-gray-400">Close</button>
+            </RowCards>
+            <div className="hidden md:block">
+              <Table columns={['Ticket #', 'Subject', 'Type', 'Order #', 'Opened', 'Status']}>
+                {tickets.map((t: any) => (
+                  <Tr key={t._id}>
+                    <Td nowrap className="tabular-nums">{t.ticketNumber}</Td>
+                    <Td><button type="button" onClick={() => setViewing(t)} className={`text-left ${link}`}>{t.subject}</button></Td>
+                    <Td nowrap>{t.type}</Td>
+                    <Td nowrap>{t.orderNumber || '—'}</Td>
+                    <Td nowrap>{fmt(t.createdAt)}</Td>
+                    <Td>{status(t)}</Td>
+                  </Tr>
+                ))}
+              </Table>
             </div>
           </div>
-        </div>
+        )}
+      </Panel>
+
+      {viewing && (
+        <Modal title={viewing.subject} description={`Ticket ${viewing.ticketNumber}, opened ${fmt(viewing.createdAt)}`} onClose={() => setViewing(null)} footer={<Button onClick={() => setViewing(null)}>Close</Button>}>
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-4 text-sm">
+            {([
+              ['Status', status(viewing)],
+              ['Type', viewing.type],
+              ['Order #', viewing.orderNumber || '—'],
+              ['Email', viewing.contactEmail || '—'],
+            ] as [string, React.ReactNode][]).map(([k, v]) => (
+              <div key={k} className="min-w-0"><dt className="text-slate-600">{k}</dt><dd className="mt-0.5 text-slate-900 break-words">{v}</dd></div>
+            ))}
+          </dl>
+          <h3 className="mt-6 pt-5 border-t border-slate-200 text-sm font-semibold text-slate-900">Your message</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-700 whitespace-pre-wrap break-words">{viewing.message}</p>
+          {(viewing.attachments || []).map((a: any) => (
+            <button key={a._id} type="button" onClick={() => download(a)} className={`mt-3 flex items-center gap-2 text-sm text-left break-all ${link}`}>
+              <Paperclip className="w-4 h-4 flex-shrink-0" aria-hidden /> {attachmentFilename(a)} <span className="font-normal text-slate-600 whitespace-nowrap">({formatBytes(a.size)})</span>
+            </button>
+          ))}
+          {viewing.adminNote && (
+            <div className="mt-5 rounded-lg bg-sky-50 px-4 py-3.5">
+              <h3 className="text-sm font-semibold text-sky-950">Our reply</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-sky-950 whitespace-pre-wrap break-words">{viewing.adminNote}</p>
+            </div>
+          )}
+        </Modal>
       )}
 
-      {/* New Ticket */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Open New Ticket">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-800">Open New Ticket</h3>
-              <button onClick={() => setShowModal(false)} aria-label="Close"><X className="w-5 h-5 text-gray-400" /></button>
-            </div>
-            <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 items-start">
-             <div className="space-y-3">
-              <div><label htmlFor="nt-subject" className={lbl}>Subject <span className="text-red-500">*</span></label><input id="nt-subject" className={inp} value={form.subject} maxLength={150} onChange={e => f('subject', e.target.value)} placeholder="Brief description of your issue" /></div>
-              <div><label htmlFor="nt-email" className={lbl}>Email</label><input id="nt-email" type="email" className={inp} value={form.contactEmail} maxLength={254} onChange={e => f('contactEmail', e.target.value)} /></div>
-              <div><label htmlFor="nt-type" className={lbl}>Type <span className="text-red-500">*</span></label>
-                <select id="nt-type" className={inp} value={form.type} onChange={e => f('type', e.target.value)}>
-                  <option value="">Select type</option>
-                  {TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </div>
-              <div><label htmlFor="nt-order" className={lbl}>Order #</label><input id="nt-order" className={inp} value={form.orderNumber} maxLength={40} onChange={e => f('orderNumber', e.target.value)} placeholder="PC-..." /></div>
-              <div><label htmlFor="nt-comments" className={lbl}>Comments <span className="text-red-500">*</span></label>
-                <textarea id="nt-comments" className={`${inp} h-28 resize-none`} value={form.message} maxLength={MAX_COMMENT} onChange={e => f('message', e.target.value)} placeholder="Describe your issue in detail..." />
-                <p className="text-right text-xs text-gray-400 mt-0.5">{MAX_COMMENT - form.message.length} characters left</p>
-              </div>
-             </div>
-             <div className="space-y-3">
-              <div><label htmlFor="nt-doc" className={lbl}>Document</label>
-                <input id="nt-doc" ref={fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={pickFile} className="block w-full text-xs text-gray-600 file:mr-3 file:px-3 file:py-1.5 file:text-xs file:border file:border-gray-300 file:rounded file:bg-gray-50 file:text-gray-700" />
-                <p className="text-[11px] text-gray-400 mt-1">PDF, PNG or JPG, up to 2 MB.</p>
-              </div>
-              <div><label htmlFor="nt-fname" className={lbl}>File Name</label><input id="nt-fname" className={inp} value={fileName} maxLength={80} disabled={!file} onChange={e => setFileName(e.target.value)} placeholder={file ? file.name.replace(/\.[^.]+$/, '') : ''} /></div>
-             </div>
-            </div>
-            <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100">
-              <button onClick={handleSave} disabled={saving} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-2 disabled:opacity-60 flex-1 sm:flex-initial">
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Save
-              </button>
-              <button onClick={resetForm} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Reset</button>
-              <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Cancel</button>
-            </div>
+        <Modal title="New ticket" busy={saving} onClose={() => setShowModal(false)} onSubmit={handleSave} footer={<>
+          <Button variant="ghost" className="sm:mr-auto" onClick={resetForm} disabled={saving}>Clear form</Button>
+          <Button onClick={() => setShowModal(false)} disabled={saving}>Cancel</Button>
+          <Button type="submit" variant="primary" busy={saving}>Submit ticket</Button>
+        </>}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+            <Field label="Subject" required error={errors.subject} className="sm:col-span-2">{a => <input className={inp} value={form.subject} maxLength={150} onChange={e => f('subject', e.target.value)} {...a} />}</Field>
+            <Field label="Type" required error={errors.type}>
+              {a => <Select value={form.type} onChange={e => f('type', e.target.value)} {...a}><option value="">Select type</option>{TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}</Select>}
+            </Field>
+            <Field label="Order #" hint="If it's about one shipment">{a => <input className={inp} value={form.orderNumber} maxLength={40} onChange={e => f('orderNumber', e.target.value)} placeholder="PC-..." {...a} />}</Field>
+            <Field label="What happened?" required error={errors.message} hint={`${MAX_COMMENT - form.message.length} characters left`} className="sm:col-span-2">
+              {a => <textarea className={`${inp} !h-32 py-2.5 resize-none`} value={form.message} maxLength={MAX_COMMENT} onChange={e => f('message', e.target.value)} {...a} />}
+            </Field>
+            <Field label="Reply to" className="sm:col-span-2">{a => <input type="email" className={inp} value={form.contactEmail} maxLength={254} onChange={e => f('contactEmail', e.target.value)} {...a} />}</Field>
+            <Field label="Attach a document" hint="PDF, PNG or JPG, up to 2 MB" className="sm:col-span-2">
+              {a => <input ref={fileInput} type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={pickFile} className={fileInputCls} {...a} />}
+            </Field>
+            {file && (
+              <Field label="Document name" hint="Optional" className="sm:col-span-2">{a => <input className={inp} value={fileName} maxLength={80} onChange={e => setFileName(e.target.value)} placeholder={file.name.replace(/\.[^.]+$/, '')} {...a} />}</Field>
+            )}
           </div>
-        </div>
+        </Modal>
       )}
-    </div>
+    </>
   );
 }

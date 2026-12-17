@@ -10,6 +10,7 @@ import { useAuthStore } from '@/lib/store';
 import { authApi } from '@/lib/api';
 import { useT, type I18nKey } from '@/lib/i18n';
 import { useSettingsForForm, type UserSettings } from '@/lib/user-settings';
+import { useSavedCards } from '@/lib/saved-cards';
 
 type Option = { value: string | boolean; label: I18nKey | 'english' | 'francais' };
 type Row = { key: keyof UserSettings; label: I18nKey; options: [Option, Option] };
@@ -42,6 +43,7 @@ export default function SettingsPage() {
   const [form, setForm] = useState<UserSettings>(saved);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const savedCards = useSavedCards(); // enabled stays false unless the server has saved cards switched on
 
   useEffect(() => {
     if (authReady && !isAuthenticated) router.replace('/auth/login?next=/settings');
@@ -88,7 +90,14 @@ export default function SettingsPage() {
         <div className="max-w-5xl mx-auto bg-white px-6 sm:px-5 pt-8 pb-10">
           <h1 className="text-lg text-gray-800 mb-5">{t('systemSettings')}</h1>
 
-          {ROWS.slice(0, 8).map(row => <SettingRow key={row.key} row={row} value={form[row.key]} onChange={set} label={optionLabel} t={t} />)}
+          {ROWS.slice(0, 8).map(row => (
+            <div key={row.key}>
+              <SettingRow row={row} value={form[row.key]} onChange={set} label={optionLabel} t={t} />
+              {row.key === 'skipPayment' && savedCards.enabled && savedCards.loaded && !savedCards.defaultCard && (
+                <p className="pb-4 -mt-2 text-xs text-gray-500">{t('skipPaymentNoCard')}</p>
+              )}
+            </div>
+          ))}
 
           {ROWS.slice(8).map(row => <SettingRow key={row.key} row={row} value={form[row.key]} onChange={set} label={optionLabel} t={t} />)}
           <div className="border-t border-gray-200" />

@@ -4,21 +4,12 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { shipmentApi } from '@/lib/api';
 import CarrierLogo from '@/components/CarrierLogo';
-import { Loader2, Printer, FileText, XCircle } from 'lucide-react';
+import { ChevronLeft, FileText, Package, Printer, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Alert, Button, EmptyState, LoadingRows, Panel, Table, Td, Tr, link } from '../../_ui/kit';
+import { CancelShipmentModal, STATUS_LABEL as LABELS, StatusPill, cancellable, effectiveStatus, hasLabel } from '../_status';
 
-const STATUS_LABEL: Record<string, string> = {
-  pending_payment: 'Pending Payment', paid: 'Paid', label_pending: 'Paid', label_generated: 'Ready For Shipping',
-  pickup_scheduled: 'Ready For Shipping', in_transit: 'In Transit', out_for_delivery: 'Out for Delivery',
-  delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded', exception: 'Exception',
-};
-
-// A paid shipment whose carrier order could not be created is netParcel's "Exception".
-const effectiveStatus = (s: any): string =>
-  (s.status === 'paid' || s.status === 'label_pending') && s.labelFailure ? 'exception' : s.status;
-
-const hasLabel = (s: any) => ['label_generated', 'pickup_scheduled', 'in_transit', 'out_for_delivery', 'delivered'].includes(s.status);
-const cancellable = (s: any) => ['pending_payment', 'paid', 'label_generated', 'pickup_scheduled'].includes(s.status);
+const STATUS_LABEL: Record<string, string> = { ...LABELS, label_pending: 'Paid' };
 
 const money = (n: unknown, cur?: string) => (typeof n === 'number' ? `$${n.toFixed(2)}${cur ? ` ${cur}` : ''}` : '—');
 const fmtDateTime = (d: string) => new Date(d).toLocaleString('en-CA', { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -35,11 +26,11 @@ const openPdf = (dataUri: string, filename: string) => {
   a.click();
 };
 
-function Field({ label, children }: { label: string; children?: React.ReactNode }) {
+function Field({ label, children, className }: { label: string; children?: React.ReactNode; className?: string }) {
   return (
-    <div>
-      <p className="text-xs font-semibold text-gray-800 mb-1">{label}</p>
-      <div className="text-sm text-gray-500 break-words">{children || '—'}</div>
+    <div className={`min-w-0 ${className || ''}`}>
+      <dt className="text-sm text-slate-600">{label}</dt>
+      <dd className="mt-0.5 text-sm text-slate-900 break-words">{children || '—'}</dd>
     </div>
   );
 }
@@ -47,26 +38,29 @@ function Field({ label, children }: { label: string; children?: React.ReactNode 
 function AddressBlock({ title, a, residentialLabel }: { title: string; a: any; residentialLabel: string }) {
   if (!a) return null;
   return (
-    <div>
-      <h3 className="text-base text-gray-800 pb-2 mb-4 border-b border-gray-200">{title}</h3>
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Contact Details">
-          <p>{a.company || a.name}</p>
+    <Panel title={title}>
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 px-5 sm:px-6 py-5">
+        <Field label="Contact">
+          <p className="font-medium">{a.company || a.name}</p>
           {a.email && <p>{a.email}</p>}
-          {a.phone && <p>Phone : {a.phone}</p>}
+          {a.phone && <p>{a.phone}</p>}
         </Field>
         <Field label="Address">
           <p>{a.street}</p>
           {a.street2 && <p>{a.street2}</p>}
-          <p>{[a.city, a.province].filter(Boolean).join(' , ')}</p>
-          <p>{[a.country, a.postalCode].filter(Boolean).join(' , ')}</p>
+          <p>{[a.city, a.province].filter(Boolean).join(', ')}</p>
+          <p>{[a.country, a.postalCode].filter(Boolean).join(', ')}</p>
         </Field>
         <Field label="Attention">{a.name}</Field>
         <Field label={residentialLabel}>{yesNo(a.isResidential)}</Field>
-      </div>
-    </div>
+      </dl>
+    </Panel>
   );
 }
+
+const Line = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="flex justify-between gap-6 px-5 sm:px-6 py-3.5 text-sm"><dt className="text-slate-600">{label}</dt><dd className="text-right text-slate-900 tabular-nums">{children}</dd></div>
+);
 
 export default function ShipmentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -74,6 +68,7 @@ export default function ShipmentDetailPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('Order Details');
   const [busy, setBusy] = useState<string | null>(null);
+  const [askCancel, setAskCancel] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -122,10 +117,10 @@ export default function ShipmentDetailPage() {
   };
 
   const handleCancel = async () => {
-    if (!confirm('Cancel this shipment?')) return;
     setBusy('cancel');
     try {
       const { data } = await shipmentApi.cancel(id, 'Customer requested cancellation');
+      setAskCancel(false);
       toast.success(`Cancelled. ${data.refundNote}`);
       await load();
     } catch (err: any) {
@@ -133,18 +128,11 @@ export default function ShipmentDetailPage() {
     } finally { setBusy(null); }
   };
 
-  if (loading) return (
-    <div className="flex justify-center py-20">
-      <Loader2 className="w-7 h-7 animate-spin text-[#00529B]" />
-    </div>
-  );
+  const back = <Link href="/account/shipments" className={`inline-flex items-center gap-1 mb-4 text-sm ${link}`}><ChevronLeft className="w-4 h-4" aria-hidden /> History &amp; Tracking</Link>;
 
-  if (!shipment) return (
-    <div className="bg-white border border-gray-200 rounded-lg p-8 text-center">
-      <p className="text-gray-500">Shipment not found.</p>
-      <Link href="/account/shipments" className="mt-3 text-[#c0392b] hover:underline text-sm inline-block">← Back to History</Link>
-    </div>
-  );
+  if (loading) return <>{back}<Panel><LoadingRows rows={6} /></Panel></>;
+
+  if (!shipment) return <>{back}<Panel><EmptyState icon={Package} title="Shipment not found">The link may be incomplete. Open the shipment again from your history.</EmptyState></Panel></>;
 
   const s = shipment;
   const status = effectiveStatus(s);
@@ -167,210 +155,148 @@ export default function ShipmentDetailPage() {
   const paid = s.payment?.status === 'completed';
 
   return (
-    <div className="space-y-4">
-      <Link href="/account/shipments" className="flex items-center gap-1 text-sm text-[#c0392b] hover:underline">
-        <span className="text-base">‹</span> Back to History
-      </Link>
-
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        {/* Tabs (netParcel's dark strip) */}
-        <div className="bg-[#343a40] flex overflow-x-auto" role="tablist">
-          {TABS.filter(t => t !== 'Commercial Invoice' || isIntl).map(t => (
-            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={`px-6 py-4 text-[13px] font-bold text-white whitespace-nowrap transition-colors ${tab === t ? 'bg-black/25' : 'opacity-90 hover:bg-white/10 hover:opacity-100'}`}>
-              {t}
-            </button>
-          ))}
+    <>
+      {back}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Shipment {s.shipmentNumber}</h1>
+          <StatusPill status={status} label={STATUS_LABEL[status]} />
         </div>
-
-        <div className="p-6 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg text-gray-800">Order Details for # {s.shipmentNumber}</h2>
-            <div className="flex flex-wrap gap-2">
-              {hasLabel(s) && (
-                <button onClick={handleLabel} disabled={busy === 'label'}
-                  className="flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded text-white bg-brand-navy hover:bg-brand-navy/90 disabled:opacity-60 transition-all">
-                  {busy === 'label' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Printer className="w-3.5 h-3.5" />} Print Label
-                </button>
-              )}
-              {paid && (
-                <button onClick={handleInvoice} disabled={busy === 'invoice'}
-                  className="flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded border border-gray-300 text-gray-600 hover:border-brand-navy hover:text-brand-navy disabled:opacity-60 transition-all bg-white">
-                  {busy === 'invoice' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />} Invoice
-                </button>
-              )}
-              {isIntl && hasLabel(s) && (
-                <button onClick={handleDocuments} disabled={busy === 'docs'}
-                  className="flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded border border-gray-300 text-gray-600 hover:border-brand-navy hover:text-brand-navy disabled:opacity-60 transition-all bg-white">
-                  {busy === 'docs' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />} Customs Documents
-                </button>
-              )}
-              {cancellable(s) && (
-                <button onClick={handleCancel} disabled={busy === 'cancel'}
-                  className="flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 disabled:opacity-60 transition-all">
-                  {busy === 'cancel' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <XCircle className="w-3.5 h-3.5" />} Cancel Shipment
-                </button>
-              )}
-            </div>
-          </div>
-
-          {tab === 'Order Details' && (
-            <>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                <AddressBlock title="Shipping From" a={s.shipper} residentialLabel="Residential Pickup" />
-                <AddressBlock title="Shipping To" a={s.recipient} residentialLabel="Residential Delivery" />
-              </div>
-
-              <div>
-                <h3 className="text-base text-gray-800 pb-2 mb-4 border-b border-gray-200">Order Details</h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-x-6 gap-y-5">
-                  <Field label="Customer">{s.shipper?.company || s.shipper?.name}</Field>
-                  <Field label="Signature Type">{ss.adultSignature ? 'Adult signature' : ss.signatureRequired ? 'Signature required' : 'None'}</Field>
-                  <Field label="Currency">{cur}</Field>
-                  <Field label="Quoted Billable Wt.">{totalWeight ? `${totalWeight.toFixed(2)} ${unit}` : '—'}</Field>
-                  <Field label="Actual Billable Wt.">{s.billed?.weight}</Field>
-
-                  <div className="col-span-2">
-                    <Field label="Service & Carrier">
-                      <p>{rate.serviceName || rate.carrierName}</p>
-                      <CarrierLogo carrier={rate.carrierName || ''} service={rate.serviceName || ''} className="w-20 h-10 mt-1" />
-                    </Field>
-                  </div>
-                  <Field label="Pickup">{pickup?.method === 'schedule_pickup' ? `Scheduled${pickup.pickupDate ? ` ${pickup.pickupDate}` : ''}` : pickup?.method === 'drop_off' ? 'Drop-off at carrier' : ''}</Field>
-                  <Field label="Reference1">{refs[0]?.referenceValue}</Field>
-                  <Field label="Reference2">{refs[1]?.referenceValue}</Field>
-
-                  <div className="col-span-2">
-                    <Field label="Carrier Tracking#">
-                      {s.trackingNumber && (
-                        <Link href={`/track?number=${encodeURIComponent(s.trackingNumber)}`} className="text-[#00529B] underline break-all">{s.trackingNumber}</Link>
-                      )}
-                    </Field>
-                  </div>
-                  <Field label="Shipment Date">{s.createdAt ? fmtDate(s.createdAt) : ''}</Field>
-                  <Field label="Billing Status">{paid ? 'Paid' : 'Not Invoiced'}</Field>
-                  <Field label="Status">{STATUS_LABEL[status] || status.replace(/_/g, ' ')}</Field>
-                </div>
-                {services.length > 0 && <p className="mt-4 text-xs text-gray-500">Special services: {services.join(', ')}</p>}
-                {status === 'exception' && <p className="mt-4 text-xs text-red-600">The carrier label has not been issued yet. We are working on it.</p>}
-              </div>
-
-              <div className="flex justify-end border-t border-gray-200 pt-4">
-                <span className="inline-block border border-[#c0392b] text-[#c0392b] rounded px-4 py-2 text-sm">
-                  Quoted Charge: {money(s.payment?.amount, cur)}
-                </span>
-              </div>
-            </>
-          )}
-
-          {tab === 'Charges' && (
-            <div className="max-w-lg space-y-3 text-sm">
-              <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Service</span><span className="text-gray-800">{rate.serviceName || '—'}</span></div>
-              <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Quoted Charge</span><span className="text-gray-800">{money(s.payment?.amount, cur)}</span></div>
-              {s.billed && typeof s.billed.charge === 'number' && (
-                <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Billed Charge</span><span className="text-gray-800">{money(s.billed.charge, s.billed.currency || cur)}</span></div>
-              )}
-              <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Payment Method</span><span className="text-gray-800 capitalize">{s.payment?.method || '—'}</span></div>
-              <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Payment Status</span><span className="text-gray-800 capitalize">{s.payment?.status || '—'}</span></div>
-              {s.payment?.paidAt && <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Paid On</span><span className="text-gray-800">{fmtDateTime(s.payment.paidAt)}</span></div>}
-              {typeof s.payment?.refundedAmount === 'number' && s.payment.refundedAmount > 0 && (
-                <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Refunded</span><span className="text-gray-800">{money(s.payment.refundedAmount, cur)}</span></div>
-              )}
-              {s.cancellation && (
-                <div className="flex justify-between border-b border-gray-100 pb-2"><span className="text-gray-600">Cancelled</span><span className="text-gray-800">{s.cancellation.requestedAt ? fmtDateTime(s.cancellation.requestedAt) : ''}</span></div>
-              )}
-            </div>
-          )}
-
-          {tab === 'Package Details' && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm min-w-[640px]">
-                <thead>
-                  <tr className="border-b border-gray-100">
-                    {['#', 'Description', 'Qty', 'Weight', 'Length', 'Width', 'Height', 'Insurance'].map(h => (
-                      <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-gray-500">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {parcels.map((p, i) => (
-                    <tr key={i} className="border-b border-gray-50 text-xs text-gray-600">
-                      <td className="px-3 py-3">{i + 1}</td>
-                      <td className="px-3 py-3">{p.description || '—'}</td>
-                      <td className="px-3 py-3">{p.quantity || 1}</td>
-                      <td className="px-3 py-3">{p.weight} {(p.weightUnit || 'lbs').toUpperCase()}</td>
-                      <td className="px-3 py-3">{p.length} {p.dimensionUnit || 'in'}</td>
-                      <td className="px-3 py-3">{p.width} {p.dimensionUnit || 'in'}</td>
-                      <td className="px-3 py-3">{p.height} {p.dimensionUnit || 'in'}</td>
-                      <td className="px-3 py-3">{p.insuranceAmount ? money(p.insuranceAmount, cur) : '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {s.packagingType && <p className="mt-3 text-xs text-gray-500">Packaging: {s.packagingType}</p>}
-            </div>
-          )}
-
-          {tab === 'Status Update' && (
-            history.length === 0 ? (
-              <p className="text-sm text-gray-500">No status updates yet.</p>
-            ) : (
-              <table className="w-full text-sm max-w-xl">
-                <thead>
-                  <tr className="border-b border-gray-100">
-                    <th className="text-left px-3 py-2 text-xs font-semibold text-gray-500">Date</th>
-                    <th className="text-left px-3 py-2 text-xs font-semibold text-gray-500">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...history].reverse().map((h, i) => (
-                    <tr key={i} className="border-b border-gray-50 text-xs text-gray-600">
-                      <td className="px-3 py-3 whitespace-nowrap">{h.timestamp ? fmtDateTime(h.timestamp) : '—'}</td>
-                      <td className="px-3 py-3">{STATUS_LABEL[h.status] || String(h.status || '').replace(/_/g, ' ')}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )
-          )}
-
-          {tab === 'Commercial Invoice' && isIntl && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Field label="Reason for Export">{s.customsInvoice?.reasonForExport}</Field>
-                <Field label="Tax Type">{s.customsInvoice?.taxType}</Field>
-                <Field label="Tax ID">{s.customsInvoice?.taxId}</Field>
-                <Field label="Total Value">{money(s.customsInvoice?.totalValue, s.customsInvoice?.currency)}</Field>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[640px]">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      {['Description', 'HS Code', 'Made In', 'Qty', 'Unit Price', 'Total'].map(h => (
-                        <th key={h} className="text-left px-3 py-2 text-xs font-semibold text-gray-500">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.length === 0 ? (
-                      <tr><td colSpan={6} className="px-3 py-4 text-xs text-gray-500">No customs items on file.</td></tr>
-                    ) : products.map((p, i) => (
-                      <tr key={i} className="border-b border-gray-50 text-xs text-gray-600">
-                        <td className="px-3 py-3">{p.description}</td>
-                        <td className="px-3 py-3">{p.hsCode || '—'}</td>
-                        <td className="px-3 py-3">{p.madeIn || '—'}</td>
-                        <td className="px-3 py-3">{p.quantity}</td>
-                        <td className="px-3 py-3">{money(p.unitPrice, s.customsInvoice?.currency)}</td>
-                        <td className="px-3 py-3">{money(p.totalPrice, s.customsInvoice?.currency)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+        <div className="flex flex-wrap gap-2 [&>*]:flex-1 sm:[&>*]:flex-initial">
+          {cancellable(s) && <Button icon={XCircle} onClick={() => setAskCancel(true)}>Cancel shipment</Button>}
+          {isIntl && hasLabel(s) && <Button icon={FileText} busy={busy === 'docs'} onClick={handleDocuments}>Customs documents</Button>}
+          {paid && <Button icon={FileText} busy={busy === 'invoice'} onClick={handleInvoice}>Invoice</Button>}
+          {hasLabel(s) && <Button variant="primary" icon={Printer} busy={busy === 'label'} onClick={handleLabel}>Print label</Button>}
         </div>
       </div>
-    </div>
+
+      {status === 'exception' && <Alert className="mb-5">The carrier label has not been issued yet. We are working on it.</Alert>}
+
+      <div role="tablist" aria-label="Shipment details" className="flex overflow-x-auto border-b border-slate-300 mb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {TABS.filter(t => t !== 'Commercial Invoice' || isIntl).map(t => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+            className={`flex-shrink-0 px-4 h-11 -mb-px border-b-[3px] text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#00529B] ${tab === t ? 'border-[#00529B] font-semibold text-[#00529B]' : 'border-transparent font-medium text-slate-600 hover:text-slate-900'}`}>
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'Order Details' && (
+        <div className="space-y-6">
+          <div className="grid lg:grid-cols-2 gap-6">
+            <AddressBlock title="Shipping from" a={s.shipper} residentialLabel="Residential pickup" />
+            <AddressBlock title="Shipping to" a={s.recipient} residentialLabel="Residential delivery" />
+          </div>
+
+          <Panel title="Order" action={<p className="text-sm text-slate-600">Quoted charge <span className="ml-1.5 text-base font-semibold text-slate-900 tabular-nums">{money(s.payment?.amount, cur)}</span></p>}>
+            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 px-5 sm:px-6 py-5">
+              <Field label="Service & carrier" className="col-span-2 lg:col-span-1">
+                <p>{rate.serviceName || rate.carrierName}</p>
+                <CarrierLogo carrier={rate.carrierName || ''} service={rate.serviceName || ''} className="w-20 h-10 mt-1" />
+              </Field>
+              <Field label="Carrier tracking #" className="col-span-2 lg:col-span-1">
+                {s.trackingNumber && <Link href={`/track?number=${encodeURIComponent(s.trackingNumber)}`} className={`break-all tabular-nums ${link}`}>{s.trackingNumber}</Link>}
+              </Field>
+              <Field label="Shipment date">{s.createdAt ? fmtDate(s.createdAt) : ''}</Field>
+              <Field label="Pickup">{pickup?.method === 'schedule_pickup' ? `Scheduled${pickup.pickupDate ? ` ${pickup.pickupDate}` : ''}` : pickup?.method === 'drop_off' ? 'Drop-off at carrier' : ''}</Field>
+              <Field label="Quoted billable weight">{totalWeight ? `${totalWeight.toFixed(2)} ${unit}` : '—'}</Field>
+              <Field label="Actual billable weight">{s.billed?.weight}</Field>
+              <Field label="Billing status">{paid ? 'Paid' : 'Not invoiced'}</Field>
+              <Field label="Currency">{cur}</Field>
+              <Field label="Customer">{s.shipper?.company || s.shipper?.name}</Field>
+              <Field label="Signature">{ss.adultSignature ? 'Adult signature' : ss.signatureRequired ? 'Signature required' : 'None'}</Field>
+              <Field label="Reference 1">{refs[0]?.referenceValue}</Field>
+              <Field label="Reference 2">{refs[1]?.referenceValue}</Field>
+              {services.length > 0 && <Field label="Special services" className="col-span-2 lg:col-span-4">{services.join(', ')}</Field>}
+            </dl>
+          </Panel>
+        </div>
+      )}
+
+      {tab === 'Charges' && (
+        <Panel className="max-w-2xl">
+          <dl className="divide-y divide-slate-100">
+            <Line label="Service">{rate.serviceName || '—'}</Line>
+            <Line label="Quoted charge"><span className="font-semibold">{money(s.payment?.amount, cur)}</span></Line>
+            {s.billed && typeof s.billed.charge === 'number' && <Line label="Billed charge">{money(s.billed.charge, s.billed.currency || cur)}</Line>}
+            <Line label="Payment method"><span className="capitalize">{s.payment?.method || '—'}</span></Line>
+            <Line label="Payment status"><span className="capitalize">{s.payment?.status || '—'}</span></Line>
+            {s.payment?.paidAt && <Line label="Paid on">{fmtDateTime(s.payment.paidAt)}</Line>}
+            {typeof s.payment?.refundedAmount === 'number' && s.payment.refundedAmount > 0 && <Line label="Refunded">{money(s.payment.refundedAmount, cur)}</Line>}
+            {s.cancellation && <Line label="Cancelled">{s.cancellation.requestedAt ? fmtDateTime(s.cancellation.requestedAt) : ''}</Line>}
+          </dl>
+        </Panel>
+      )}
+
+      {tab === 'Package Details' && (
+        <Panel>
+          <Table minWidth={720} columns={['#', 'Description', ...['Qty', 'Weight', 'Length', 'Width', 'Height', 'Insurance'].map(label => ({ label, right: true }))]}>
+            {parcels.map((p, i) => (
+              <Tr key={i}>
+                <Td>{i + 1}</Td>
+                <Td strong>{p.description || '—'}</Td>
+                <Td right>{p.quantity || 1}</Td>
+                <Td right nowrap>{p.weight} {(p.weightUnit || 'lbs').toUpperCase()}</Td>
+                <Td right nowrap>{p.length} {p.dimensionUnit || 'in'}</Td>
+                <Td right nowrap>{p.width} {p.dimensionUnit || 'in'}</Td>
+                <Td right nowrap>{p.height} {p.dimensionUnit || 'in'}</Td>
+                <Td right nowrap>{p.insuranceAmount ? money(p.insuranceAmount, cur) : '—'}</Td>
+              </Tr>
+            ))}
+          </Table>
+          {s.packagingType && <p className="px-5 sm:px-6 py-3.5 border-t border-slate-200 text-sm text-slate-600">Packaging: {s.packagingType}</p>}
+        </Panel>
+      )}
+
+      {tab === 'Status Update' && (
+        <Panel className="max-w-2xl">
+          {history.length === 0 ? <p className="px-5 sm:px-6 py-6 text-sm text-slate-600">No status updates yet.</p> : (
+            <ol className="px-5 sm:px-6 py-5">
+              {[...history].reverse().map((h, i, all) => (
+                <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
+                  {i < all.length - 1 && <span className="absolute left-[5px] top-4 bottom-[-4px] w-px bg-slate-300" aria-hidden />}
+                  <span className={`relative mt-1.5 w-[11px] h-[11px] rounded-full flex-shrink-0 ${i === 0 ? 'bg-[#00529B]' : 'bg-slate-400'}`} aria-hidden />
+                  <div className="text-sm">
+                    <p className={i === 0 ? 'font-semibold text-slate-900' : 'text-slate-900'}>{STATUS_LABEL[h.status] || String(h.status || '').replace(/_/g, ' ')}</p>
+                    <p className="mt-0.5 text-slate-600 tabular-nums">{h.timestamp ? fmtDateTime(h.timestamp) : '—'}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Panel>
+      )}
+
+      {tab === 'Commercial Invoice' && isIntl && (
+        <div className="space-y-6">
+          <Panel>
+            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 px-5 sm:px-6 py-5">
+              <Field label="Reason for export">{s.customsInvoice?.reasonForExport}</Field>
+              <Field label="Tax type">{s.customsInvoice?.taxType}</Field>
+              <Field label="Tax ID">{s.customsInvoice?.taxId}</Field>
+              <Field label="Total value">{money(s.customsInvoice?.totalValue, s.customsInvoice?.currency)}</Field>
+            </dl>
+          </Panel>
+          <Panel title="Items">
+            {products.length === 0 ? <p className="px-5 sm:px-6 py-6 text-sm text-slate-600">No customs items on file.</p> : (
+              <Table minWidth={720} columns={['Description', 'HS code', 'Made in', ...['Qty', 'Unit price', 'Total'].map(label => ({ label, right: true }))]}>
+                {products.map((p, i) => (
+                  <Tr key={i}>
+                    <Td strong>{p.description}</Td>
+                    <Td nowrap>{p.hsCode || '—'}</Td>
+                    <Td>{p.madeIn || '—'}</Td>
+                    <Td right>{p.quantity}</Td>
+                    <Td right nowrap>{money(p.unitPrice, s.customsInvoice?.currency)}</Td>
+                    <Td right nowrap>{money(p.totalPrice, s.customsInvoice?.currency)}</Td>
+                  </Tr>
+                ))}
+              </Table>
+            )}
+          </Panel>
+        </div>
+      )}
+
+      {askCancel && <CancelShipmentModal number={s.shipmentNumber} busy={busy === 'cancel'} onConfirm={handleCancel} onClose={() => setAskCancel(false)} />}
+    </>
   );
 }

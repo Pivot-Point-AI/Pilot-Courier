@@ -41,6 +41,7 @@ const DICT = {
   no: { en: 'No', fr: 'Non' },
   skipPayment: { en: 'Skip Payment Confirmation Page?', fr: 'Ignorer la page de confirmation du paiement?' },
   skipPaymentNote: { en: "The payment page can't be skipped because 3D Secure verification is enabled for your account.", fr: "La page de paiement ne peut pas être ignorée, car la vérification 3D Secure est activée pour votre compte." },
+  skipPaymentNoCard: { en: 'Save a card under My Account / Payment first; until then the payment page is shown.', fr: "Enregistrez d'abord une carte sous Mon compte / Paiement; d'ici là, la page de paiement est affichée." },
   addressValidation: { en: 'Address Validation Service', fr: "Service de validation d'adresse" },
   enabled: { en: 'Enabled', fr: 'Activé' },
   disabled: { en: 'Disabled', fr: 'Désactivé' },

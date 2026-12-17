@@ -2,21 +2,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { paymentApi } from '@/lib/api';
-import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, Receipt } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Button, EmptyState, Field, LoadingRows, PageHeader, Pager, Panel, RowCard, RowCards, Select, Table, Td, Tr, inp, link } from '../../_ui/kit';
+import { PaymentStatus, cardText, expText, methodName, txAmount, txDate, type Tx } from '../_lib';
 
-const inp = 'border border-gray-300 rounded-sm px-2.5 py-2 text-sm text-gray-800 focus:outline-none focus:border-[#00529B] bg-white';
-const lbl = 'block text-sm text-gray-600 mb-1';
 const PER_PAGE = ['20', '30', '40', '50', 'ALL'];
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const defaultFrom = () => { const d = new Date(); d.setDate(d.getDate() - 15); return isoDay(d); };
-
-type Tx = { type: 'shipment' | 'invoice'; id: string; reference: string; shipmentNumber: string; date: string; method?: string; amount: number; currency: string; status: string; cardBrand?: string; cardLast4?: string; cardExpMonth?: number; cardExpYear?: number };
-
-const methodName = (m?: string) => (m === 'stripe' ? 'Stripe' : m === 'paypal' ? 'PayPal' : m ? m : '');
-const cardText = (r: Tx) => (r.cardLast4 ? `${r.cardBrand ? r.cardBrand.charAt(0).toUpperCase() + r.cardBrand.slice(1) + ' ' : ''}\u2022\u2022\u2022\u2022 ${r.cardLast4}` : '');
-const expText = (r: Tx) => (r.cardExpMonth && r.cardExpYear ? `${String(r.cardExpMonth).padStart(2, '0')} / ${r.cardExpYear}` : '');
 
 export default function PaymentHistoryPage() {
   const [from, setFrom] = useState(defaultFrom());
@@ -56,85 +50,69 @@ export default function PaymentHistoryPage() {
   };
 
   return (
-    <div className="bg-white border border-gray-200 px-6 py-6">
-      <div className="flex items-center justify-between pb-4 border-b border-gray-200">
-        <h1 className="text-xl text-gray-800">Credit Card Transactions</h1>
-        <Link href="/account/payment" className="text-sm text-[#00529B] hover:underline">Back to Account / Payment</Link>
-      </div>
+    <>
+      <Link href="/account/payment" className={`inline-flex items-center gap-1 mb-4 text-sm ${link}`}><ChevronLeft className="w-4 h-4" aria-hidden /> Account / Payment</Link>
+      <PageHeader title="Payment history" description="Card and PayPal charges for your shipments and invoices. The list starts with the last 15 days." />
 
-      <form onSubmit={e => { e.preventDefault(); run(1); }} className="flex flex-wrap items-end gap-4 py-6 border-b border-dashed border-gray-200">
-        <div><label className={lbl}>From Date</label><input type="date" className={inp} value={from} onChange={e => setFrom(e.target.value)} /></div>
-        <div><label className={lbl}>To Date</label><input type="date" className={inp} value={to} onChange={e => setTo(e.target.value)} /></div>
-        <div>
-          <label className={lbl}>Charge For</label>
-          <select className={`${inp} w-44`} value={chargeFor} onChange={e => setChargeFor(e.target.value)}>
-            <option value="all">All</option>
-            <option value="shipment">Shipment</option>
-            <option value="invoice">Invoice</option>
-          </select>
-        </div>
-        <div>
-          <label className={lbl}>{chargeFor === 'invoice' ? 'Invoice #' : chargeFor === 'shipment' ? 'Shipment #' : 'Shipment / Invoice #'}</label>
-          <input className={`${inp} w-40`} value={q} onChange={e => setQ(e.target.value)} />
-        </div>
-        <div>
-          <label className={lbl}>Results Per Page</label>
-          <select className={`${inp} w-32`} value={perPage} onChange={e => setPerPage(e.target.value)}>
-            {PER_PAGE.map(p => <option key={p} value={p}>{p}</option>)}
-          </select>
-        </div>
-        <div className="flex gap-2 ml-auto">
-          <button type="submit" disabled={loading} className="px-5 py-2 text-sm rounded-sm bg-gray-200 text-gray-700 hover:bg-gray-300 flex items-center gap-2">
-            {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Search
-          </button>
-          <button type="button" onClick={reset} className="px-5 py-2 text-sm rounded-sm bg-gray-200 text-gray-700 hover:bg-gray-300">Reset</button>
-        </div>
-      </form>
-
-      <div className="pt-4 overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-gray-600 border-b border-gray-200">
-              <th className="py-2 pr-4 font-semibold">Date</th>
-              <th className="py-2 pr-4 font-semibold">Charge For</th>
-              <th className="py-2 pr-4 font-semibold">Reference</th>
-              <th className="py-2 pr-4 font-semibold">Shipment</th>
-              <th className="py-2 pr-4 font-semibold">Method</th>
-              <th className="py-2 pr-4 font-semibold">Card</th>
-              <th className="py-2 pr-4 font-semibold">Expiry</th>
-              <th className="py-2 pr-4 font-semibold text-right">Amount</th>
-              <th className="py-2 font-semibold">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(r => (
-              <tr key={`${r.type}-${r.id}`} className="border-b border-gray-100 text-gray-700">
-                <td className="py-2.5 pr-4 whitespace-nowrap">{new Date(r.date).toLocaleDateString('en-CA')}</td>
-                <td className="py-2.5 pr-4 capitalize">{r.type}</td>
-                <td className="py-2.5 pr-4 font-mono text-xs">{r.reference}</td>
-                <td className="py-2.5 pr-4 font-mono text-xs">{r.shipmentNumber}</td>
-                <td className="py-2.5 pr-4">{methodName(r.method)}</td>
-                <td className="py-2.5 pr-4 whitespace-nowrap">{cardText(r)}</td>
-                <td className="py-2.5 pr-4 whitespace-nowrap">{expText(r)}</td>
-                <td className="py-2.5 pr-4 text-right whitespace-nowrap">{r.currency} {r.amount.toFixed(2)}</td>
-                <td className="py-2.5">{r.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {searched && !loading && rows.length === 0 && <p className="text-sm text-gray-400 py-8 text-center">No transactions found for these filters.</p>}
-      </div>
-
-      {pages > 1 && (
-        <div className="flex items-center justify-between pt-4 text-sm text-gray-500">
-          <span>{total} transactions</span>
-          <div className="flex items-center gap-2">
-            <button disabled={page <= 1 || loading} onClick={() => run(page - 1)} className="p-1.5 border border-gray-300 rounded-sm disabled:opacity-40"><ChevronLeft className="w-4 h-4" /></button>
-            <span>Page {page} of {pages}</span>
-            <button disabled={page >= pages || loading} onClick={() => run(page + 1)} className="p-1.5 border border-gray-300 rounded-sm disabled:opacity-40"><ChevronRight className="w-4 h-4" /></button>
+      <Panel>
+        <form onSubmit={e => { e.preventDefault(); run(1); }} className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] items-end gap-4 px-5 sm:px-6 py-5 border-b border-slate-200">
+          <Field label="From date">{a => <input type="date" className={inp} value={from} onChange={e => setFrom(e.target.value)} {...a} />}</Field>
+          <Field label="To date">{a => <input type="date" className={inp} value={to} onChange={e => setTo(e.target.value)} {...a} />}</Field>
+          <Field label="Charge for">
+            {a => (
+              <Select value={chargeFor} onChange={e => setChargeFor(e.target.value)} {...a}>
+                <option value="all">All</option>
+                <option value="shipment">Shipment</option>
+                <option value="invoice">Invoice</option>
+              </Select>
+            )}
+          </Field>
+          <Field label={chargeFor === 'invoice' ? 'Invoice #' : chargeFor === 'shipment' ? 'Shipment #' : 'Shipment or invoice #'}>
+            {a => <input className={inp} value={q} onChange={e => setQ(e.target.value)} {...a} />}
+          </Field>
+          <Field label="Rows per page">
+            {a => <Select value={perPage} onChange={e => setPerPage(e.target.value)} {...a}>{PER_PAGE.map(p => <option key={p} value={p}>{p === 'ALL' ? 'All' : p}</option>)}</Select>}
+          </Field>
+          <div className="flex gap-2 [&>*]:flex-1">
+            <Button type="submit" variant="primary" busy={loading && searched}>Search</Button>
+            <Button variant="ghost" onClick={reset}>Reset</Button>
           </div>
-        </div>
-      )}
-    </div>
+        </form>
+
+        {!searched ? (loading ? <LoadingRows /> : <p className="px-6 py-8 text-sm text-slate-600">Your payments could not be loaded. Press Search to try again.</p>) : rows.length === 0 ? (
+          <EmptyState icon={Receipt} title="No payments found">Try an earlier start date, or clear the shipment or invoice number.</EmptyState>
+        ) : (
+          <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+            <RowCards>
+              {rows.map(r => (
+                <RowCard key={`${r.type}-${r.id}`} title={txAmount(r)} subtitle={r.reference} badge={<PaymentStatus status={r.status} />}
+                  facts={[['Date', txDate(r.date)], ['Charge for', r.type === 'invoice' ? 'Invoice' : 'Shipment'], ['Paid with', cardText(r) || methodName(r.method)], ['Shipment', r.shipmentNumber]]} />
+              ))}
+            </RowCards>
+            <div className="hidden md:block">
+              <Table minWidth={920} columns={['Date', 'Charge for', 'Reference', 'Shipment', 'Method', 'Card', 'Expiry', 'Status', { label: 'Amount', right: true }]}>
+                {rows.map(r => (
+                  <Tr key={`${r.type}-${r.id}`}>
+                    <Td nowrap>{txDate(r.date)}</Td>
+                    <Td>{r.type === 'invoice' ? 'Invoice' : 'Shipment'}</Td>
+                    <Td strong nowrap>{r.reference}</Td>
+                    <Td nowrap>{r.shipmentNumber}</Td>
+                    <Td>{methodName(r.method)}</Td>
+                    <Td nowrap className="tabular-nums">{cardText(r) || '—'}</Td>
+                    <Td nowrap className="tabular-nums">{expText(r) || '—'}</Td>
+                    <Td><PaymentStatus status={r.status} /></Td>
+                    <Td right strong nowrap>{txAmount(r)}</Td>
+                  </Tr>
+                ))}
+              </Table>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-6 py-3.5 border-t border-slate-200">
+              <p className="text-sm text-slate-600">{total} {total === 1 ? 'payment' : 'payments'}</p>
+              <Pager page={page} pages={pages} busy={loading} onPage={run} />
+            </div>
+          </div>
+        )}
+      </Panel>
+    </>
   );
 }

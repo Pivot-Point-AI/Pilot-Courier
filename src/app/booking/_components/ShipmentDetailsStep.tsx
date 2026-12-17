@@ -1,7 +1,7 @@
 'use client';
 import { CustomsMatch } from './CustomsMatch';
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, ArrowLeftRight, Plus, Copy, CopyPlus, Trash2, Package, ShoppingCart, ShieldAlert, X } from 'lucide-react';
+import { Loader2, ArrowLeftRight, Plus, Copy, CopyPlus, Trash2, Package, ShoppingCart, ShieldAlert, X, ChevronDown, Info } from 'lucide-react';
 import type { Address } from '@/lib/api';
 import { FREIGHT_CLASSES } from '../../quote/_lib/constants';
 import { PACKAGING_TYPES, MAX_PACKAGES, TAX_TYPES, HOURS, MINS, PICKUP_LOCS, CUSMA_COUNTRIES, isSection232Restricted, METAL_PERCENT_OPTIONS } from '../_lib/constants';
@@ -15,8 +15,54 @@ import { Dropdown, type DropdownOption } from './Dropdown';
 import { SavedPackagePicker, SavedProductPicker } from './SavedPickers';
 import { useSavedPackages, useSavedProducts, packageFill, type SavedPackage, type SavedProduct } from '@/lib/saved-library';
 
-// Package Details header row
-const hdrLbl = 'text-xs font-medium text-gray-500 whitespace-nowrap';
+// Package Details
+const hdrLbl = 'text-xs font-medium text-slate-600 whitespace-nowrap';
+const colLbl = 'text-xs font-medium text-slate-600 whitespace-nowrap';
+const box = 'w-full h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 tabular-nums placeholder:text-slate-500 hover:border-slate-400 '
+  + 'focus:outline-none focus:border-[#00529B] focus:ring-2 focus:ring-[#00529B]/20 transition-colors';
+const noSpin = '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+
+/** Number or text box with its letter or unit shown inside the field. */
+function UnitInput({ prefix, suffix, ...rest }: { prefix?: string; suffix?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="relative">
+      {prefix && <span aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500">{prefix}</span>}
+      <input {...rest} className={`${box} ${rest.type === 'number' ? noSpin : ''} ${prefix ? 'pl-7' : ''} ${suffix ? 'pr-10' : ''}`} />
+      {suffix && <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">{suffix}</span>}
+    </div>
+  );
+}
+
+/** Read-only volumetric weight, so it does not look like a box to type in. */
+function VolWeight({ value, unit }: { value: number; unit: string }) {
+  return (
+    <div className="h-10 flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 text-sm tabular-nums" title="Volumetric weight, worked out from the dimensions">
+      <span className={value > 0 ? 'font-medium text-slate-900' : 'text-slate-500'}>{value > 0 ? value.toFixed(2) : '—'}</span>
+      <span className="text-xs text-slate-500">{unit}</span>
+    </div>
+  );
+}
+
+function HandlingSelect({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label?: string }) {
+  return (
+    <div className="relative">
+      <select aria-label={label} value={value ? 'yes' : 'no'} onChange={e => onChange(e.target.value === 'yes')} className={`${box} appearance-none pr-9 cursor-pointer`}>
+        <option value="no">No</option>
+        <option value="yes">Yes</option>
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+    </div>
+  );
+}
+
+function RowAction({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} title={label} aria-label={label}
+      className={`w-9 h-9 lg:w-8 lg:h-8 inline-flex items-center justify-center rounded-md text-slate-500 transition-colors disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00529B] ${danger ? 'hover:bg-red-50 hover:text-red-700' : 'hover:bg-slate-100 hover:text-[#00529B]'}`}>
+      {children}
+    </button>
+  );
+}
 const UNIT_OPTIONS: DropdownOption<'cm' | 'in'>[] = [{ value: 'cm', label: 'cm / kg' }, { value: 'in', label: 'in / lbs' }];
 const PACKAGING_OPTIONS: DropdownOption<string>[] = PACKAGING_TYPES.map(t => ({ value: t, label: t }));
 const QTY_OPTIONS: DropdownOption<number>[] = Array.from({ length: MAX_PACKAGES }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
@@ -24,9 +70,9 @@ const TAX_TYPE_OPTIONS: DropdownOption<string>[] = TAX_TYPES.map(t => ({ value: 
 const METAL_PERCENT_DROPDOWN_OPTIONS: DropdownOption<string>[] = METAL_PERCENT_OPTIONS.map(v => ({ value: v, label: `${v}%` }));
 const CURRENCY_OPTIONS: DropdownOption<'CAD' | 'USD' | 'EUR'>[] = [{ value: 'CAD', label: 'CAD' }, { value: 'EUR', label: 'EUR' }, { value: 'USD', label: 'USD' }];
 
-// Package table columns, shared by the header and every row: row no. | 8 shrinkable field columns | actions.
-// The actions column fits all four 22px icon buttons plus gaps, so the table never overflows its card.
-const pkgGrid = 'grid-cols-[1.5rem_repeat(8,minmax(0,1fr))_6.25rem] gap-2';
+// Package table columns (wide screens), shared by the header and every row:
+// row no. | dimensions (three boxes) | weight | vol. weight | insurance | special handling | description | actions.
+const pkgGrid = 'grid-cols-[1.75rem_minmax(0,3fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(6.5rem,1fr)_minmax(0,1.5fr)_8.5rem] gap-x-3';
 
 // Product table columns, shared by the header and every row: row no. | 6 field columns | CUSMA + 232 checkboxes | actions.
 // Fixed-width no./checkbox/actions tracks keep the header and rows aligned instead of each auto-sizing independently.
@@ -190,15 +236,18 @@ export function ShipmentDetailsStep(props: {
 
       {/* Package Details */}
       {/* No overflow-hidden here: the header dropdowns open past the card's edge */}
-      <div className="bg-white border border-gray-200 rounded-lg">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 py-3 border-b border-gray-100 bg-gray-50/60 rounded-t-lg">
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center flex-shrink-0">
-              <Package className="w-4 h-4" />
+      <div className="bg-white border border-slate-200 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 rounded-t-xl">
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-lg bg-brand-orange/10 text-orange-700 flex items-center justify-center flex-shrink-0">
+              <Package className="w-[18px] h-[18px]" aria-hidden />
             </span>
-            <span className="font-semibold text-gray-700 text-sm">Package Details</span>
+            <div>
+              <h2 className="font-semibold text-slate-900 text-[15px] leading-tight">Package Details</h2>
+              <p className="text-xs text-slate-600 mt-0.5 tabular-nums">{packagingType === 'Envelope' ? 'Documents only' : `${packages.length} ${packages.length === 1 ? 'package' : 'packages'}`}</p>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
             {packagingType !== 'Envelope' && (
               <div className="flex items-center gap-2">
                 <span className={hdrLbl}>Select Unit</span>
@@ -222,138 +271,111 @@ export function ShipmentDetailsStep(props: {
         </div>
 
         {packagingType === 'Envelope' ? (
-          <div className="px-4 py-4 text-sm text-gray-600">
-            Envelope can only contain documents weighing upto 0.45kg or 1lb. If you are shipping non-documents, please change packaging type to "My Packaging"
+          <div className="m-4 sm:m-5 flex gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-slate-700">
+            <Info className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#00529B]" aria-hidden />
+            <p>Envelope can only contain documents weighing upto 0.45kg or 1lb. If you are shipping non-documents, please change packaging type to "My Packaging"</p>
           </div>
         ) : (
-        <div className="p-4 overflow-x-auto">
-          {/* Table header (desktop) */}
-          <div className={`hidden md:grid ${pkgGrid} mb-2`}>
-            <span className="text-xs text-gray-400" />
-            <span className="text-xs text-gray-400">Dimensions L × W × H ({dimUnit})</span>
-            <span className="text-xs text-gray-400" />
-            <span className="text-xs text-gray-400" />
-            <span className="text-xs text-gray-400">Weight ({weightUnit})</span>
-            <span className="text-xs text-gray-400">Vol. Weight ({weightUnit})</span>
-            <span className="text-xs text-gray-400">Insurance Val ($)</span>
-            <span className="text-xs text-gray-400">Special Handling</span>
-            <span className="text-xs text-gray-400">Description</span>
-            <span className="text-xs text-gray-400" />
+        <div className="p-4 sm:p-5">
+          {/* Column headings (wide screens) */}
+          <div className={`hidden lg:grid ${pkgGrid} px-3 mb-2`}>
+            <span />
+            {/* Units are shown inside each box, so the headings stay on one line. */}
+            <span className={colLbl}>Dimensions L × W × H ({dimUnit})</span>
+            <span className={colLbl}>Weight</span>
+            <span className={colLbl}>Vol. Weight</span>
+            <span className={colLbl}>Insurance</span>
+            <span className={colLbl}>Special Handling</span>
+            <span className={colLbl}>Description</span>
+            <span />
           </div>
 
-          {/* Package rows (desktop grid) */}
-          <div className="hidden md:block space-y-2">
+          {/* Package rows (wide screens) */}
+          <ol className="hidden lg:block space-y-2">
             {packages.map((pkg, idx) => {
               const volWeight = volumetricWeight(pkg.length, pkg.width, pkg.height, dimUnit);
+              const n = idx + 1;
               return (
-              <div key={pkg.id}>
+              <li key={pkg.id} className="rounded-lg border border-slate-200 px-3 py-3 hover:border-slate-300 transition-colors">
               <div className={`grid ${pkgGrid} items-center`}>
-                <span className="text-xs text-gray-400 font-mono">{String(idx + 1).padStart(2, '0')}.</span>
-                <input type="number" value={pkg.length} onChange={e => updatePkg(pkg.id, 'length', e.target.value)} placeholder="L" min="0.01" step="0.01" className={`${inp} text-center`} />
-                <input type="number" value={pkg.width} onChange={e => updatePkg(pkg.id, 'width', e.target.value)} placeholder="W" min="0.01" step="0.01" className={`${inp} text-center`} />
-                <input type="number" value={pkg.height} onChange={e => updatePkg(pkg.id, 'height', e.target.value)} placeholder="H" min="0.01" step="0.01" className={`${inp} text-center`} />
-                <input type="number" value={pkg.weight} onChange={e => updatePkg(pkg.id, 'weight', e.target.value)} placeholder="1" min="0.01" step="0.01" className={`${inp} text-center`} required={idx === 0} />
-                <span className="text-sm text-gray-500 text-center">{volWeight > 0 ? volWeight.toFixed(2) : '—'}</span>
-                <input type="number" value={pkg.insuranceAmount} onChange={e => updatePkg(pkg.id, 'insuranceAmount', e.target.value)} placeholder="0.00" min="0" step="0.01" className={`${inp} text-center`} />
-                <select value={pkg.specialHandling ? 'yes' : 'no'} onChange={e => updatePkg(pkg.id, 'specialHandling', e.target.value === 'yes')} className={inp}>
-                  <option value="no">No</option>
-                  <option value="yes">Yes</option>
-                </select>
-                <input type="text" value={pkg.description} onChange={e => updatePkg(pkg.id, 'description', e.target.value)} placeholder="Description" className={inp} />
-                <div className="flex items-center gap-1">
-                  <button type="button" onClick={addPkg} title="Add row" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
-                  <button type="button" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0} title="Same as Above" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed transition-colors">
-                    <Copy className="w-3.5 h-3.5" />
-                  </button>
-                  <button type="button" onClick={() => allTheSame(pkg.id)} title="All the Same" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
-                    <CopyPlus className="w-3.5 h-3.5" />
-                  </button>
-                  {packages.length > 1 && (
-                    <button type="button" onClick={() => removePkg(pkg.id)} title="Remove" className="p-2.5 md:p-1 text-gray-400 hover:text-red-500 transition-colors">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                <span className="w-7 h-7 rounded-full bg-slate-100 text-xs font-semibold text-slate-700 flex items-center justify-center tabular-nums" aria-label={`Package ${n}`}>{n}</span>
+                <div className="grid grid-cols-3 gap-2">
+                  <UnitInput prefix="L" aria-label={`Package ${n} length (${dimUnit})`} type="number" value={pkg.length} onChange={e => updatePkg(pkg.id, 'length', e.target.value)} min="0.01" step="0.01" />
+                  <UnitInput prefix="W" aria-label={`Package ${n} width (${dimUnit})`} type="number" value={pkg.width} onChange={e => updatePkg(pkg.id, 'width', e.target.value)} min="0.01" step="0.01" />
+                  <UnitInput prefix="H" aria-label={`Package ${n} height (${dimUnit})`} type="number" value={pkg.height} onChange={e => updatePkg(pkg.id, 'height', e.target.value)} min="0.01" step="0.01" />
+                </div>
+                <UnitInput suffix={weightUnit} aria-label={`Package ${n} weight (${weightUnit})`} type="number" value={pkg.weight} onChange={e => updatePkg(pkg.id, 'weight', e.target.value)} placeholder="1" min="0.01" step="0.01" required={idx === 0} />
+                <VolWeight value={volWeight} unit={weightUnit} />
+                <UnitInput prefix="$" aria-label={`Package ${n} insurance value ($)`} type="number" value={pkg.insuranceAmount} onChange={e => updatePkg(pkg.id, 'insuranceAmount', e.target.value)} placeholder="0.00" min="0" step="0.01" />
+                <HandlingSelect label={`Package ${n} special handling`} value={pkg.specialHandling} onChange={v => updatePkg(pkg.id, 'specialHandling', v)} />
+                <input type="text" aria-label={`Package ${n} description`} value={pkg.description} onChange={e => updatePkg(pkg.id, 'description', e.target.value)} placeholder="What's inside" className={box} />
+                <div className="flex items-center justify-end gap-0.5">
+                  <RowAction label="Add row" onClick={addPkg}><Plus className="w-4 h-4" /></RowAction>
+                  <RowAction label="Same as Above" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0}><Copy className="w-4 h-4" /></RowAction>
+                  <RowAction label="All the Same" onClick={() => allTheSame(pkg.id)}><CopyPlus className="w-4 h-4" /></RowAction>
+                  {packages.length > 1 && <RowAction label="Remove" danger onClick={() => removePkg(pkg.id)}><Trash2 className="w-4 h-4" /></RowAction>}
                 </div>
               </div>
-              <SavedPackagePicker items={savedPackages} onPick={sp => fillPackage(pkg.id, sp)} className="mt-1 pl-8" />
-              </div>
+              <SavedPackagePicker items={savedPackages} onPick={sp => fillPackage(pkg.id, sp)} className="mt-2.5 pl-10" />
+              </li>
               );
             })}
-          </div>
+          </ol>
 
-          {/* Package cards (mobile) */}
-          <div className="md:hidden space-y-3">
+          {/* Package cards (phones and tablets) */}
+          <ol className="lg:hidden space-y-3">
             {packages.map((pkg, idx) => {
               const volWeight = volumetricWeight(pkg.length, pkg.width, pkg.height, dimUnit);
+              const n = idx + 1;
               return (
-              <div key={pkg.id} className="border border-gray-200 rounded-lg p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-400 font-mono">Package {String(idx + 1).padStart(2, '0')}</span>
-                  <div className="flex items-center gap-1">
-                    <button type="button" onClick={addPkg} title="Add row" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
-                      <Plus className="w-3.5 h-3.5" />
-                    </button>
-                    <button type="button" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0} title="Same as Above" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed transition-colors">
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                    <button type="button" onClick={() => allTheSame(pkg.id)} title="All the Same" className="p-2.5 md:p-1 text-gray-400 hover:text-brand-navy transition-colors">
-                      <CopyPlus className="w-3.5 h-3.5" />
-                    </button>
-                    {packages.length > 1 && (
-                      <button type="button" onClick={() => removePkg(pkg.id)} title="Remove" className="p-2.5 md:p-1 text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+              <li key={pkg.id} className="rounded-lg border border-slate-200 p-3 sm:p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <span className="w-7 h-7 rounded-full bg-slate-100 text-xs text-slate-700 flex items-center justify-center tabular-nums" aria-hidden>{n}</span>
+                    Package {n}
+                  </span>
+                  <div className="flex items-center">
+                    <RowAction label="Add row" onClick={addPkg}><Plus className="w-4 h-4" /></RowAction>
+                    <RowAction label="Same as Above" onClick={() => sameAsAbove(pkg.id)} disabled={idx === 0}><Copy className="w-4 h-4" /></RowAction>
+                    <RowAction label="All the Same" onClick={() => allTheSame(pkg.id)}><CopyPlus className="w-4 h-4" /></RowAction>
+                    {packages.length > 1 && <RowAction label="Remove" danger onClick={() => removePkg(pkg.id)}><Trash2 className="w-4 h-4" /></RowAction>}
                   </div>
                 </div>
                 <SavedPackagePicker items={savedPackages} onPick={sp => fillPackage(pkg.id, sp)} />
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="text-[11px] text-gray-400 block mb-0.5">L ({dimUnit})</label>
-                    <input type="number" value={pkg.length} onChange={e => updatePkg(pkg.id, 'length', e.target.value)} min="0.01" step="0.01" className={`${inp} text-center`} />
-                  </div>
-                  <div>
-                    <label className="text-[11px] text-gray-400 block mb-0.5">W ({dimUnit})</label>
-                    <input type="number" value={pkg.width} onChange={e => updatePkg(pkg.id, 'width', e.target.value)} min="0.01" step="0.01" className={`${inp} text-center`} />
-                  </div>
-                  <div>
-                    <label className="text-[11px] text-gray-400 block mb-0.5">H ({dimUnit})</label>
-                    <input type="number" value={pkg.height} onChange={e => updatePkg(pkg.id, 'height', e.target.value)} min="0.01" step="0.01" className={`${inp} text-center`} />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[11px] text-gray-400 block mb-0.5">Weight ({weightUnit})</label>
-                    <input type="number" value={pkg.weight} onChange={e => updatePkg(pkg.id, 'weight', e.target.value)} min="0.01" step="0.01" className={`${inp} text-center`} required={idx === 0} />
-                  </div>
-                  <div>
-                    <label className="text-[11px] text-gray-400 block mb-0.5">Vol. Weight ({weightUnit})</label>
-                    <div className={`${inp} text-center text-gray-500`}>{volWeight > 0 ? volWeight.toFixed(2) : '—'}</div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[11px] text-gray-400 block mb-0.5">Insurance Val ($)</label>
-                    <input type="number" value={pkg.insuranceAmount} onChange={e => updatePkg(pkg.id, 'insuranceAmount', e.target.value)} min="0" step="0.01" className={`${inp} text-center`} />
-                  </div>
-                  <div>
-                    <label className="text-[11px] text-gray-400 block mb-0.5">Special Handling</label>
-                    <select value={pkg.specialHandling ? 'yes' : 'no'} onChange={e => updatePkg(pkg.id, 'specialHandling', e.target.value === 'yes')} className={inp}>
-                      <option value="no">No</option>
-                      <option value="yes">Yes</option>
-                    </select>
-                  </div>
-                </div>
                 <div>
-                  <label className="text-[11px] text-gray-400 block mb-0.5">Description</label>
-                  <input type="text" value={pkg.description} onChange={e => updatePkg(pkg.id, 'description', e.target.value)} placeholder="Description" className={`${inp} w-full`} />
+                  <span className={`${colLbl} block mb-1`}>Dimensions L × W × H ({dimUnit})</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    <UnitInput prefix="L" aria-label={`Package ${n} length (${dimUnit})`} type="number" value={pkg.length} onChange={e => updatePkg(pkg.id, 'length', e.target.value)} min="0.01" step="0.01" />
+                    <UnitInput prefix="W" aria-label={`Package ${n} width (${dimUnit})`} type="number" value={pkg.width} onChange={e => updatePkg(pkg.id, 'width', e.target.value)} min="0.01" step="0.01" />
+                    <UnitInput prefix="H" aria-label={`Package ${n} height (${dimUnit})`} type="number" value={pkg.height} onChange={e => updatePkg(pkg.id, 'height', e.target.value)} min="0.01" step="0.01" />
+                  </div>
                 </div>
-              </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-3">
+                  <label className="block">
+                    <span className={`${colLbl} block mb-1`}>Weight ({weightUnit})</span>
+                    <UnitInput suffix={weightUnit} type="number" value={pkg.weight} onChange={e => updatePkg(pkg.id, 'weight', e.target.value)} min="0.01" step="0.01" required={idx === 0} />
+                  </label>
+                  <div>
+                    <span className={`${colLbl} block mb-1`}>Vol. Weight ({weightUnit})</span>
+                    <VolWeight value={volWeight} unit={weightUnit} />
+                  </div>
+                  <label className="block">
+                    <span className={`${colLbl} block mb-1`}>Insurance Value ($)</span>
+                    <UnitInput prefix="$" type="number" value={pkg.insuranceAmount} onChange={e => updatePkg(pkg.id, 'insuranceAmount', e.target.value)} min="0" step="0.01" />
+                  </label>
+                  <label className="block">
+                    <span className={`${colLbl} block mb-1`}>Special Handling</span>
+                    <HandlingSelect value={pkg.specialHandling} onChange={v => updatePkg(pkg.id, 'specialHandling', v)} />
+                  </label>
+                </div>
+                <label className="block">
+                  <span className={`${colLbl} block mb-1`}>Description</span>
+                  <input type="text" value={pkg.description} onChange={e => updatePkg(pkg.id, 'description', e.target.value)} placeholder="What's inside" className={box} />
+                </label>
+              </li>
               );
             })}
-          </div>
+          </ol>
         </div>
         )}
       </div>
