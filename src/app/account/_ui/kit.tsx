@@ -3,7 +3,7 @@
 // table or popup looks and behaves the same on all of them.
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, ChevronLeft, ChevronRight, Loader2, X, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, Loader2, SlidersHorizontal, X, type LucideIcon } from 'lucide-react';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -196,13 +196,23 @@ export function Table({ columns, minWidth, children }: { columns: Column[]; minW
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">{children}</tbody>
+        <tbody className="divide-y divide-slate-100 animate-fade-in motion-reduce:animate-none">{children}</tbody>
       </table>
     </div>
   );
 }
 
-export const Tr = ({ children }: { children: React.ReactNode }) => <tr className="hover:bg-slate-50/70 transition-colors">{children}</tr>;
+/** True when a click landed on a control of its own (or the person was selecting text), so a clickable row should not open. */
+export const clickedControl = (e: React.MouseEvent) =>
+  !!(e.target as HTMLElement).closest('a,button,input,select,textarea,label,[role="button"]') || !!window.getSelection()?.toString();
+
+/** A table row. With `onOpen`, a click anywhere on the row opens it (the row keeps its own link or button for keyboards). */
+export const Tr = ({ children, onOpen, selected }: { children: React.ReactNode; onOpen?: () => void; selected?: boolean }) => (
+  <tr onClick={onOpen ? e => { if (!clickedControl(e)) onOpen(); } : undefined}
+    className={cx('transition-colors', selected ? 'bg-sky-50' : 'hover:bg-slate-50', onOpen && 'cursor-pointer')}>
+    {children}
+  </tr>
+);
 
 export function Td({ right, strong, nowrap, className, children }: { right?: boolean; strong?: boolean; nowrap?: boolean; className?: string; children?: React.ReactNode }) {
   return (
@@ -213,17 +223,25 @@ export function Td({ right, strong, nowrap, className, children }: { right?: boo
 }
 
 /** The phone version of a table row: title, a few labelled facts, then the actions. */
-export function RowCard({ title, subtitle, badge, facts, actions }: {
+export function RowCard({ title, subtitle, badge, facts, actions, onOpen }: {
   title: React.ReactNode; subtitle?: React.ReactNode; badge?: React.ReactNode; facts?: [string, React.ReactNode][]; actions?: React.ReactNode;
+  /** Tapping the card (anywhere but its buttons) opens it. */
+  onOpen?: () => void;
 }) {
   return (
-    <li className="px-5 py-4">
+    <li onClick={onOpen ? e => { if (!clickedControl(e)) onOpen(); } : undefined}
+      className={cx('px-5 py-4 transition-colors', onOpen && 'cursor-pointer active:bg-slate-50')}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[15px] font-semibold text-slate-900 break-words">{title}</div>
           {subtitle && <div className="mt-0.5 text-sm text-slate-600 break-words">{subtitle}</div>}
         </div>
-        {badge && <div className="flex-shrink-0 pt-0.5">{badge}</div>}
+        {(badge || onOpen) && (
+          <div className="flex items-center gap-1 flex-shrink-0 pt-0.5">
+            {badge}
+            {onOpen && <ChevronRight className="w-4 h-4 text-slate-400 -mr-1" aria-hidden />}
+          </div>
+        )}
       </div>
       {facts && facts.length > 0 && (
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
@@ -239,7 +257,51 @@ export function RowCard({ title, subtitle, badge, facts, actions }: {
     </li>
   );
 }
-export const RowCards = ({ children }: { children: React.ReactNode }) => <ul className="md:hidden divide-y divide-slate-200">{children}</ul>;
+export const RowCards = ({ children }: { children: React.ReactNode }) => <ul className="md:hidden divide-y divide-slate-200 animate-fade-in motion-reduce:animate-none">{children}</ul>;
+
+/**
+ * Wraps a search form. On phones and tablets the form folds away behind one line (what is shown, how many filters are on)
+ * and closes itself again after a search; on wide screens it is always open. The form inside is unchanged.
+ */
+export function MobileFilters({ count = 0, summary, defaultOpen = false, children }: {
+  count?: number; summary?: React.ReactNode; defaultOpen?: boolean; children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  return (
+    <>
+      <div className={cx('lg:hidden flex items-center justify-between gap-3 px-5 sm:px-6 py-3', open && 'border-b border-slate-200')}>
+        <p className="min-w-0 text-sm text-slate-600">{summary ?? (count > 0 ? `${count} ${count === 1 ? 'filter' : 'filters'} on` : 'Showing everything')}</p>
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id}
+          className={cx('flex-shrink-0 inline-flex items-center gap-2 h-9 pl-3 pr-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-800 hover:bg-slate-50 transition-colors', FOCUS)}>
+          <SlidersHorizontal className="w-4 h-4" aria-hidden />
+          {open ? 'Hide' : 'Search'}
+          {count > 0 && <span className="min-w-[1.25rem] h-5 px-1.5 rounded-full bg-[#00529B] text-white text-xs font-semibold inline-flex items-center justify-center tabular-nums">{count}</span>}
+          <ChevronDown className={cx('w-4 h-4 text-slate-500 transition-transform motion-reduce:transition-none', open && 'rotate-180')} aria-hidden />
+        </button>
+      </div>
+      <div id={id} className={open ? '' : 'hidden lg:block'}
+        onSubmitCapture={() => { if (window.matchMedia('(max-width: 1023px)').matches) setOpen(false); }}>
+        {children}
+      </div>
+    </>
+  );
+}
+
+/** Copies `text` and shows a tick for a moment, so the person sees it worked. */
+export function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1800); } catch { /* the text stays visible to copy by hand */ }
+  };
+  return (
+    <button type="button" onClick={copy} title={done ? 'Copied' : label} aria-label={done ? 'Copied' : label}
+      className={cx('inline-flex items-center justify-center w-8 h-8 rounded-md transition-colors', done ? 'text-emerald-700 bg-emerald-50' : 'text-slate-500 hover:bg-slate-100 hover:text-[#00529B]', FOCUS)}>
+      {done ? <Check className="w-4 h-4" aria-hidden /> : <Copy className="w-4 h-4" aria-hidden />}
+      <span className="sr-only" aria-live="polite">{done ? 'Copied' : ''}</span>
+    </button>
+  );
+}
 
 /** Previous / next, plus up to seven page numbers when `numbered` (on phones the numbers give way to "Page 2 of 9"). */
 export function Pager({ page, pages, busy, numbered, onPage }: { page: number; pages: number; busy?: boolean; numbered?: boolean; onPage: (p: number) => void }) {

@@ -1,10 +1,11 @@
 'use client';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { invoiceApi, shipmentApi } from '@/lib/api';
 import { Download, FileDown, FileSpreadsheet, FileText, SearchX } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Alert, Button, EmptyState, Field, IconButton, LoadingRows, PageHeader, Pager, Panel, Pill, RowCard, RowCards, Select, Table, Td, Tr, inp, link } from '../_ui/kit';
+import { Alert, Button, EmptyState, Field, IconButton, inp, link, LoadingRows, MobileFilters, PageHeader, Pager, Panel, Pill, RowCard, RowCards, Select, Table, Td, Tr } from '../_ui/kit';
 
 // netParcel also offers Unpaid and Partially Paid. Every Pilot Courier booking is paid up front, so those two never
 // exist here: an invoice is Paid, or Cancelled when the booking was cancelled and refunded.
@@ -52,6 +53,7 @@ const saveCsv = (name: string, rows: Invoice[]) => {
 };
 
 export default function InvoicesPage() {
+  const router = useRouter();
   const [form, setForm] = useState<Filters>({ ...EMPTY_FILTERS });
   const [applied, setApplied] = useState<Filters>({ ...EMPTY_FILTERS });
   const [page, setPage] = useState(1);
@@ -151,6 +153,7 @@ export default function InvoicesPage() {
       </PageHeader>
 
       <Panel>
+        <MobileFilters count={[applied.dateFrom || applied.dateTo, applied.invoiceNumber.trim(), applied.status].filter(Boolean).length}>
         <form onSubmit={e => { e.preventDefault(); handleSearch(); }} className="px-5 sm:px-6 py-5 border-b border-slate-200">
           {errors.length > 0 && <Alert className="mb-4">{errors.map(e => <p key={e}>{e}</p>)}</Alert>}
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] items-end gap-4">
@@ -170,6 +173,7 @@ export default function InvoicesPage() {
             </div>
           </div>
         </form>
+        </MobileFilters>
 
         {summary && (
           <div className="border-b border-slate-200">
@@ -199,7 +203,7 @@ export default function InvoicesPage() {
           <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
             <RowCards>
               {invoices.map(i => (
-                <RowCard key={i._id} title={<Link href={`/account/invoices/${i._id}`} className={`${link} font-semibold`}>{i.invoiceNumber}</Link>} subtitle={fmtDate(i.invoicedAt)} badge={statusPill(i.status)}
+                <RowCard key={i._id} onOpen={() => router.push(`/account/invoices/${i._id}`)} title={<Link href={`/account/invoices/${i._id}`} className={`${link} font-semibold`}>{i.invoiceNumber}</Link>} subtitle={fmtDate(i.invoicedAt)} badge={statusPill(i.status)}
                   facts={[['Total', `${money(i.total)} ${i.currency}`], ['Balance', money(i.balance)]]}
                   actions={<>
                     <Button icon={FileDown} onClick={() => handleDownload(i)}>PDF</Button>
@@ -210,7 +214,7 @@ export default function InvoicesPage() {
             <div className="hidden md:block">
               <Table minWidth={860} columns={['Invoice #', 'Invoiced', 'Due', 'Status', 'Currency', { label: 'Total', right: true }, { label: 'Balance', right: true }, { label: 'Download', right: true }]}>
                 {invoices.map(i => (
-                  <Tr key={i._id}>
+                  <Tr key={i._id} onOpen={() => router.push(`/account/invoices/${i._id}`)}>
                     <Td nowrap><Link href={`/account/invoices/${i._id}`} className={link}>{i.invoiceNumber}</Link></Td>
                     <Td nowrap className="tabular-nums">{fmtDate(i.invoicedAt)}</Td>
                     <Td nowrap className="tabular-nums">{fmtDate(i.dueDate)}</Td>

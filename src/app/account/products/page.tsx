@@ -5,7 +5,7 @@ import { Pencil, Plus, SearchX, Tag, Trash2, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { normalizeHsCode } from '@/lib/hs-code';
 import { COUNTRY_CHOICES, countryCode, countryName, ConfirmDeleteModal, ImportCsvModal } from '../_saved-items/ui';
-import { Button, EmptyState, Field, IconButton, LoadingRows, Modal, PageHeader, Panel, RowCard, RowCards, Table, Td, Tr, inp } from '../_ui/kit';
+import { Button, EmptyState, Field, IconButton, inp, LoadingRows, MobileFilters, Modal, PageHeader, Panel, RowCard, RowCards, Table, Td, Tr } from '../_ui/kit';
 import { SearchSelect } from '../_ui/SearchSelect';
 
 const EMPTY = { productName: '', productCode: '', description: '', harmonizedCode: '', unitPrice: '0', originCountry: 'CA' };
@@ -90,6 +90,7 @@ export default function ProductsPage() {
       </PageHeader>
 
       <Panel>
+        <MobileFilters count={Object.values(applied).filter(v => v.trim()).length}>
         <form onSubmit={e => { e.preventDefault(); setApplied({ ...search }); }} className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end gap-4 px-5 sm:px-6 py-5 border-b border-slate-200">
           <Field label="Product name">{a => <input className={inp} value={search.name} onChange={e => setSearch(p => ({ ...p, name: e.target.value }))} {...a} />}</Field>
           <Field label="Product code">{a => <input className={inp} value={search.code} onChange={e => setSearch(p => ({ ...p, code: e.target.value }))} {...a} />}</Field>
@@ -100,6 +101,7 @@ export default function ProductsPage() {
             <Button variant="ghost" onClick={reset}>Reset</Button>
           </div>
         </form>
+        </MobileFilters>
 
         {loading ? <LoadingRows /> : products.length === 0 ? (
           <EmptyState icon={Tag} title="No saved products yet" action={<Button icon={Plus} onClick={openAdd}>Add product</Button>}>
@@ -112,7 +114,7 @@ export default function ProductsPage() {
             <p className="px-5 sm:px-6 py-3 text-sm text-slate-600 border-b border-slate-200"><span className="font-semibold text-slate-900">{filtered.length}</span>{filtered.length !== products.length && ` of ${products.length}`} {products.length === 1 ? 'product' : 'products'}</p>
             <RowCards>
               {filtered.map((p: any) => (
-                <RowCard key={p._id} title={p.productName} subtitle={p.description} facts={[['Code', p.productCode], ['Unit price', money(p.unitPrice)], ['HS code', p.harmonizedCode], ['Origin', countryName(p.originCountry)]]}
+                <RowCard key={p._id} onOpen={() => openEdit(p)} title={p.productName} subtitle={p.description} facts={[['Code', p.productCode], ['Unit price', money(p.unitPrice)], ['HS code', p.harmonizedCode], ['Origin', countryName(p.originCountry)]]}
                   actions={<>
                     <Button icon={Pencil} onClick={() => openEdit(p)}>Edit</Button>
                     <Button icon={Trash2} onClick={() => setConfirmId(p._id)}>Delete</Button>
@@ -122,7 +124,7 @@ export default function ProductsPage() {
             <div className="hidden md:block">
               <Table minWidth={860} columns={['Product', 'Code', 'Description', 'HS code', 'Origin', { label: 'Unit price', right: true }, { label: 'Actions', hidden: true }]}>
                 {filtered.map((p: any) => (
-                  <Tr key={p._id}>
+                  <Tr key={p._id} onOpen={() => openEdit(p)}>
                     <Td strong>{p.productName}</Td>
                     <Td nowrap>{p.productCode}</Td>
                     <Td>{p.description}</Td>

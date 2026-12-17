@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { paymentApi } from '@/lib/api';
 import { ChevronLeft, Receipt } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Button, EmptyState, Field, LoadingRows, PageHeader, Pager, Panel, RowCard, RowCards, Select, Table, Td, Tr, inp, link } from '../../_ui/kit';
+import { Button, EmptyState, Field, inp, link, LoadingRows, MobileFilters, PageHeader, Pager, Panel, RowCard, RowCards, Select, Table, Td, Tr } from '../../_ui/kit';
 import { PaymentStatus, cardText, expText, methodName, txAmount, txDate, type Tx } from '../_lib';
 
 const PER_PAGE = ['20', '30', '40', '50', 'ALL'];
@@ -55,6 +55,7 @@ export default function PaymentHistoryPage() {
       <PageHeader title="Payment history" description="Card and PayPal charges for your shipments and invoices. The list starts with the last 15 days." />
 
       <Panel>
+        <MobileFilters count={[chargeFor !== 'all', q.trim()].filter(Boolean).length} summary={<>Showing <span className="font-medium text-slate-900">{from ? txDate(`${from}T12:00:00`) : 'any date'} to {to ? txDate(`${to}T12:00:00`) : 'today'}</span></>}>
         <form onSubmit={e => { e.preventDefault(); run(1); }} className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] items-end gap-4 px-5 sm:px-6 py-5 border-b border-slate-200">
           <Field label="From date">{a => <input type="date" className={inp} value={from} onChange={e => setFrom(e.target.value)} {...a} />}</Field>
           <Field label="To date">{a => <input type="date" className={inp} value={to} onChange={e => setTo(e.target.value)} {...a} />}</Field>
@@ -78,6 +79,7 @@ export default function PaymentHistoryPage() {
             <Button variant="ghost" onClick={reset}>Reset</Button>
           </div>
         </form>
+        </MobileFilters>
 
         {!searched ? (loading ? <LoadingRows /> : <p className="px-6 py-8 text-sm text-slate-600">Your payments could not be loaded. Press Search to try again.</p>) : rows.length === 0 ? (
           <EmptyState icon={Receipt} title="No payments found">Try an earlier start date, or clear the shipment or invoice number.</EmptyState>

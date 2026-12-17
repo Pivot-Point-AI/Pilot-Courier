@@ -7,7 +7,7 @@ import CarrierLogo from '@/components/CarrierLogo';
 import { ArrowRight, Check, ChevronDown, CreditCard, Download, Link2, Loader2, Package, Printer, RefreshCw, RotateCcw, Search, SlidersHorizontal, Truck, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { torontoDate } from '@/lib/dates';
-import { Button, Checkbox, EmptyState, Field, IconButton, LoadingRows, PageHeader, Pager, Panel, Select, btn, inp, link } from '../_ui/kit';
+import { btn, Button, Checkbox, clickedControl, EmptyState, Field, IconButton, inp, link, LoadingRows, PageHeader, Pager, Panel, Select } from '../_ui/kit';
 import { CancelShipmentModal, STATUS_LABEL, StatusPill, cancellable, effectiveStatus, hasLabel } from './_status';
 
 // netParcel's status list. Each entry may cover several of our internal statuses (comma list, handled by the API).
@@ -530,7 +530,8 @@ export default function HistoryTrackingPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {shipments.map((s: any) => (
-                    <tr key={s._id} className={`transition-colors ${selected.has(s._id) ? 'bg-sky-50/70' : 'hover:bg-slate-50/70'}`}>
+                    <tr key={s._id} onClick={e => { if (!clickedControl(e)) router.push(`/account/shipments/${s._id}`); }}
+                      className={`cursor-pointer transition-colors ${selected.has(s._id) ? 'bg-sky-50' : 'hover:bg-slate-50'}`}>
                       <td className="pl-6 pr-1 py-3.5 align-top">
                         <input type="checkbox" checked={selected.has(s._id)} onChange={() => toggleSelect(s._id)} aria-label={`Select ${s.shipmentNumber}`} className={box} />
                       </td>

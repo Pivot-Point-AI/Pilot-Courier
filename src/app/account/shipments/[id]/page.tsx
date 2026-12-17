@@ -6,7 +6,7 @@ import { shipmentApi } from '@/lib/api';
 import CarrierLogo from '@/components/CarrierLogo';
 import { ChevronLeft, FileText, Package, Printer, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Alert, Button, EmptyState, LoadingRows, Panel, Table, Td, Tr, link } from '../../_ui/kit';
+import { Alert, Button, CopyButton, EmptyState, LoadingRows, Panel, Table, Td, Tr, link } from '../../_ui/kit';
 import { CancelShipmentModal, STATUS_LABEL as LABELS, StatusPill, cancellable, effectiveStatus, hasLabel } from '../_status';
 
 const STATUS_LABEL: Record<string, string> = { ...LABELS, label_pending: 'Paid' };
@@ -195,7 +195,7 @@ export default function ShipmentDetailPage() {
                 <CarrierLogo carrier={rate.carrierName || ''} service={rate.serviceName || ''} className="w-20 h-10 mt-1" />
               </Field>
               <Field label="Carrier tracking #" className="col-span-2 lg:col-span-1">
-                {s.trackingNumber && <Link href={`/track?number=${encodeURIComponent(s.trackingNumber)}`} className={`break-all tabular-nums ${link}`}>{s.trackingNumber}</Link>}
+                {s.trackingNumber && <span className="inline-flex items-center gap-1"><Link href={`/track?number=${encodeURIComponent(s.trackingNumber)}`} className={`break-all tabular-nums ${link}`}>{s.trackingNumber}</Link><CopyButton text={s.trackingNumber} label="Copy tracking number" /></span>}
               </Field>
               <Field label="Shipment date">{s.createdAt ? fmtDate(s.createdAt) : ''}</Field>
               <Field label="Pickup">{pickup?.method === 'schedule_pickup' ? `Scheduled${pickup.pickupDate ? ` ${pickup.pickupDate}` : ''}` : pickup?.method === 'drop_off' ? 'Drop-off at carrier' : ''}</Field>

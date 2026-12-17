@@ -100,7 +100,7 @@ export default function PackagesPage() {
           <>
             <RowCards>
               {packages.map((p: any) => (
-                <RowCard key={p._id} title={p.name} subtitle={p.description} badge={p.specialHandling ? <Pill tone="orange">Special handling</Pill> : undefined}
+                <RowCard key={p._id} onOpen={() => openEdit(p)} title={p.name} subtitle={p.description} badge={p.specialHandling ? <Pill tone="orange">Special handling</Pill> : undefined}
                   facts={[['Size (L × W × H)', size(p)], ['Weight', `${p.weight} ${p.weightUnit || ''}`]]}
                   actions={<>
                     <Button icon={Pencil} onClick={() => openEdit(p)}>Edit</Button>
@@ -111,7 +111,7 @@ export default function PackagesPage() {
             <div className="hidden md:block">
               <Table columns={['Name', 'Description', 'Size (L × W × H)', 'Weight', 'Special handling', { label: 'Actions', hidden: true }]}>
                 {packages.map((p: any) => (
-                  <Tr key={p._id}>
+                  <Tr key={p._id} onOpen={() => openEdit(p)}>
                     <Td strong>{p.name}</Td>
                     <Td>{p.description}</Td>
                     <Td nowrap className="tabular-nums">{size(p)}</Td>

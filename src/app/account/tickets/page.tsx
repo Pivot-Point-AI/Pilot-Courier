@@ -6,7 +6,7 @@ import { saveBlob, attachmentFilename, formatBytes } from '@/lib/save-blob';
 import { LifeBuoy, Paperclip, Plus, SearchX } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { fileInput as fileInputCls } from '../_saved-items/ui';
-import { Alert, Button, EmptyState, Field, LoadingRows, Modal, PageHeader, Panel, Pill, RowCard, RowCards, Select, Table, Td, Tr, inp, link } from '../_ui/kit';
+import { Alert, Button, EmptyState, Field, inp, link, LoadingRows, MobileFilters, Modal, PageHeader, Panel, Pill, RowCard, RowCards, Select, Table, Td, Tr } from '../_ui/kit';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
@@ -125,6 +125,7 @@ export default function TicketsPage() {
       </PageHeader>
 
       <Panel>
+        <MobileFilters defaultOpen count={(Object.keys(EMPTY_FILTERS) as (keyof typeof EMPTY_FILTERS)[]).filter(k => sf[k] !== EMPTY_FILTERS[k]).length}>
         <form onSubmit={e => { e.preventDefault(); runSearch(); }} className="px-5 sm:px-6 py-5 border-b border-slate-200">
           {filterError && <Alert className="mb-4">{filterError}</Alert>}
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] items-end gap-4">
@@ -144,6 +145,7 @@ export default function TicketsPage() {
             </div>
           </div>
         </form>
+        </MobileFilters>
 
         {/* Nothing is listed until Search is pressed, like netParcel. */}
         {loading && !searched ? <LoadingRows rows={4} /> : !searched ? (
@@ -154,14 +156,14 @@ export default function TicketsPage() {
           <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
             <RowCards>
               {tickets.map((t: any) => (
-                <RowCard key={t._id} title={t.subject} subtitle={`Ticket ${t.ticketNumber}, ${fmt(t.createdAt)}`} badge={status(t)} facts={[['Type', t.type], ['Order #', t.orderNumber]]}
+                <RowCard key={t._id} onOpen={() => setViewing(t)} title={t.subject} subtitle={`Ticket ${t.ticketNumber}, ${fmt(t.createdAt)}`} badge={status(t)} facts={[['Type', t.type], ['Order #', t.orderNumber]]}
                   actions={<Button onClick={() => setViewing(t)}>View ticket</Button>} />
               ))}
             </RowCards>
             <div className="hidden md:block">
               <Table columns={['Ticket #', 'Subject', 'Type', 'Order #', 'Opened', 'Status']}>
                 {tickets.map((t: any) => (
-                  <Tr key={t._id}>
+                  <Tr key={t._id} onOpen={() => setViewing(t)}>
                     <Td nowrap className="tabular-nums">{t.ticketNumber}</Td>
                     <Td><button type="button" onClick={() => setViewing(t)} className={`text-left ${link}`}>{t.subject}</button></Td>
                     <Td nowrap>{t.type}</Td>

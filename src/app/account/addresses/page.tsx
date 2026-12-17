@@ -5,7 +5,7 @@ import { authApi } from '@/lib/api';
 import { BookUser, Eye, Pencil, Plus, SearchX, Trash2, Upload } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { COUNTRY_CHOICES, countryCode, countryName, useProvinces, ConfirmDeleteModal, ImportCsvModal } from '../_saved-items/ui';
-import { Button, Checkbox, EmptyState, Field, FormSection, IconButton, LoadingRows, Modal, PageHeader, Panel, Pill, RowCard, RowCards, Table, Td, Tr, inp, link } from '../_ui/kit';
+import { Button, Checkbox, EmptyState, Field, FormSection, IconButton, inp, link, LoadingRows, MobileFilters, Modal, PageHeader, Panel, Pill, RowCard, RowCards, Table, Td, Tr } from '../_ui/kit';
 import { SearchSelect } from '../_ui/SearchSelect';
 
 const EMPTY = {
@@ -123,6 +123,7 @@ export default function AddressBookPage() {
       </PageHeader>
 
       <Panel>
+        <MobileFilters count={Object.values(applied).filter(v => v.trim()).length}>
         <form onSubmit={e => { e.preventDefault(); setApplied({ ...search }); }} className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end gap-4 px-5 sm:px-6 py-5 border-b border-slate-200">
           <Field label="Company">{a => <input className={inp} value={search.company} onChange={e => setSearch(p => ({ ...p, company: e.target.value }))} {...a} />}</Field>
           <Field label="Contact name">{a => <input className={inp} value={search.name} onChange={e => setSearch(p => ({ ...p, name: e.target.value }))} {...a} />}</Field>
@@ -133,6 +134,7 @@ export default function AddressBookPage() {
             <Button variant="ghost" onClick={reset}>Reset</Button>
           </div>
         </form>
+        </MobileFilters>
 
         {!user ? <LoadingRows /> : addresses.length === 0 ? (
           <EmptyState icon={BookUser} title="Your address book is empty" action={<Button icon={Plus} onClick={openAdd}>Add contact</Button>}>
@@ -145,7 +147,7 @@ export default function AddressBookPage() {
             <p className="px-5 sm:px-6 py-3 text-sm text-slate-600 border-b border-slate-200"><span className="font-semibold text-slate-900">{filtered.length}</span>{filtered.length !== addresses.length && ` of ${addresses.length}`} {addresses.length === 1 ? 'contact' : 'contacts'}</p>
             <RowCards>
               {filtered.map((a: any) => (
-                <RowCard key={a._id} title={<button type="button" onClick={() => openRow(a, 'view')} className={`text-left ${link} font-semibold`}>{a.company || a.name}</button>}
+                <RowCard key={a._id} onOpen={() => openRow(a, 'view')} title={<button type="button" onClick={() => openRow(a, 'view')} className={`text-left ${link} font-semibold`}>{a.company || a.name}</button>}
                   subtitle={a.company ? a.name : undefined} badge={hasDefault(a) ? defaults(a) : undefined}
                   facts={[['City', [a.city, a.province].filter(Boolean).join(', ')], ['Phone', a.phone]]}
                   actions={<>
@@ -158,7 +160,7 @@ export default function AddressBookPage() {
             <div className="hidden md:block">
               <Table minWidth={860} columns={['Company', 'Contact', 'City', 'Email', 'Phone', { label: 'Actions', hidden: true }]}>
                 {filtered.map((a: any) => (
-                  <Tr key={a._id}>
+                  <Tr key={a._id} onOpen={() => openRow(a, 'view')}>
                     <Td>
                       <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <button type="button" onClick={() => openRow(a, 'view')} className={`text-left ${link}`}>{a.company || a.name}</button>
