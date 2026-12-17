@@ -131,18 +131,11 @@ export default function PanelShell({ children }: { children: React.ReactNode }) 
   const { user, ready, signedIn, forbidden } = useAuth();
   const router = useRouter();
   useEffect(() => { if (ready && !signedIn) router.replace(LOGIN_PATH); }, [ready, signedIn, router]);
+  // A customer who opens /admin is sent to the home page instead of being shown a dead end.
+  useEffect(() => { if (forbidden) router.replace('/'); }, [forbidden, router]);
 
   if (forbidden) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="card max-w-sm w-full p-6 text-center">
-          <ShieldCheck className="w-8 h-8 text-slate-400 mx-auto mb-3" aria-hidden />
-          <h1 className="text-base font-bold text-slate-900">Staff only</h1>
-          <p className="text-sm text-slate-500 mt-1 mb-4">This area is for Pilot Courier staff. Your account does not have access.</p>
-          <Link href="/" className="btn btn-outline">Back to the site</Link>
-        </div>
-      </div>
-    );
+    return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-brand-orange" /></div>;
   }
   if (!ready || !user) {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-brand-orange" /></div>;
