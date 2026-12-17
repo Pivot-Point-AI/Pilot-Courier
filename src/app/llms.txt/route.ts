@@ -17,6 +17,7 @@ Prices on the site are in Canadian dollars. Quotes are live and change by route,
 - [Get a shipping quote](${SITE_URL}/quote): compare live carrier rates for a parcel or envelope, no account needed
 - [Book a shipment](${SITE_URL}/booking): choose a rate, pay online and print the label
 - [Track a shipment](${SITE_URL}/track): follow a parcel with its tracking number
+- [Services](${SITE_URL}/services): documents, parcels, domestic and international shipping, pickup, tracking, same-day and rush, air cargo and sea freight, customs clearance
 - [How it works](${SITE_URL}/how-it-works): the three steps from quote to delivery
 - [FAQ](${SITE_URL}/faq): answers on pricing, pickup, payment, cancellations, claims and customs
 - [About Pilot Courier](${SITE_URL}/about): who we are and how the company started

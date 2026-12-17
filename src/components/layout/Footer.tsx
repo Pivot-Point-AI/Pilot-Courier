@@ -22,6 +22,7 @@ const footerLinks = {
     { href: '/contact', label: 'Contact Us' },
   ],
   services: [
+    { href: '/services', label: 'Our Services' },
     { href: '/quote', label: 'Get an Instant Quote' },
     { href: '/booking', label: 'Rate & Ship' },
     { href: '/track', label: 'Track Shipment' },

@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/seo';
 // left out (a sitemap URL that says noindex sends search engines a contradiction). No `lastModified`:
 // stamping every URL with "now" teaches crawlers to ignore the field, so it is omitted until a real
 // per-page date exists.
-const PATHS = ['', '/quote', '/how-it-works', '/faq', '/track', '/booking', '/about', '/contact'];
+const PATHS = ['', '/quote', '/services', '/how-it-works', '/faq', '/track', '/booking', '/about', '/contact'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PATHS.map((path) => ({ url: `${SITE_URL}${path}` }));

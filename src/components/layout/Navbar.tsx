@@ -183,6 +183,7 @@ function PublicNavbar() {
     { href: '/', label: 'Home' },
     { href: '/booking', label: 'Start Shipping' },
     { href: '/about', label: 'About Us' },
+    { href: '/services', label: 'Services' },
     { href: '/how-it-works', label: 'How It Works' },
     { href: '/track', label: 'Track' },
     { href: '/contact', label: 'Contact' },

@@ -71,7 +71,7 @@ function BottomNav() {
     { href: '/', label: 'Home', icon: Home, active: true },
     { href: '/quote', label: 'Get Quote', icon: Calculator },
     { href: '/track', label: 'Track', icon: MapPin },
-    { href: '/how-it-works', label: 'Services', icon: Package },
+    { href: '/services', label: 'Services', icon: Package },
   ];
 
   const moreLinks = [
