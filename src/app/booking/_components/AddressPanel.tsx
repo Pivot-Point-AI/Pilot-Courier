@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { isPostalLookupReady } from '@/lib/postal';
 import type { Address } from '@/lib/api';
+import { useAppliedSettings } from '@/lib/user-settings';
 import { API_URL } from '../_lib/constants';
 import { fetchProvinces } from '../_lib/geo';
 import { CountrySelect } from './CountrySelect';
@@ -23,6 +24,9 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
   const [provinces, setProvinces] = useState<{ label: string; value: string }[]>([]);
   const [postalChoices, setPostalChoices] = useState<string[]>([]);
   const [postalLoading, setPostalLoading] = useState(false);
+  // Settings > Address Validation off: skip only the soft helpers (postal lookup that fills city/province, and its hints).
+  // Postal-format checks, the PO Box block and every server-side rule are elsewhere and stay on.
+  const softChecks = useAppliedSettings()?.addressValidation !== false;
 
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +41,7 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
     const postal = address.postalCode?.trim();
     const country = address.country?.trim();
     // Require a complete Canadian code before allowing an approximate FSA fallback.
-    if (!country || !postal || !isPostalLookupReady(country, postal)) return;
+    if (!softChecks || !country || !postal || !isPostalLookupReady(country, postal)) return;
     let cancelled = false;
     const t = setTimeout(async () => {
       setPostalLoading(true);
@@ -52,7 +56,7 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
       if (!cancelled) setPostalLoading(false);
     }, 600);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [address.postalCode, address.country]);
+  }, [address.postalCode, address.country, softChecks]);
 
   return (
     <div className="flex-1 min-w-0 border border-gray-200 rounded-lg overflow-hidden">
@@ -61,7 +65,7 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
         {title}
       </div>
       <div className="p-4 space-y-2.5">
-        <p className="text-xs text-gray-500">Postal lookup may suggest a nearby area. Please confirm the city and province.</p>
+        {softChecks && <p className="text-xs text-gray-500">Postal lookup may suggest a nearby area. Please confirm the city and province.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {typeLabel && (
             <div className="flex items-center gap-2">

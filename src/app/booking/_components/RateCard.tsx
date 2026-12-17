@@ -1,8 +1,12 @@
 import { formatDeliveryDate, formatTransit, showableDeliveryDate } from '@/lib/rate-display';
 import CarrierLogo from '@/components/CarrierLogo';
 import type { Rate } from '@/lib/api';
+import { useAppliedSettings } from '@/lib/user-settings';
+import { retailPriceToShow } from '@/lib/rate-display';
 
 export function RateCard({ rate, selected, onSelect }: { rate: Rate; selected: boolean; onSelect: () => void }) {
+  const showRetail = useAppliedSettings()?.showRetailPrices === true;
+  const retail = showRetail ? retailPriceToShow(rate) : null;
   return (
     <label className={`flex flex-wrap sm:flex-nowrap items-center gap-4 p-4 rounded-lg border-2 cursor-pointer transition-all ${selected ? 'border-brand-orange bg-orange-50' : 'border-gray-200 hover:border-gray-300 bg-white'}`}>
       <input type="radio" checked={selected} onChange={onSelect} className="sr-only" />
@@ -16,7 +20,10 @@ export function RateCard({ rate, selected, onSelect }: { rate: Rate; selected: b
           {rate.isCheapest && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Best Value · Cheapest{rate.currency ? ` in ${rate.currency}` : ''}</span>}
           {rate.isFastest && <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Fastest</span>}
         </div>
-        <p className="font-bold text-lg text-brand-navy">${rate.totalCharge.toFixed(2)} <span className="text-xs font-normal text-gray-400">{rate.currency}</span></p>
+        <div className="text-right">
+          <p className="font-bold text-lg text-brand-navy">${rate.totalCharge.toFixed(2)} <span className="text-xs font-normal text-gray-400">{rate.currency}</span></p>
+          {retail !== null && <p className="text-xs text-gray-400 line-through">Retail ${retail.toFixed(2)}</p>}
+        </div>
         <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 ${selected ? 'border-brand-orange bg-brand-orange' : 'border-gray-300'}`}>
           {selected && <div className="w-2.5 h-2.5 bg-white rounded-full m-auto mt-0.5" />}
         </div>

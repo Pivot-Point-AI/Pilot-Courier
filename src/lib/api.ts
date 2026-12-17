@@ -52,17 +52,27 @@ export const authApi = {
   // Addresses
   addAddress: (data: any) => api.post('/auth/addresses', data),
   deleteAddress: (addressId: string) => api.delete(`/auth/addresses/${addressId}`),
+  updateAddress: (addressId: string, data: any) => api.put(`/auth/addresses/${addressId}`, data),
+  importAddresses: (csv: string, erase: boolean) => api.post('/auth/addresses/import', { csv, erase }),
   // Packages
   getPackages: () => api.get('/auth/packages'),
   addPackage: (data: any) => api.post('/auth/packages', data),
   deletePackage: (packageId: string) => api.delete(`/auth/packages/${packageId}`),
+  updatePackage: (packageId: string, data: any) => api.put(`/auth/packages/${packageId}`, data),
   // Products
   getProducts: () => api.get('/auth/products'),
   addProduct: (data: any) => api.post('/auth/products', data),
   deleteProduct: (productId: string) => api.delete(`/auth/products/${productId}`),
+  updateProduct: (productId: string, data: any) => api.put(`/auth/products/${productId}`, data),
+  importProducts: (csv: string, erase: boolean) => api.post('/auth/products/import', { csv, erase }),
   // Tickets
-  getTickets: () => api.get('/auth/tickets'),
+  getTickets: (params?: { dateFrom?: string; dateTo?: string; ticketNumber?: string; orderNumber?: string; type?: string; status?: string; tzOffset?: number }) =>
+    api.get('/auth/tickets', { params }),
   createTicket: (data: any) => api.post('/auth/tickets', data),
+  // Stores (connection requests)
+  getStores: () => api.get('/auth/stores'),
+  addStore: (data: { platform: string; storeName: string; storeUrl: string }) => api.post('/auth/stores', data),
+  deleteStore: (storeId: string) => api.delete(`/auth/stores/${storeId}`),
   // Saved Quotes
   getSavedQuotes: (params?: { page?: number; limit?: number }) => api.get('/auth/quotes', { params }),
   deleteSavedQuote: (quoteId: string) => api.delete(`/auth/quotes/${quoteId}`),
@@ -94,14 +104,22 @@ export const shipmentApi = {
   downloadDocuments: (id: string) => api.get<{ success: boolean; documents: { name: string; document: string }[] }>(`/shipments/${id}/documents`),
   track: (trackingNumber: string) => api.get(`/shipments/track/${encodeURIComponent(trackingNumber)}`),
   cancel: (id: string, reason: string) => api.post(`/shipments/${id}/cancel`, { reason }),
-  getMyShipments: (params?: { page?: number; limit?: number; status?: string; excludeStatus?: string; sortBy?: string; search?: string; dateFrom?: string; dateTo?: string }) =>
+  getMyShipments: (params?: { page?: number; limit?: number; status?: string; excludeStatus?: string; sortBy?: string; sortDir?: 'asc' | 'desc'; search?: string; tracking?: string; reference?: string; shipFromTo?: string; carrier?: string; service?: string; orderFrom?: string; orderTo?: string; dateFrom?: string; dateTo?: string }) =>
     api.get('/shipments/my', { params }),
   downloadInvoice: (id: string) => api.get(`/shipments/${id}/invoice`),
   downloadLabel: (id: string) => api.get(`/shipments/${id}/label`),
 };
 
+// ── Invoices ──────────────────────────────────────────────────────────────────
+export const invoiceApi = {
+  list: (params?: { dateFrom?: string; dateTo?: string; invoiceNumber?: string; status?: string; page?: number; limit?: number; tzOffset?: number }) =>
+    api.get('/invoices', { params }),
+  get: (id: string) => api.get(`/invoices/${id}`),
+};
+
 // ── Payments ──────────────────────────────────────────────────────────────────
 export const paymentApi = {
+  history: (params?: Record<string, any>) => api.get('/payments/history', { params }),
   createStripeIntent: (shipmentId: string, guestToken?: string) => api.post('/payments/stripe/intent', { shipmentId }, guestHeaders(guestToken)),
   createPayPalOrder: (shipmentId: string, guestToken?: string) => api.post('/payments/paypal/order', { shipmentId }, guestHeaders(guestToken)),
   capturePayPalOrder: (orderId: string, shipmentId: string, guestToken?: string) =>

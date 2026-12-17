@@ -12,6 +12,8 @@ import { inp, lbl, req } from './styles';
 import { AddressPanel } from './AddressPanel';
 import { CountrySelect } from './CountrySelect';
 import { Dropdown, type DropdownOption } from './Dropdown';
+import { SavedPackagePicker, SavedProductPicker } from './SavedPickers';
+import { useSavedPackages, useSavedProducts, packageFill, type SavedPackage, type SavedProduct } from '@/lib/saved-library';
 
 // Package Details header row
 const hdrLbl = 'text-xs font-medium text-gray-500 whitespace-nowrap';
@@ -96,6 +98,25 @@ export function ShipmentDetailsStep(props: {
   const [s232Draft, setS232Draft] = useState({ smelt: '', percent: '0' });
   const [s232Error, setS232Error] = useState(false);
   const s232AutoShown = useRef<Set<string>>(new Set());
+
+  // Saved packages / products (signed-in only; both lists are empty for guests, so the pickers render nothing).
+  // Choosing one only fills the row, in the form's current units; every field stays editable.
+  const savedPackages = useSavedPackages();
+  const savedProducts = useSavedProducts();
+  const fillPackage = (id: string, sp: SavedPackage) => {
+    const v = packageFill(sp, dimUnit, weightUnit);
+    (['length', 'width', 'height', 'weight', 'description', 'specialHandling'] as const).forEach(f => updatePkg(id, f, v[f]));
+  };
+  const fillProduct = (p: ProductRow, sp: SavedProduct) => {
+    updateProduct(p.id, 'description', sp.description || sp.productName || '');
+    if (sp.harmonizedCode) {
+      // A code typed in by hand replaces any "closest item" match; the usual HS-code checks still run at Get Quote / booking.
+      updateProduct(p.id, 'catalogueId', '');
+      updateProduct(p.id, 'hsCode', sp.harmonizedCode);
+    }
+    if (sp.unitPrice !== undefined && sp.unitPrice !== null) updateProduct(p.id, 'unitPrice', String(sp.unitPrice));
+    if (sp.originCountry) updateProductMadeIn(p, sp.originCountry);
+  };
 
   const isS232Required = (p: ProductRow) => recipient.country === 'US' && isSection232Restricted(p.hsCode);
 
@@ -224,7 +245,8 @@ export function ShipmentDetailsStep(props: {
             {packages.map((pkg, idx) => {
               const volWeight = volumetricWeight(pkg.length, pkg.width, pkg.height, dimUnit);
               return (
-              <div key={pkg.id} className={`grid ${pkgGrid} items-center`}>
+              <div key={pkg.id}>
+              <div className={`grid ${pkgGrid} items-center`}>
                 <span className="text-xs text-gray-400 font-mono">{String(idx + 1).padStart(2, '0')}.</span>
                 <input type="number" value={pkg.length} onChange={e => updatePkg(pkg.id, 'length', e.target.value)} placeholder="L" min="0.01" step="0.01" className={`${inp} text-center`} />
                 <input type="number" value={pkg.width} onChange={e => updatePkg(pkg.id, 'width', e.target.value)} placeholder="W" min="0.01" step="0.01" className={`${inp} text-center`} />
@@ -253,6 +275,8 @@ export function ShipmentDetailsStep(props: {
                     </button>
                   )}
                 </div>
+              </div>
+              <SavedPackagePicker items={savedPackages} onPick={sp => fillPackage(pkg.id, sp)} className="mt-1 pl-8" />
               </div>
               );
             })}
@@ -283,6 +307,7 @@ export function ShipmentDetailsStep(props: {
                     )}
                   </div>
                 </div>
+                <SavedPackagePicker items={savedPackages} onPick={sp => fillPackage(pkg.id, sp)} />
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="text-[11px] text-gray-400 block mb-0.5">L ({dimUnit})</label>
@@ -368,7 +393,8 @@ export function ShipmentDetailsStep(props: {
 
             <div className="hidden md:block space-y-2">
               {products.map((p, idx) => (
-                <div key={p.id} className={`grid ${productGrid} items-center rounded-md px-1 py-1 hover:bg-gray-50/80 transition-colors`}>
+                <div key={p.id} className="rounded-md px-1 py-1 hover:bg-gray-50/80 transition-colors">
+                <div className={`grid ${productGrid} items-center`}>
                   <span className="text-xs text-gray-400 font-mono">{String(idx + 1).padStart(2, '0')}.</span>
                   <input type="number" value={p.quantity} onChange={e => updateProduct(p.id, 'quantity', e.target.value)} min="1" step="1" aria-invalid={!!productErrors?.[p.id]?.quantity} className={`${inp} text-center ${productErrors?.[p.id]?.quantity ? 'border-red-500 ring-1 ring-red-300' : ''}`} />
                   <input type="text" value={p.description} onChange={e => updateProduct(p.id, 'description', e.target.value)} placeholder="Description" className={inp} />
@@ -406,6 +432,8 @@ export function ShipmentDetailsStep(props: {
                     )}
                   </div>
                 </div>
+                <SavedProductPicker items={savedProducts} onPick={sp => fillProduct(p, sp)} className="mt-1 pl-8" />
+                </div>
               ))}
             </div>
 
@@ -428,6 +456,7 @@ export function ShipmentDetailsStep(props: {
                       )}
                     </div>
                   </div>
+                  <SavedProductPicker items={savedProducts} onPick={sp => fillProduct(p, sp)} />
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="text-[11px] text-gray-400 block mb-0.5">Quantity{req}</label>
@@ -578,7 +607,7 @@ export function ShipmentDetailsStep(props: {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className={lbl}>Pick Up Date</label>
+                  <label className={lbl}>Ship Date</label>
                   <input type="date" value={pickupDate} onChange={e => setPickupDate(e.target.value)} className={inp} min={torontoDate()} />
                 </div>
                 {pickupMethod === 'schedule_pickup' && (

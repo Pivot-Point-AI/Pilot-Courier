@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { shipmentApi } from '@/lib/api';
@@ -23,6 +23,7 @@ const STATUS_BADGE: Record<string, string> = {
   delivered:       'bg-green-100 text-green-700',
   cancelled:       'bg-red-100 text-red-700',
   refunded:        'bg-gray-100 text-gray-500',
+  exception:       'bg-red-100 text-red-700',
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -35,119 +36,160 @@ const STATUS_LABEL: Record<string, string> = {
   delivered:        'Delivered',
   cancelled:        'Cancelled',
   refunded:         'Refunded',
+  exception:        'Exception',
 };
 
-const STATUS_SUB: Record<string, string> = {
-  pickup_scheduled: 'Pick-up scheduled',
-  label_generated:  'Label generated',
+// A paid shipment whose carrier order could not be created is netParcel's "Exception".
+const effectiveStatus = (s: any): string =>
+  (s.status === 'paid' || s.status === 'label_pending') && s.labelFailure ? 'exception' : s.status;
+
+const STATUS_STRIPE: Record<string, string> = {
+  pending_payment: 'bg-yellow-400', paid: 'bg-blue-400', label_generated: 'bg-indigo-400',
+  pickup_scheduled: 'bg-purple-400', in_transit: 'bg-cyan-400', out_for_delivery: 'bg-orange-400',
+  delivered: 'bg-green-400', cancelled: 'bg-red-400', refunded: 'bg-gray-300', exception: 'bg-red-400',
 };
 
-const SORT_OPTIONS = [
-  { val: 'createdAt_desc', label: 'Newest First' },
-  { val: 'createdAt_asc',  label: 'Oldest First' },
-  { val: 'amount_desc',    label: 'Highest Charge' },
-  { val: 'amount_asc',     label: 'Lowest Charge' },
-];
-
-const PER_PAGE_OPTIONS = [10, 20, 50];
-
+// netParcel's status list. Each entry may cover several of our internal statuses (comma list, handled by the API).
 const STATUS_FILTER_OPTIONS = [
-  { val: '', label: 'All Statuses' },
+  { val: '', label: '' },
+  { val: 'label_generated,pickup_scheduled', label: 'Ready For Shipping' },
+  { val: 'in_transit,out_for_delivery', label: 'In Transit' },
+  { val: 'delivered', label: 'Delivered' },
+  { val: 'cancelled', label: 'Cancelled' },
+  { val: 'exception', label: 'Exception' },
   { val: 'pending_payment', label: 'Pending Payment' },
-  { val: 'label_generated', label: 'Ready For Shipping' },
-  { val: 'pickup_scheduled',label: 'Pick-up Scheduled' },
-  { val: 'in_transit',      label: 'In Transit' },
-  { val: 'out_for_delivery',label: 'Out for Delivery' },
-  { val: 'delivered',       label: 'Delivered' },
-  { val: 'cancelled',       label: 'Cancelled' },
 ];
 
-function StatusCell({ status }: { status: string }) {
+const CARRIER_OPTIONS = ['Asendia', 'Canada Post', 'Canpar', 'Day & Ross', 'DHL', 'FedEx', 'GLS', 'ICS', 'Koorier', 'Loomis', 'Purolator', 'UPS', 'USPS'];
+const PER_PAGE_OPTIONS = [20, 30, 40, 50, 100];
+const COPY_OPTIONS = Array.from({ length: 11 }, (_, i) => String(i).padStart(2, '0'));
+
+function StatusCell({ s }: { s: any }) {
+  const status = effectiveStatus(s);
   const cls = STATUS_BADGE[status] || 'bg-gray-100 text-gray-500';
-  const sub = STATUS_SUB[status];
+  const method = s.pickupDetails?.method;
+  let sub: { text: string; red?: boolean } | null = null;
+  if (status === 'label_generated' || status === 'pickup_scheduled') {
+    sub = method === 'schedule_pickup' ? { text: 'Pick-up scheduled' } : method === 'drop_off' ? { text: 'Drop-off at carrier' } : null;
+  } else if (status === 'exception') {
+    sub = { text: 'Label not issued yet', red: true };
+  }
   return (
     <div>
       <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${cls}`}>
         {STATUS_LABEL[status] || status.replace(/_/g, ' ')}
       </span>
-      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
+      {sub && <p className={`text-xs mt-0.5 ${sub.red ? 'text-red-600' : 'text-gray-400'}`}>{sub.text}</p>}
     </div>
   );
 }
 
-function downloadPDF(base64: string, filename: string) {
+// ─── Filters ──────────────────────────────────────────────────────────────────
+interface Filters {
+  dateFrom: string; dateTo: string; status: string; tracking: string; reference: string;
+  carrier: string; service: string; orderFrom: string; orderTo: string; shipFromTo: string;
+  sortBy: 'order' | 'date'; sortDir: 'asc' | 'desc'; perPage: number; includeCancelled: boolean;
+}
+const defaultFilters = (): Filters => {
+  const d = new Date(); d.setDate(d.getDate() - 45);
+  return {
+    dateFrom: torontoDate(d), dateTo: torontoDate(), status: '', tracking: '', reference: '',
+    carrier: '', service: '', orderFrom: '', orderTo: '', shipFromTo: '',
+    // Newest first, which is how netParcel lists "Most Recent Shipments".
+    sortBy: 'order', sortDir: 'desc', perPage: 20, includeCancelled: false,
+  };
+};
+
+// ─── PDF helpers (labels are repeated client-side, nothing is regenerated) ───
+const dataUriToBytes = (uri: string): Uint8Array => {
+  const bin = atob(uri.includes(',') ? uri.split(',')[1] : uri);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+};
+
+const savePdf = (url: string, filename: string) => {
   const a = document.createElement('a');
-  a.href = base64;
+  a.href = url;
   a.download = filename;
   a.click();
-}
+};
+
+const csvCell = (v: unknown): string => {
+  let t = v === null || v === undefined ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`; // never let a spreadsheet run a cell as a formula
+  return `"${t.replace(/"/g, '""')}"`;
+};
+
+const totalWeight = (s: any) => (s.parcels || []).reduce((t: number, p: any) => t + (p.weight || 0) * (p.quantity || 1), 0);
+const weightUnit = (s: any) => (s.parcels?.[0]?.weightUnit || 'lbs').toUpperCase();
+const fmtWeight = (s: any) => `${totalWeight(s).toFixed(2)} ${weightUnit(s)}`;
+const fmtMoney = (amount: unknown, currency?: string) =>
+  typeof amount === 'number' ? `$${amount.toFixed(2)} ${currency || ''}`.trim() : '';
+const hasLabel = (s: any) => ['label_generated','pickup_scheduled','in_transit','out_for_delivery','delivered'].includes(s.status);
+const hasBilled = (s: any) => !!s.billed && (!!s.billed.weight || typeof s.billed.charge === 'number');
 
 export default function HistoryTrackingPage() {
   const router = useRouter();
 
-  // Filters
-  const [dateFrom, setDateFrom] = useState(() => {
-    const d = new Date(); d.setDate(d.getDate() - 45);
-    return torontoDate(d);
-  });
-  const [dateTo, setDateTo] = useState(torontoDate());
-  const [statusFilter, setStatusFilter] = useState('');
-  const [trackingSearch, setTrackingSearch] = useState('');
-  const [referenceSearch, setReferenceSearch] = useState('');
-  const [shipFromTo, setShipFromTo] = useState('');
-  const [includeCancelled, setIncludeCancelled] = useState(false);
-  const [sortBy, setSortBy] = useState('createdAt_desc');
-  const [perPage, setPerPage] = useState(20);
+  // `draft` is what the form shows; `applied` is what the list was loaded with (Search commits the draft).
+  const [draft, setDraft] = useState<Filters>(defaultFilters);
+  const [applied, setApplied] = useState<Filters>(defaultFilters);
+  const setField = <K extends keyof Filters>(k: K, v: Filters[K]) => setDraft(d => ({ ...d, [k]: v }));
 
   // Data
   const [shipments, setShipments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<any>(null);
+  const [services, setServices] = useState<string[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [labelLoading, setLabelLoading] = useState<string | null>(null);
+  const [printing, setPrinting] = useState<string | null>(null); // shipment id, or 'bulk'
   const [labelCopies, setLabelCopies] = useState('01');
+  const [customsCopies, setCustomsCopies] = useState('03');
 
-  const loadShipments = useCallback(async () => {
-    setLoading(true);
-    try {
-      const search = [trackingSearch, referenceSearch, shipFromTo].filter(Boolean).join(' ');
-      const params: any = {
-        page, limit: perPage,
-        search: search || undefined,
-        dateFrom: dateFrom || undefined,
-        dateTo: dateTo || undefined,
-        sortBy,
-      };
-
-      if (statusFilter) {
-        params.status = statusFilter;
-      } else if (!includeCancelled) {
-        // exclude cancelled when "include cancelled" is off and no explicit filter
-        params.excludeStatus = 'cancelled';
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        const f = applied;
+        const params: Parameters<typeof shipmentApi.getMyShipments>[0] = {
+          page, limit: f.perPage,
+          dateFrom: f.dateFrom || undefined,
+          dateTo: f.dateTo || undefined,
+          sortBy: f.sortBy, sortDir: f.sortDir,
+          tracking: f.tracking.trim() || undefined,
+          reference: f.reference.trim() || undefined,
+          shipFromTo: f.shipFromTo.trim() || undefined,
+          carrier: f.carrier || undefined,
+          service: f.service || undefined,
+          orderFrom: f.orderFrom.trim() || undefined,
+          orderTo: f.orderTo.trim() || undefined,
+        };
+        if (f.status) params.status = f.status;
+        else if (!f.includeCancelled) params.excludeStatus = 'cancelled'; // netParcel hides cancelled unless asked
+        const { data } = await shipmentApi.getMyShipments(params);
+        if (cancelled) return;
+        setShipments(data.shipments || []);
+        setPagination(data.pagination);
+        if (Array.isArray(data.filterOptions?.services)) setServices(data.filterOptions.services);
+        setSelected(new Set());
+      } catch {
+        if (!cancelled) toast.error('Failed to load shipments.');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
+    })();
+    return () => { cancelled = true; };
+  }, [applied, page, reloadKey]);
 
-      const { data } = await shipmentApi.getMyShipments(params);
-      setShipments(data.shipments || []);
-      setPagination(data.pagination);
-      setSelected(new Set());
-    } catch {
-      toast.error('Failed to load shipments.');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, perPage, statusFilter, trackingSearch, referenceSearch, shipFromTo, dateFrom, dateTo, includeCancelled, sortBy]);
-
-  useEffect(() => { loadShipments(); }, [loadShipments]);
-
-  const handleSearch = () => { setPage(1); loadShipments(); };
+  const loadShipments = () => setReloadKey(k => k + 1);
+  const handleSearch = () => { setApplied({ ...draft }); setPage(1); setReloadKey(k => k + 1); };
   const handleReset = () => {
-    const d = new Date(); d.setDate(d.getDate() - 45);
-    setDateFrom(torontoDate(d));
-    setDateTo(torontoDate());
-    setStatusFilter(''); setTrackingSearch(''); setReferenceSearch('');
-    setShipFromTo(''); setIncludeCancelled(false); setSortBy('createdAt_desc');
-    setPerPage(20); setPage(1);
+    const d = defaultFilters();
+    setDraft(d); setApplied(d); setPage(1);
   };
 
   const toggleSelect = (id: string) => {
@@ -160,27 +202,86 @@ export default function HistoryTrackingPage() {
   const selectAll = () => setSelected(new Set(shipments.map(s => s._id)));
   const clearAll  = () => setSelected(new Set());
 
-  const handleDownloadLabel = async (s: any) => {
-    setLabelLoading(s._id);
+  // Save List: the rows currently shown, as a CSV file.
+  const handleSaveList = () => {
+    if (!shipments.length) { toast.error('There is nothing to save.'); return; }
+    const header = ['Shipping Date', 'Order #', 'Tracking #', 'Carrier', 'Service', 'Quoted Weight', 'Billed Weight', 'Quoted Charge', 'Billed Charge', 'Shipped To', 'Status'];
+    const rows = shipments.map(s => [
+      s.createdAt ? torontoDate(new Date(s.createdAt)) : '',
+      s.shipmentNumber, s.trackingNumber || '',
+      s.selectedRate?.carrierName || '', s.selectedRate?.serviceName || '',
+      fmtWeight(s), s.billed?.weight || '',
+      fmtMoney(s.payment?.amount, s.payment?.currency), s.billed ? fmtMoney(s.billed.charge, s.billed.currency || s.payment?.currency) : '',
+      [s.recipient?.company || s.recipient?.name, s.recipient?.city, s.recipient?.country].filter(Boolean).join(', '),
+      STATUS_LABEL[effectiveStatus(s)] || s.status,
+    ]);
+    const csv = [header, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }));
+    savePdf(url, `shipments-${torontoDate()}.csv`);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+
+  // Print Label: one PDF with every chosen shipment's label repeated "Shipping Label Copies" times, followed by its
+  // customs documents repeated "Customs Label Copies" times (international shipments only). The stored PDFs are
+  // copied page by page; nothing is regenerated and nothing is sent anywhere.
+  const printLabels = async (list: any[], busyKey: string) => {
+    const labelN = parseInt(labelCopies, 10) || 0;
+    const customsN = parseInt(customsCopies, 10) || 0;
+    if (!list.length) { toast.error('Select at least one shipment.'); return; }
+    if (labelN === 0 && customsN === 0) { toast.error('Set at least one label or customs copy to print.'); return; }
+    setPrinting(busyKey);
+    // Open the tab now (inside the click) so the browser does not block it after the downloads finish.
+    const win = window.open('', '_blank');
     try {
-      const { data } = await shipmentApi.downloadLabel(s._id);
-      downloadPDF(data.label, `label-${data.trackingNumber || s.shipmentNumber}.pdf`);
-      toast.success('Label downloaded.');
+      const { PDFDocument } = await import('pdf-lib');
+      const out = await PDFDocument.create();
+      const addCopies = async (bytes: Uint8Array, copies: number) => {
+        const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+        for (let i = 0; i < copies; i++) {
+          const pages = await out.copyPages(src, src.getPageIndices());
+          pages.forEach(p => out.addPage(p));
+        }
+      };
+      const skipped: string[] = [];
+      for (const s of list) {
+        let added = false;
+        if (hasLabel(s) && labelN > 0) {
+          try {
+            const { data } = await shipmentApi.downloadLabel(s._id);
+            await addCopies(dataUriToBytes(data.label), labelN);
+            added = true;
+          } catch { /* reported below */ }
+        }
+        if (s.shipmentType === 'international' && hasLabel(s) && customsN > 0) {
+          try {
+            const { data } = await shipmentApi.downloadDocuments(s._id);
+            const docs = data.documents || [];
+            const customs = docs.filter(d => /custom|invoice|commercial|cn2[23]/i.test(d.name));
+            for (const d of (customs.length ? customs : docs)) { await addCopies(dataUriToBytes(d.document), customsN); added = true; }
+          } catch { /* reported below */ }
+        }
+        if (!added) skipped.push(s.shipmentNumber);
+      }
+      if (out.getPageCount() === 0) {
+        win?.close();
+        toast.error(skipped.length ? 'No label is available yet for the selected shipment(s).' : 'Nothing to print.');
+        return;
+      }
+      const bytes = await out.save();
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+      if (win) win.location.href = url;
+      else savePdf(url, `labels-${torontoDate()}.pdf`);
+      setTimeout(() => URL.revokeObjectURL(url), 5 * 60 * 1000);
+      if (skipped.length) toast(`No label was added for: ${skipped.join(', ')}.`, { icon: 'ℹ️', duration: 6000 });
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Label not available yet.');
+      win?.close();
+      toast.error(err?.response?.data?.message || 'Could not prepare the labels. Please try again.');
     } finally {
-      setLabelLoading(null);
+      setPrinting(null);
     }
   };
 
-  const handlePrintSelected = async () => {
-    if (!selected.size) { toast.error('Select at least one shipment.'); return; }
-    const ids = [...selected];
-    for (const id of ids) {
-      const s = shipments.find(x => x._id === id);
-      if (s) await handleDownloadLabel(s);
-    }
-  };
+  const handlePrintSelected = () => printLabels(shipments.filter(s => selected.has(s._id)), 'bulk');
 
   const handleRepeat = (s: any) => {
     const qf = {
@@ -220,14 +321,9 @@ export default function HistoryTrackingPage() {
     }
   };
 
-  const hasLabel = (s: any) => ['label_generated','pickup_scheduled','in_transit','out_for_delivery','delivered'].includes(s.status);
   const cancellable = (s: any) => ['pending_payment','paid','label_generated','pickup_scheduled'].includes(s.status);
 
   const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-CA', { day: '2-digit', month: 'short', year: '2-digit' });
-  const fmtWeight = (s: any) => {
-    const w = (s.parcels || []).reduce((t: number, p: any) => t + (p.weight || 0), 0);
-    return `${w.toFixed(2)} ${s.parcels?.[0]?.weightUnit?.toUpperCase() || 'LBS'}`;
-  };
 
   return (
     <div className="space-y-4">
@@ -237,88 +333,112 @@ export default function HistoryTrackingPage() {
           <h2 className="font-semibold text-gray-700 text-sm">Search &amp; Filter</h2>
         </div>
         <div className="p-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            {/* Date range */}
-            <div className="sm:col-span-2 md:col-span-1">
-              <label className="block text-xs text-gray-500 mb-1">Select time period</label>
-              <div className="flex gap-1 items-center">
-                <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}
-                  className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
-                <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}
-                  className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-3 text-sm">
+            {/* Column 1 */}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Select time period</label>
+                <div className="flex gap-1 items-center">
+                  <input type="date" value={draft.dateFrom} onChange={e => setField('dateFrom', e.target.value)}
+                    className="flex-1 min-w-0 border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+                  <input type="date" value={draft.dateTo} onChange={e => setField('dateTo', e.target.value)}
+                    className="flex-1 min-w-0 border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+                </div>
               </div>
-            </div>
-
-            {/* Order Status */}
-            <div>
-              <label className="block text-xs text-[#c0392b] font-medium mb-1">Order Status</label>
-              <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-                className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
-                {STATUS_FILTER_OPTIONS.map(o => <option key={o.val} value={o.val}>{o.label}</option>)}
-              </select>
-            </div>
-
-            {/* Tracking # */}
-            <div>
-              <label className="block text-xs text-[#c0392b] font-medium mb-1">Tracking #</label>
-              <input type="text" value={trackingSearch} onChange={e => setTrackingSearch(e.target.value)}
-                placeholder="Tracking number"
-                className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
-            </div>
-
-            {/* Reference */}
-            <div>
-              <label className="block text-xs text-[#c0392b] font-medium mb-1">Reference</label>
-              <input type="text" value={referenceSearch} onChange={e => setReferenceSearch(e.target.value)}
-                placeholder="Reference value"
-                className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
-            </div>
-
-            {/* Shipped From/To */}
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Shipped From/To</label>
-              <input type="text" value={shipFromTo} onChange={e => setShipFromTo(e.target.value)}
-                placeholder="City, postal code..."
-                className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
-            </div>
-
-            {/* Sort by */}
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Sort by</label>
-              <div className="flex gap-1">
-                <select value={sortBy} onChange={e => setSortBy(e.target.value)}
-                  className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
-                  {SORT_OPTIONS.map(o => <option key={o.val} value={o.val}>{o.label}</option>)}
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Order Status</label>
+                <select value={draft.status} onChange={e => setField('status', e.target.value)}
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
+                  {STATUS_FILTER_OPTIONS.map(o => <option key={o.val} value={o.val}>{o.label}</option>)}
                 </select>
               </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Tracking #</label>
+                <input type="text" value={draft.tracking} onChange={e => setField('tracking', e.target.value)} maxLength={100}
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Reference</label>
+                <input type="text" value={draft.reference} onChange={e => setField('reference', e.target.value)} maxLength={100}
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+              </div>
             </div>
 
-            {/* Results per page */}
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Results Per Page</label>
-              <select value={perPage} onChange={e => setPerPage(Number(e.target.value))}
-                className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
-                {PER_PAGE_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
-              </select>
+            {/* Column 2 */}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Carrier</label>
+                <select value={draft.carrier} onChange={e => setField('carrier', e.target.value)}
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
+                  <option value="" />
+                  {CARRIER_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Order ID</label>
+                <div className="flex gap-2 items-center">
+                  <input type="text" inputMode="numeric" value={draft.orderFrom} onChange={e => setField('orderFrom', e.target.value)} maxLength={20}
+                    className="flex-1 min-w-0 border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+                  <span className="text-xs text-gray-500">To</span>
+                  <input type="text" inputMode="numeric" value={draft.orderTo} onChange={e => setField('orderTo', e.target.value)} maxLength={20}
+                    className="flex-1 min-w-0 border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Shipped From/To</label>
+                <input type="text" value={draft.shipFromTo} onChange={e => setField('shipFromTo', e.target.value)} maxLength={100}
+                  title="Name, company, city or postal code of the sender or the recipient"
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy" />
+              </div>
             </div>
 
-            {/* Include cancelled */}
-            <div className="flex items-end pb-1">
-              <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
-                <input type="checkbox" checked={includeCancelled} onChange={e => setIncludeCancelled(e.target.checked)} className="accent-brand-navy" />
+            {/* Column 3 */}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Service</label>
+                <select value={draft.service} onChange={e => setField('service', e.target.value)}
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
+                  <option value="" />
+                  {[...new Set([...(draft.service ? [draft.service] : []), ...services])].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Sort by</label>
+                <div className="flex gap-1">
+                  <select value={draft.sortBy} onChange={e => setField('sortBy', e.target.value as Filters['sortBy'])}
+                    className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
+                    <option value="order">Order #</option>
+                    <option value="date">Shipment Date</option>
+                  </select>
+                  <select value={draft.sortDir} onChange={e => setField('sortDir', e.target.value as Filters['sortDir'])}
+                    className="w-20 border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
+                    <option value="asc">Asc</option>
+                    <option value="desc">Desc</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">Results Per Page</label>
+                <select value={draft.perPage} onChange={e => setField('perPage', Number(e.target.value))}
+                  className="w-full border border-gray-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-brand-navy bg-white">
+                  {PER_PAGE_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </div>
+              <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none pt-1">
+                <input type="checkbox" checked={draft.includeCancelled} onChange={e => setField('includeCancelled', e.target.checked)} className="accent-brand-navy" />
                 Include Cancelled Shipments
               </label>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="flex flex-wrap gap-3 pt-1 md:justify-end">
             <button onClick={handleSearch}
               className="px-6 py-2 text-sm font-semibold rounded text-white bg-brand-navy hover:bg-brand-navy/90 transition-all flex items-center justify-center gap-2 flex-1 sm:flex-initial">
               <Search className="w-3.5 h-3.5" /> Search
             </button>
-            <button
-              className="px-5 py-2 text-sm font-semibold border border-gray-300 rounded text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all bg-white flex-1 sm:flex-initial">
-              Save List
+            <button onClick={handleSaveList} title="Download the shipments shown below as a CSV file"
+              className="px-5 py-2 text-sm font-semibold border border-gray-300 rounded text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all bg-white flex-1 sm:flex-initial flex items-center justify-center gap-2">
+              <Download className="w-3.5 h-3.5" /> Save List
             </button>
             <button onClick={handleReset}
               className="px-5 py-2 text-sm font-semibold border border-gray-300 rounded text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all bg-white flex-1 sm:flex-initial">
@@ -340,13 +460,20 @@ export default function HistoryTrackingPage() {
             <div className="flex items-center gap-2 text-xs text-gray-500">
               <span>Shipping Label Copies</span>
               <select value={labelCopies} onChange={e => setLabelCopies(e.target.value)}
-                className="border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-brand-navy bg-white w-14">
-                {['01','02','03'].map(n => <option key={n}>{n}</option>)}
+                className="border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-brand-navy bg-white w-16">
+                {COPY_OPTIONS.map(n => <option key={n}>{n}</option>)}
               </select>
             </div>
-            <button onClick={handlePrintSelected}
-              className="flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded text-white bg-brand-navy hover:bg-brand-navy/90 transition-all">
-              <Printer className="w-3.5 h-3.5" /> Print Label
+            <div className="flex items-center gap-2 text-xs text-gray-500">
+              <span>Customs Label Copies</span>
+              <select value={customsCopies} onChange={e => setCustomsCopies(e.target.value)}
+                className="border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:border-brand-navy bg-white w-16">
+                {COPY_OPTIONS.map(n => <option key={n}>{n}</option>)}
+              </select>
+            </div>
+            <button onClick={handlePrintSelected} disabled={printing === 'bulk'}
+              className="flex items-center gap-2 px-4 py-1.5 text-xs font-semibold rounded text-white bg-brand-navy hover:bg-brand-navy/90 disabled:opacity-60 transition-all">
+              {printing === 'bulk' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Printer className="w-3.5 h-3.5" />} Print Label
             </button>
             <button onClick={loadShipments} className="p-1.5 text-gray-400 hover:text-brand-navy transition-colors" title="Refresh">
               <RefreshCw className="w-4 h-4" />
@@ -381,15 +508,10 @@ export default function HistoryTrackingPage() {
             {shipments.map((s: any) => {
               const carrierName = s.selectedRate?.carrierName || '';
               const serviceName = s.selectedRate?.serviceName || '';
-              const statusStripe: Record<string, string> = {
-                pending_payment: 'bg-yellow-400', paid: 'bg-blue-400', label_generated: 'bg-indigo-400',
-                pickup_scheduled: 'bg-purple-400', in_transit: 'bg-cyan-400', out_for_delivery: 'bg-orange-400',
-                delivered: 'bg-green-400', cancelled: 'bg-red-400', refunded: 'bg-gray-300',
-              };
               return (
               <div key={s._id} className={`relative rounded-2xl border bg-white shadow-sm hover:shadow-md overflow-hidden transition-all ${selected.has(s._id) ? 'border-brand-orange ring-1 ring-brand-orange/30' : 'border-gray-200'}`}>
                 {/* Status accent stripe */}
-                <span className={`absolute left-0 top-0 bottom-0 w-1 ${statusStripe[s.status] || 'bg-gray-200'}`} />
+                <span className={`absolute left-0 top-0 bottom-0 w-1 ${STATUS_STRIPE[effectiveStatus(s)] || 'bg-gray-200'}`} />
 
                 {/* Card header */}
                 <div className="flex items-center gap-3 px-4 pt-4 pl-5">
@@ -404,7 +526,7 @@ export default function HistoryTrackingPage() {
                     <p className="font-mono text-[13px] font-bold text-gray-800 tracking-tight">{s.shipmentNumber}</p>
                     <p className="text-[11px] text-gray-400">{fmtDate(s.createdAt)}</p>
                   </div>
-                  <StatusCell status={s.status} />
+                  <StatusCell s={s} />
                 </div>
 
                 {/* Service line */}
@@ -425,10 +547,12 @@ export default function HistoryTrackingPage() {
                     <div>
                       <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Weight</p>
                       <p className="text-gray-700 font-medium">{fmtWeight(s)}</p>
+                      {s.billed?.weight && <p className="text-[11px] text-gray-500">Billed {s.billed.weight}</p>}
                     </div>
                     <div className="text-right">
                       <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Total Charge</p>
                       <p className="font-bold text-brand-navy text-base leading-tight">${s.payment?.amount?.toFixed(2)} <span className="text-[10px] font-normal text-gray-400">{s.payment?.currency}</span></p>
+                      {hasBilled(s) && typeof s.billed.charge === 'number' && <p className="text-[11px] text-gray-500">Billed {fmtMoney(s.billed.charge, s.billed.currency || s.payment?.currency)}</p>}
                     </div>
                   </div>
 
@@ -458,11 +582,11 @@ export default function HistoryTrackingPage() {
                 <div className="grid grid-cols-3 border-t border-gray-100 divide-x divide-gray-100 bg-gray-50/60">
                   {hasLabel(s) ? (
                     <button
-                      onClick={() => handleDownloadLabel(s)}
-                      disabled={labelLoading === s._id}
+                      onClick={() => printLabels([s], s._id)}
+                      disabled={printing === s._id}
                       className="flex flex-col items-center justify-center gap-1 py-3 text-[11px] font-semibold text-gray-500 hover:bg-white hover:text-brand-navy transition-colors"
                     >
-                      {labelLoading === s._id
+                      {printing === s._id
                         ? <Loader2 className="w-4 h-4 animate-spin" />
                         : <RotateCw className="w-4 h-4" />}
                       Label
@@ -568,13 +692,13 @@ export default function HistoryTrackingPage() {
                     {/* Weight */}
                     <td className="px-3 py-3 text-xs">
                       <p className="text-gray-700">{fmtWeight(s)}</p>
-                      <p className="text-gray-400">{fmtWeight(s)}</p>
+                      {s.billed?.weight && <p className="text-gray-400">{s.billed.weight}</p>}
                     </td>
 
                     {/* Charge */}
                     <td className="px-3 py-3 text-xs">
                       <p className="font-semibold text-gray-800">${s.payment?.amount?.toFixed(2)} {s.payment?.currency}</p>
-                      <p className="text-gray-400">${s.payment?.amount?.toFixed(2)} {s.payment?.currency}</p>
+                      {hasBilled(s) && typeof s.billed.charge === 'number' && <p className="text-gray-400">{fmtMoney(s.billed.charge, s.billed.currency || s.payment?.currency)}</p>}
                     </td>
 
                     {/* Shipped To */}
@@ -586,7 +710,7 @@ export default function HistoryTrackingPage() {
 
                     {/* Status */}
                     <td className="px-3 py-3">
-                      <StatusCell status={s.status} />
+                      <StatusCell s={s} />
                     </td>
 
                     {/* Actions */}
@@ -595,12 +719,12 @@ export default function HistoryTrackingPage() {
                         {/* Reprint / refresh */}
                         {hasLabel(s) ? (
                           <button
-                            onClick={() => handleDownloadLabel(s)}
-                            disabled={labelLoading === s._id}
+                            onClick={() => printLabels([s], s._id)}
+                            disabled={printing === s._id}
                             title="Download / Reprint Label"
                             className="p-1.5 text-gray-400 hover:text-brand-navy transition-colors rounded hover:bg-gray-100"
                           >
-                            {labelLoading === s._id
+                            {printing === s._id
                               ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                               : <RotateCw className="w-3.5 h-3.5" />}
                           </button>
@@ -658,7 +782,7 @@ export default function HistoryTrackingPage() {
         {pagination && pagination.pages > 1 && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-t border-gray-100 text-sm">
             <p className="text-xs text-gray-400">
-              Showing {(page - 1) * perPage + 1}–{Math.min(page * perPage, pagination.total)} of {pagination.total}
+              Showing {(page - 1) * applied.perPage + 1}–{Math.min(page * applied.perPage, pagination.total)} of {pagination.total}
             </p>
             <div className="flex items-center gap-1 flex-wrap overflow-x-auto">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}

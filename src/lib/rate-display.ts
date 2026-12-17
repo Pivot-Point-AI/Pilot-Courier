@@ -18,6 +18,13 @@ export function prepareRates(rates: Rate[]): Rate[] {
   });
 }
 
+// The carrier's list ("retail") price, only when it really is higher than what the customer pays.
+// Display only: it never changes the charged price.
+export function retailPriceToShow(rate: Pick<Rate, 'totalCharge' | 'tariffPrice'>): number | null {
+  const retail = rate.tariffPrice;
+  return typeof retail === 'number' && Number.isFinite(retail) && retail > 0 && retail > rate.totalCharge ? retail : null;
+}
+
 // "3 business days", or null when the carrier gave no transit time (show nothing rather than a guess).
 // A service name that already promises days ("FedEx 2nd Day", "2Day") would clash with a different count
 // from the carrier ("2nd Day in 1 day"), so for those we show the estimated delivery date only.

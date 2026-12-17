@@ -6,6 +6,8 @@ import { newPkg } from '../_lib/types';
 import { volumetricWeight } from '@/lib/dim-weight';
 import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT } from '../../booking/_lib/constants';
 import { Dropdown, type DropdownOption } from '../../booking/_components/Dropdown';
+import { SavedPackagePicker } from '../../booking/_components/SavedPickers';
+import { useSavedPackages, packageFill, type SavedPackage } from '@/lib/saved-library';
 
 const PACKAGING_OPTIONS: DropdownOption<string>[] = PACKAGING_TYPES.map(t => ({ value: t, label: t }));
 const QTY_OPTIONS: DropdownOption<number>[] = Array.from({ length: MAX_PACKAGES }, (_, i) => ({ value: i + 1, label: String(i + 1) }));
@@ -27,6 +29,15 @@ export function PackageDetailsSection({
   updatePkg: (id: string, field: keyof PackageRow, value: any) => void;
   addPkg: () => void; sameAsAbove: (id: string) => void; allTheSame: (id: string) => void; removePkg: (id: string) => void;
 }) {
+  // Saved packages (signed-in only): choosing one fills the row, converted to the form's units. Never submits.
+  const savedPackages = useSavedPackages();
+  const fillFromSaved = (id: string, sp: SavedPackage) => {
+    const v = packageFill(sp, dimensionUnit, weightUnit);
+    (['length', 'width', 'height', 'weight', 'description', 'specialHandling'] as const).forEach(f => updatePkg(id, f, v[f]));
+  };
+  const savedPicker = (pkg: PackageRow, className = '') => guest ? null : (
+    <SavedPackagePicker items={savedPackages} onPick={sp => fillFromSaved(pkg.id, sp)} className={className} />
+  );
   const isEnvelope = packagingType === 'Envelope';
   const isPak = packagingType === 'Pak';
   const isPallet = packagingType === 'Pallet';
@@ -142,8 +153,8 @@ export function PackageDetailsSection({
           {packages.map((pkg, idx) => {
             const volWeight = volumetricWeight(pkg.length, pkg.width, pkg.height, dimensionUnit);
             return (
-            <div key={pkg.id} className="grid gap-2 items-center bg-gray-50/70 rounded-xl px-2 py-2.5 border border-gray-100"
-              style={{ gridTemplateColumns: cols }}>
+            <div key={pkg.id} className="bg-gray-50/70 rounded-xl px-2 py-2.5 border border-gray-100">
+            <div className="grid gap-2 items-center" style={{ gridTemplateColumns: cols }}>
               <span className="flex items-center justify-center w-5 h-5 mx-auto rounded-full bg-white text-gray-400 text-[10px] font-bold">{idx + 1}</span>
               {(hideDims ? (['weight'] as const) : (['length','width','height','weight'] as const)).map(f => (
                 <input key={f} type="number" value={pkg[f]}
@@ -180,6 +191,8 @@ export function PackageDetailsSection({
               </>}
               {rowActions(pkg, idx)}
             </div>
+            {savedPicker(pkg, 'mt-2 pl-8')}
+            </div>
             );
           })}
         </div>
@@ -194,6 +207,7 @@ export function PackageDetailsSection({
                 <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white text-gray-400 text-[10px] font-bold">{idx + 1}</span>
                 {rowActions(pkg, idx)}
               </div>
+              {savedPicker(pkg)}
               <div className={hideDims ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}>
                 {(hideDims ? (['weight'] as const) : (['length','width','height','weight'] as const)).map(f => (
                   <div key={f}>

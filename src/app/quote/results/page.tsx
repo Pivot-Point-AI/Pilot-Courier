@@ -4,13 +4,15 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { prepareRates, formatDeliveryDate, formatTransit, showableDeliveryDate } from '@/lib/rate-display';
+import { prepareRates, formatDeliveryDate, formatTransit, showableDeliveryDate, retailPriceToShow } from '@/lib/rate-display';
+import { useAppliedSettings } from '@/lib/user-settings';
 import type { Rate } from '@/lib/api';
 import CarrierLogo from '@/components/CarrierLogo';
 import { ArrowLeft, MapPin, Scale, Box, Sparkles, Clock } from 'lucide-react';
 
 export default function QuoteResultsPage() {
   const router = useRouter();
+  const showRetailPrices = useAppliedSettings()?.showRetailPrices === true;
   const [rates, setRates] = useState<Rate[]>([]);
   const [selected, setSelected] = useState<Rate | null>(null);
   const [quoteForm, setQuoteForm] = useState<any>(null);
@@ -244,6 +246,9 @@ export default function QuoteResultsPage() {
                       <div className="text-right">
                         <span className="text-[11px] text-gray-400 font-medium mr-1">{rate.currency}</span>
                         <span className="text-[#1B2B6B] font-bold text-xl tracking-tight">${rate.totalCharge.toFixed(2)}</span>
+                        {showRetailPrices && retailPriceToShow(rate) !== null && (
+                          <p className="text-xs text-gray-400 line-through">Retail ${retailPriceToShow(rate)!.toFixed(2)}</p>
+                        )}
                       </div>
                       <button
                         onClick={() => handleSelect(rate)}

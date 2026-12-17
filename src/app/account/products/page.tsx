@@ -1,64 +1,100 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { authApi } from '@/lib/api';
-import { Plus, Trash2, Loader2, X, Search } from 'lucide-react';
+import { Plus, Trash2, Edit2, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { normalizeHsCode } from '@/lib/hs-code';
+import {
+  inp, lbl, COUNTRY_OPTIONS, countryCode, ModalShell, ConfirmDeleteModal, ImportCsvModal,
+} from '../_saved-items/ui';
 
-const inp = 'w-full border border-gray-300 rounded px-2.5 py-1.5 text-sm text-gray-800 focus:outline-none focus:border-[#00529B] bg-white';
-const lbl = 'block text-xs text-gray-500 mb-0.5';
-const EMPTY = { productName: '', productCode: '', description: '', harmonizedCode: '', unitPrice: 0, originCountry: 'CA' };
-const COUNTRIES = ['CA','US','GB','CN','DE','FR','JP','AU','MX','IN'];
+const EMPTY = { productName: '', productCode: '', description: '', harmonizedCode: '', unitPrice: '0', originCountry: 'CA' };
+type Form = typeof EMPTY;
+
+const CSV_HEADERS = ['Product Name', 'Product Code', 'Description', 'Harmonized HS Code', 'Unit Price', 'Origin Country'];
+const CSV_EXAMPLE = ['Cotton T-shirt', 'TS-001', 'Men\'s cotton t-shirt', '6109.10.0012', '12.50', 'CA'];
+
+function validate(f: Form): string | null {
+  if (!f.productName.trim()) return 'Product name is required.';
+  if (!f.description.trim()) return 'Description is required.';
+  if (!f.harmonizedCode.trim()) return 'Harmonized HS code is required.';
+  if (!normalizeHsCode(f.harmonizedCode)) return 'Harmonized HS code must be 6, 8 or 10 digits, e.g. 4901.99 or 4901.99.0000.';
+  if (!f.productCode.trim()) return 'Product code is required.';
+  const price = f.unitPrice.trim();
+  if (price === '' || !/^\d*\.?\d+$/.test(price)) return 'Unit price must be a number of 0 or more.';
+  if (parseFloat(price) > 1_000_000) return 'Unit price is too large.';
+  if (!f.originCountry) return 'Please choose an origin country.';
+  return null;
+}
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [modal, setModal] = useState<null | { id?: string }>(null);
+  const [showImport, setShowImport] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState<string | null>(null);
-  const [form, setForm] = useState({ ...EMPTY });
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [form, setForm] = useState<Form>({ ...EMPTY });
+  const [formError, setFormError] = useState('');
   const [search, setSearch] = useState({ name: '', code: '', description: '', harmonized: '' });
+  const [applied, setApplied] = useState({ name: '', code: '', description: '', harmonized: '' });
 
-  const load = async () => { try { const { data } = await authApi.getProducts(); setProducts(data.products || []); } catch {} finally { setLoading(false); } };
+  const load = async () => { try { const { data } = await authApi.getProducts(); setProducts(data.products || []); } catch { toast.error('Could not load your products.'); } finally { setLoading(false); } };
   useEffect(() => { load(); }, []);
 
-  const filtered = products.filter(p =>
-    (!search.name || p.productName?.toLowerCase().includes(search.name.toLowerCase())) &&
-    (!search.code || p.productCode?.toLowerCase().includes(search.code.toLowerCase())) &&
-    (!search.description || p.description?.toLowerCase().includes(search.description.toLowerCase())) &&
-    (!search.harmonized || p.harmonizedCode?.includes(search.harmonized))
-  );
+  const has = (v: any, q: string) => !q || String(v || '').toLowerCase().includes(q.trim().toLowerCase());
+  const filtered = products.filter(p => has(p.productName, applied.name) && has(p.productCode, applied.code) && has(p.description, applied.description) && has(p.harmonizedCode, applied.harmonized));
+
+  const openAdd = () => { setForm({ ...EMPTY }); setFormError(''); setModal({}); };
+  const openEdit = (p: any) => {
+    setForm({
+      productName: p.productName || '', productCode: p.productCode || '', description: p.description || '',
+      harmonizedCode: p.harmonizedCode || '', unitPrice: String(p.unitPrice ?? 0), originCountry: countryCode(p.originCountry),
+    });
+    setFormError(''); setModal({ id: p._id });
+  };
+  const closeModal = () => { setModal(null); setFormError(''); };
 
   const handleSave = async () => {
-    if (!form.productName || !form.productCode) { toast.error('Product Name and Code are required.'); return; }
+    const problem = validate(form);
+    if (problem) { setFormError(problem); return; }
+    setFormError('');
     setSaving(true);
-    try { await authApi.addProduct(form); await load(); toast.success('Product saved.'); setShowModal(false); setForm({ ...EMPTY }); }
-    catch (err: any) { toast.error(err?.response?.data?.message || 'Failed to save.'); }
+    try {
+      const payload = { ...form, unitPrice: parseFloat(form.unitPrice) };
+      if (modal?.id) await authApi.updateProduct(modal.id, payload); else await authApi.addProduct(payload);
+      await load();
+      toast.success(modal?.id ? 'Product updated.' : 'Product saved.');
+      closeModal();
+    } catch (err: any) { setFormError(err?.response?.data?.message || 'Failed to save the product.'); }
     finally { setSaving(false); }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Remove this product?')) return;
-    setDeleting(id);
-    try { await authApi.deleteProduct(id); await load(); toast.success('Product removed.'); }
-    catch { toast.error('Failed to remove.'); } finally { setDeleting(null); }
+  const handleDelete = async () => {
+    if (!confirmId) return;
+    setDeleting(true);
+    try { await authApi.deleteProduct(confirmId); await load(); toast.success('Product deleted.'); setConfirmId(null); }
+    catch { toast.error('Failed to delete the product.'); } finally { setDeleting(false); }
   };
 
-  const f = (field: string, value: any) => setForm(p => ({ ...p, [field]: value }));
+  const f = (field: keyof Form, value: string) => setForm(p => ({ ...p, [field]: value }));
+  const money = (n: any) => (typeof n === 'number' ? `$${n.toFixed(2)}` : '—');
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
         <h2 className="text-base font-semibold text-gray-800">Manage Products</h2>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setShowModal(true)} className="px-4 py-1.5 text-xs font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
+          <button onClick={openAdd} className="px-4 py-1.5 text-xs font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
             <Plus className="w-3.5 h-3.5" /> Add New Product +
           </button>
-          <button className="px-4 py-1.5 text-xs font-semibold rounded border border-gray-300 text-gray-600 hover:border-[#00529B] flex-1 sm:flex-initial">Import Products (CSV)</button>
+          <button onClick={() => setShowImport(true)} className="px-4 py-1.5 text-xs font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex-1 sm:flex-initial">Import Products (CSV)</button>
         </div>
       </div>
 
       {/* Search */}
-      <div className="px-6 py-4 border-b border-gray-100">
+      <form className="px-6 py-4 border-b border-gray-100" onSubmit={e => { e.preventDefault(); setApplied({ ...search }); }}>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           <div><label className={lbl}>Product Name</label><input className={inp} value={search.name} onChange={e => setSearch(p => ({ ...p, name: e.target.value }))} /></div>
           <div><label className={lbl}>Product Code</label><input className={inp} value={search.code} onChange={e => setSearch(p => ({ ...p, code: e.target.value }))} /></div>
@@ -66,18 +102,20 @@ export default function ProductsPage() {
           <div><label className={lbl}>Harmonized HS Code</label><input className={inp} value={search.harmonized} onChange={e => setSearch(p => ({ ...p, harmonized: e.target.value }))} /></div>
         </div>
         <div className="flex flex-wrap gap-2 mt-3">
-          <button className="px-5 py-1.5 text-xs font-semibold border border-gray-300 rounded text-gray-600 hover:border-[#00529B] flex-1 sm:flex-initial"><Search className="w-3 h-3 inline mr-1" />Search</button>
-          <button onClick={() => setSearch({ name:'',code:'',description:'',harmonized:'' })} className="px-4 py-1.5 text-xs border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Reset</button>
+          <button type="submit" className="px-5 py-1.5 text-xs font-semibold border border-gray-300 rounded text-gray-600 hover:border-[#00529B] flex-1 sm:flex-initial">Search</button>
+          <button type="button" onClick={() => { const e = { name: '', code: '', description: '', harmonized: '' }; setSearch(e); setApplied(e); }} className="px-4 py-1.5 text-xs border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Reset</button>
         </div>
-      </div>
+      </form>
 
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-[#00529B]" /></div>
-      ) : filtered.length === 0 ? (
+      ) : products.length === 0 ? (
         <div className="px-6 py-8">
-          <p className="text-sm font-semibold text-gray-700 mb-2">Do you ship items internationally often? If you do, then capturing your products here will help to save time completing your customs invoice every time.</p>
-          <p className="text-sm text-gray-500">Simply capture your product details here, and the next time you need to create a customs invoice all the fields will populate for you.</p>
+          <p className="text-sm font-semibold text-gray-700 mb-2">Do you ship the items things internationally often? If you do, then capturing your products here will help to save time completing your customs invoice every time.</p>
+          <p className="text-sm font-semibold text-gray-700">Simply capture your product details here, and the next time you need to create a customs invoice all the fields will populate for you.</p>
         </div>
+      ) : filtered.length === 0 ? (
+        <div className="text-center py-12 text-gray-400 text-sm">No products match your search.</div>
       ) : (
         <>
         {/* Mobile cards */}
@@ -102,15 +140,17 @@ export default function ProductsPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-[10px] uppercase tracking-wide text-gray-400 mb-0.5">Unit Price</p>
-                    <p className="font-bold text-[#00529B] text-base leading-tight">${p.unitPrice?.toFixed(2)}</p>
+                    <p className="font-bold text-[#00529B] text-base leading-tight">{money(p.unitPrice)}</p>
                   </div>
                 </div>
                 <p className="text-gray-400">Origin: {p.originCountry}</p>
               </div>
-              <div className="border-t border-gray-100 bg-gray-50/60">
-                <button onClick={() => handleDelete(p._id)} disabled={deleting === p._id}
-                  className="w-full flex items-center justify-center gap-1 py-3 text-[11px] font-semibold text-gray-500 hover:bg-red-50 hover:text-red-500 transition-colors">
-                  {deleting === p._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />} Delete
+              <div className="grid grid-cols-2 border-t border-gray-100 divide-x divide-gray-100 bg-gray-50/60">
+                <button onClick={() => openEdit(p)} className="flex items-center justify-center gap-1 py-3 text-[11px] font-semibold text-gray-500 hover:bg-white hover:text-[#00529B] transition-colors">
+                  <Edit2 className="w-4 h-4" /> Edit
+                </button>
+                <button onClick={() => setConfirmId(p._id)} className="flex items-center justify-center gap-1 py-3 text-[11px] font-semibold text-gray-500 hover:bg-red-50 hover:text-red-500 transition-colors">
+                  <Trash2 className="w-4 h-4" /> Delete
                 </button>
               </div>
             </div>
@@ -130,11 +170,14 @@ export default function ProductsPage() {
                 <td className="px-5 py-3 text-gray-600 text-xs font-mono">{p.productCode}</td>
                 <td className="px-5 py-3 text-gray-500 text-xs">{p.description}</td>
                 <td className="px-5 py-3 text-gray-500 text-xs">{p.harmonizedCode}</td>
-                <td className="px-5 py-3 text-gray-700">${p.unitPrice?.toFixed(2)}</td>
+                <td className="px-5 py-3 text-gray-700">{money(p.unitPrice)}</td>
                 <td className="px-5 py-3 text-gray-500 text-xs">{p.originCountry}</td>
-                <td className="px-5 py-3"><button onClick={() => handleDelete(p._id)} disabled={deleting === p._id} className="p-1 text-gray-300 hover:text-red-500 transition-colors">
-                  {deleting === p._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                </button></td>
+                <td className="px-5 py-3">
+                  <div className="flex items-center gap-2">
+                    <button title="Edit" aria-label="Edit product" onClick={() => openEdit(p)} className="p-1 text-gray-400 hover:text-[#00529B] transition-colors"><Edit2 className="w-3.5 h-3.5" /></button>
+                    <button title="Delete" aria-label="Delete product" onClick={() => setConfirmId(p._id)} className="p-1 text-gray-400 hover:text-red-500 transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -143,36 +186,43 @@ export default function ProductsPage() {
         </>
       )}
 
-      {/* Add Product Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <h3 className="font-semibold text-gray-800">Add New Product</h3>
-              <button onClick={() => setShowModal(false)}><X className="w-5 h-5 text-gray-400" /></button>
-            </div>
-            <div className="p-5 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label className={lbl}>Product Name <span className="text-red-500">*</span></label><input className={inp} value={form.productName} onChange={e => f('productName', e.target.value)} /></div>
-                <div><label className={lbl}>Description <span className="text-red-500">*</span></label><input className={inp} value={form.description} onChange={e => f('description', e.target.value)} /></div>
-                <div><label className={lbl}>Harmonized HS Code <span className="text-red-500">*</span></label><input className={inp} value={form.harmonizedCode} onChange={e => f('harmonizedCode', e.target.value)} /></div>
-                <div><label className={lbl}>Product Code <span className="text-red-500">*</span></label><input className={inp} value={form.productCode} onChange={e => f('productCode', e.target.value)} /></div>
-                <div><label className={lbl}>Unit Price <span className="text-red-500">*</span></label><input type="number" min="0" step="0.01" className={inp} value={form.unitPrice} onChange={e => f('unitPrice', parseFloat(e.target.value))} /></div>
-                <div><label className={lbl}>Origin Country <span className="text-red-500">*</span></label>
-                  <select className={inp} value={form.originCountry} onChange={e => f('originCountry', e.target.value)}>
-                    {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
+      {/* Add / Edit Product Modal */}
+      {modal && (
+        <ModalShell title={modal.id ? 'Edit Product' : 'Add New Product'} onClose={closeModal}>
+          <div className="p-5 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label className={lbl}>Product Name <span className="text-red-500">*</span></label><input className={inp} maxLength={100} value={form.productName} onChange={e => f('productName', e.target.value)} /></div>
+              <div><label className={lbl}>Description <span className="text-red-500">*</span></label><input className={inp} maxLength={200} value={form.description} onChange={e => f('description', e.target.value)} /></div>
+              <div><label className={lbl}>Harmonized HS Code <span className="text-red-500">*</span></label><input className={inp} maxLength={30} placeholder="e.g. 4901.99.0000" value={form.harmonizedCode} onChange={e => f('harmonizedCode', e.target.value)} /></div>
+              <div><label className={lbl}>Product Code <span className="text-red-500">*</span></label><input className={inp} maxLength={50} value={form.productCode} onChange={e => f('productCode', e.target.value)} /></div>
+              <div><label className={lbl}>Unit Price <span className="text-red-500">*</span></label><input type="number" inputMode="decimal" min="0" step="0.01" className={inp} value={form.unitPrice} onChange={e => f('unitPrice', e.target.value)} /></div>
+              <div><label className={lbl}>Origin Country <span className="text-red-500">*</span></label>
+                <select className={inp} value={form.originCountry} onChange={e => f('originCountry', e.target.value)}>
+                  {COUNTRY_OPTIONS.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+                </select>
               </div>
             </div>
-            <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100">
-              <button onClick={handleSave} disabled={saving} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-2 disabled:opacity-60 flex-1 sm:flex-initial">
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Save Product
-              </button>
-              <button onClick={() => setShowModal(false)} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Cancel</button>
-            </div>
           </div>
-        </div>
+          {formError && <div role="alert" className="mx-5 mb-3 bg-red-50 border border-red-200 rounded px-3 py-2 text-xs text-red-700">{formError}</div>}
+          <div className="flex flex-wrap gap-3 px-5 py-4 border-t border-gray-100">
+            <button onClick={handleSave} disabled={saving} className="px-5 py-2 text-sm font-semibold rounded text-white bg-[#00529B] hover:bg-[#00529B]/90 flex items-center justify-center gap-2 disabled:opacity-60 flex-1 sm:flex-initial">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Save Product
+            </button>
+            <button onClick={closeModal} className="px-4 py-2 text-sm border border-gray-300 rounded text-gray-500 flex-1 sm:flex-initial">Cancel</button>
+          </div>
+        </ModalShell>
+      )}
+
+      {confirmId && (
+        <ConfirmDeleteModal title="Delete Product" message="Are you sure you want to delete this product? This cannot be undone."
+          busy={deleting} onConfirm={handleDelete} onCancel={() => setConfirmId(null)} />
+      )}
+
+      {showImport && (
+        <ImportCsvModal title="Upload Product List" noun="product list" eraseLabel="Erase existing Products"
+          templateName="products_list_template.csv" headers={CSV_HEADERS} example={CSV_EXAMPLE}
+          onUpload={async (csv, erase) => { const { data } = await authApi.importProducts(csv, erase); await load(); return { message: data.message || 'Products imported.' }; }}
+          onClose={() => setShowImport(false)} />
       )}
     </div>
   );

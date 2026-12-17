@@ -37,21 +37,19 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
       {/* Navbar auto-shows AuthNavbar since user is logged in */}
       <Navbar />
 
-      {/* Sub-nav — only for My Account pages, not History & Tracking */}
+      {/* Sub-nav (netParcel dark strip) — only for My Account pages, not History & Tracking */}
       {isMyAccount && (
-        <div className="bg-white border-b border-gray-200 sticky top-20 z-40 shadow-sm">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex overflow-x-auto -mb-px">
+        <div className="bg-[#343a40] sticky top-20 z-40 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4">
+            <div className="flex overflow-x-auto">
               {SUB_TABS.map(({ href, key }) => {
-                const active = pathname === href || (href === '/account/payment' && pathname === '/account');
+                const active = pathname === href || (href === '/account/payment' && (pathname === '/account' || pathname.startsWith('/account/payment/')));
                 return (
                   <Link
                     key={href}
                     href={href}
-                    className={`flex-shrink-0 px-4 py-3 text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors ${
-                      active
-                        ? 'text-[#1B2B6B] font-semibold border-[#1B2B6B]'
-                        : 'text-gray-500 border-transparent hover:text-[#1B2B6B] hover:border-gray-300'
+                    className={`flex-1 flex-shrink-0 text-center px-4 py-4 text-[13px] font-bold text-white whitespace-nowrap transition-colors ${
+                      active ? 'bg-black/25' : 'opacity-90 hover:bg-white/10 hover:opacity-100'
                     }`}
                   >
                     {t(key)}

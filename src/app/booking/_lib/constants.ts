@@ -200,4 +200,7 @@ export const MINS = ['00', '15', '30', '45'];
 export const PICKUP_LOCS = ['Front Door', 'Back Door', 'Side Door', 'Reception', 'Mailroom'];
 
 // ─── Step indicator ───────────────────────────────────────────────────────────
-export const STEPS = ['SHIPMENT DETAILS', 'GET QUOTE', 'REVIEW', 'PAYMENT', 'VIEW & PRINT LABEL'];
+// netParcel's four steps. The booking flow itself has five states (0 details, 1 quote, 2 review, 3 payment,
+// 4 label); review and payment share the third segment, exactly like netParcel's REVIEW & PAYMENT.
+export const STEPS = ['SHIPMENT DETAILS', 'GET QUOTE', 'REVIEW & PAYMENT', 'VIEW & PRINT SHIPPING LABEL'];
+export const STEP_SEGMENT = [0, 1, 2, 2, 3];
