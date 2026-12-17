@@ -8,7 +8,7 @@ export function PayPalPaymentForm({ clientId, amount, currency, orderId, onAppro
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
       <p className="font-semibold text-brand-navy">Total charge: ${amount.toFixed(2)} {currency}</p>
-      <p className="text-sm text-gray-600">Pay securely with PayPal. Refund requests are reviewed and processed manually by our team under our cancellation policy.</p>
+      <p className="text-sm text-gray-600">Pay securely with PayPal. A same-day cancellation before any label is produced is refunded automatically; other refund requests are reviewed by our team under our cancellation policy.</p>
       <PayPalScriptProvider options={{ clientId, currency, intent: 'capture', components: 'buttons', disableFunding: 'card,credit,paylater,venmo' }}>
         <PayPalButtons fundingSource="paypal" createOrder={async () => orderId}
           onApprove={async data => { await onApprove(data.orderID); }} onError={onError} />

@@ -22,6 +22,14 @@ export default function ShipmentPanel({ shipment, onClose, onChanged }: { shipme
   const currency = current.payment?.currency || 'CAD';
   const products = current.customsInvoice?.products || [];
   const total = Math.round(Math.round(Number(carrierAmount) * 100) * 1.2) / 100;
+  const [confirmingCharge, setConfirmingCharge] = useState(false);
+  const [typedTotal, setTypedTotal] = useState('');
+  // Unusually large charges (over 100, or more than the customer paid for the booking) need the total typed again.
+  const paidAmount = Number(current.payment?.amount) || 0;
+  const largeCharge = Number(carrierAmount) > 100 || (paidAmount > 0 && total > paidAmount);
+  const typedMatches = !largeCharge || Number(typedTotal) === total;
+  const chargeReady = !!current.weightAdjustmentAgreement?.acceptedAt && !!invoiceReference.trim() && !!carrierWeight.trim() && Number.isFinite(total) && Number(carrierAmount) > 0;
+  useEffect(() => { setConfirmingCharge(false); setTypedTotal(''); }, [invoiceReference, carrierAmount, carrierWeight]);
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement;
@@ -90,7 +98,19 @@ export default function ShipmentPanel({ shipment, onClose, onChanged }: { shipme
           <label className="block text-sm space-y-1"><span>Carrier extra amount ({currency})</span><input className={inputClass} type="number" min="0.01" step="0.01" value={carrierAmount} onChange={e => setCarrierAmount(e.target.value)} /></label>
           <label className="block text-sm space-y-1"><span>Carrier weight with unit</span><input className={inputClass} placeholder="For example 3 kg" maxLength={100} value={carrierWeight} onChange={e => setCarrierWeight(e.target.value)} /></label>
           <p className="text-sm font-semibold">Customer charge {money(total, currency)}</p>
-          <button disabled={busy || !current.weightAdjustmentAgreement?.acceptedAt || !invoiceReference.trim() || !carrierWeight.trim() || !Number.isFinite(total) || !(Number(carrierAmount) > 0)} className="btn-primary disabled:opacity-40" onClick={() => perform(() => adminApi.chargeAdjustment(current._id, { invoiceReference, carrierAmount: Number(carrierAmount), carrierWeight }))}>{busy ? 'Processing…' : 'Charge customer'}</button>
+          {!confirmingCharge ? (
+            <button disabled={busy || !chargeReady} className="btn-primary disabled:opacity-40" onClick={() => setConfirmingCharge(true)}>Charge customer</button>
+          ) : (
+            <div role="alertdialog" aria-label="Confirm charge" className="border border-amber-300 bg-amber-50 rounded-lg p-4 space-y-3 text-sm">
+              <p className="font-semibold">Charge {money(total, currency)} to the customer's saved {current.payment?.method === 'paypal' ? 'PayPal account' : 'card'}?</p>
+              <p>Shipment {current.shipmentNumber} · invoice line {invoiceReference.trim()} · carrier weight {carrierWeight.trim()}. The customer paid {money(paidAmount, currency)} for this booking. This takes real money and cannot be undone here.</p>
+              {largeCharge && <label className="block space-y-1"><span className="text-red-700 font-semibold">This is a large charge. Type the customer charge ({total.toFixed(2)}) to confirm.</span><input className={inputClass} inputMode="decimal" value={typedTotal} onChange={e => setTypedTotal(e.target.value)} /></label>}
+              <div className="flex gap-2">
+                <button disabled={busy || !typedMatches} className="btn-primary disabled:opacity-40" onClick={() => { setConfirmingCharge(false); setTypedTotal(''); perform(() => adminApi.chargeAdjustment(current._id, { invoiceReference, carrierAmount: Number(carrierAmount), carrierWeight })); }}>{busy ? 'Processing…' : `Yes, charge ${money(total, currency)}`}</button>
+                <button disabled={busy} className="px-4 py-2 rounded-lg border border-gray-300 text-sm" onClick={() => { setConfirmingCharge(false); setTypedTotal(''); }}>Cancel</button>
+              </div>
+            </div>
+          )}
           <p className="text-xs text-gray-500">Use the same invoice line reference for the same adjustment. The result below records whether the charge succeeded or needs attention.</p>
         </section>}
         <section className="border-t pt-4 space-y-3">

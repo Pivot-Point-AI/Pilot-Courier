@@ -945,7 +945,7 @@ export default function BookingClient() {
                   <input type="checkbox" checked={acceptWeightAdjustment} onChange={e => setAcceptWeightAdjustment(e.target.checked)} className="mt-1 accent-brand-orange" />
                   <span>I authorize Pilot Courier to save my payment method securely with the payment provider and charge it later for any carrier weight adjustment, including applicable service charges. I will receive an email with the booked weight, carrier weight and amount charged. PayPal is available when connected and authorized.</span>
                 </label>
-                <p className="text-xs text-gray-500">By proceeding, you agree to our <Link href="/terms" target="_blank" rel="noopener" className="underline">Terms and refund policy</Link>. Refunds for card and PayPal payments are reviewed and processed manually by our team.</p>
+                <p className="text-xs text-gray-500">By proceeding, you agree to our <Link href="/terms" target="_blank" rel="noopener" className="underline">Terms and refund policy</Link>. A same-day cancellation before any label is produced is refunded automatically; other refunds are reviewed and processed by our team.</p>
               </div>
               <div className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button onClick={() => setStep(1)} className="px-5 py-2 text-sm font-semibold border border-gray-300 rounded text-gray-600 hover:border-brand-navy hover:text-brand-navy transition-all bg-white order-2 sm:order-1">

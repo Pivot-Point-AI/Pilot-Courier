@@ -6,7 +6,7 @@ import { useAuthStore } from '@/lib/store';
 import {
   Package, Users, DollarSign, Truck, Search, ChevronDown,
   RefreshCw, Download, Edit2, CheckCircle2, LayoutDashboard,
-  TrendingUp, Clock, Loader2
+  TrendingUp, Clock, Loader2, AlertTriangle
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ShipmentPanel from './ShipmentPanel';
@@ -29,7 +29,12 @@ export default function AdminDashboard() {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<any>(null);
   const [editStatusId, setEditStatusId] = useState<string | null>(null);
-  const [tab, setTab] = useState<'shipments' | 'users'>('shipments');
+  const [tab, setTab] = useState<'shipments' | 'activity'>('shipments');
+  const [needsAction, setNeedsAction] = useState(false);
+  const [audit, setAudit] = useState<any[]>([]);
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditPagination, setAuditPagination] = useState<any>(null);
+  const [auditLoading, setAuditLoading] = useState(false);
 
   useEffect(() => {
     if (!authReady) return; // the saved login is still being checked
@@ -44,7 +49,37 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (authReady && isAuthenticated && user?.role === 'admin') loadShipments();
-  }, [search, statusFilter, page, authReady, isAuthenticated, user?.role]);
+  }, [search, statusFilter, needsAction, page, authReady, isAuthenticated, user?.role]);
+
+  useEffect(() => {
+    if (tab === 'activity' && authReady && isAuthenticated && user?.role === 'admin') loadAudit();
+  }, [tab, auditPage, authReady, isAuthenticated, user?.role]);
+
+  const loadAudit = async () => {
+    setAuditLoading(true);
+    try {
+      const { data } = await adminApi.getAudit({ page: auditPage, limit: 25 });
+      setAudit(data.entries);
+      setAuditPagination(data.pagination);
+    } catch {
+      toast.error('Failed to load the activity log.');
+    } finally {
+      setAuditLoading(false);
+    }
+  };
+
+  // Turns a recorded request into plain words. Unknown routes fall back to the method and path.
+  const describeAudit = (e: any) => {
+    const p = String(e.path || '');
+    const rules: [RegExp, string][] = [
+      [/\/charge-adjustment/, 'Charged a weight adjustment'], [/\/approve-customs/, 'Confirmed customs codes'],
+      [/\/retry-label/, 'Retried the label'], [/\/release-label/, 'Emailed the label to the customer'],
+      [/\/refund/, 'Refunded a shipment'], [/\/cancel/, 'Cancelled a shipment'],
+      [/\/status/, 'Changed a shipment status'], [/\/price/, 'Overrode a price'],
+    ];
+    const hit = rules.find(([re]) => re.test(p));
+    return hit ? hit[1] : `${e.method} ${p}`;
+  };
 
   const loadDashboard = async () => {
     try {
@@ -58,7 +93,7 @@ export default function AdminDashboard() {
   const loadShipments = async () => {
     setLoading(true);
     try {
-      const { data } = await adminApi.getShipments({ page, limit: 15, status: statusFilter === 'all' ? undefined : statusFilter, search: search || undefined });
+      const { data } = await adminApi.getShipments({ page, limit: 15, status: statusFilter === 'all' ? undefined : statusFilter, search: search || undefined, needsAction: needsAction ? 1 : undefined });
       setShipments(data.shipments);
       setPagination(data.pagination);
     } catch {
@@ -153,6 +188,7 @@ export default function AdminDashboard() {
     { label: 'Active Shipments', value: stats.activeShipments, icon: Truck, color: 'text-purple-600', bg: 'bg-purple-50' },
     { label: 'Total Customers', value: stats.totalUsers, icon: Users, color: 'text-cyan-600', bg: 'bg-cyan-50' },
   ] : [];
+  const showNeedsAction = () => { setTab('shipments'); setStatusFilter('all'); setSearch(''); setNeedsAction(true); setPage(1); };
 
   if (!authReady || !isAuthenticated || user?.role !== 'admin') return <div className="p-12 text-center">Checking Admin access…</div>;
 
@@ -172,7 +208,7 @@ export default function AdminDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
           {statCards.map(({ label, value, icon: Icon, color, bg }) => (
             <div key={label} className="card p-5">
               <div className={`w-10 h-10 ${bg} rounded-xl flex items-center justify-center mb-3`}>
@@ -182,11 +218,74 @@ export default function AdminDashboard() {
               <p className="text-xs text-gray-500 mt-0.5">{label}</p>
             </div>
           ))}
-          {!stats && <div className="card p-5 col-span-5 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>}
+          {stats && (
+            <button onClick={showNeedsAction} className={`card p-5 text-left hover:shadow-md transition-shadow ${stats.needsAction > 0 ? 'ring-2 ring-red-200' : ''}`}>
+              <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center mb-3">
+                <AlertTriangle className="w-5 h-5 text-red-600" />
+              </div>
+              <p className="font-display font-800 text-2xl text-brand-navy">{stats.needsAction ?? 0}</p>
+              <p className="text-xs text-gray-500 mt-0.5">Needs action</p>
+            </button>
+          )}
+          {!stats && <div className="card p-5 col-span-6 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-gray-300" /></div>}
         </div>
 
+        {/* Tabs */}
+        <div className="flex gap-2 mb-4" role="tablist">
+          {([['shipments', 'Shipments'], ['activity', 'Activity log']] as const).map(([key, label]) => (
+            <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold ${tab === key ? 'bg-brand-navy text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}>{label}</button>
+          ))}
+        </div>
+
+        {tab === 'activity' && (
+          <div className="card overflow-hidden">
+            <div className="p-5 border-b border-gray-100 flex items-center gap-3">
+              <h2 className="font-display font-700 text-brand-navy text-lg flex-1">Activity log</h2>
+              <p className="text-xs text-gray-400 hidden sm:block">Every admin action and refused attempt, newest first</p>
+              <button onClick={loadAudit} aria-label="Refresh activity log" className="p-2 hover:bg-gray-50 rounded-lg text-gray-400 hover:text-gray-600"><RefreshCw className="w-4 h-4" /></button>
+            </div>
+            <div className="overflow-x-auto">
+              {auditLoading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-brand-orange" /></div> : (
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-gray-100 bg-gray-50/50">
+                      {['When', 'Who', 'What', 'Shipment / target', 'Result', 'IP'].map(h => <th key={h} className="text-left px-4 py-3 text-xs font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {audit.map((e: any) => (
+                      <tr key={e._id}>
+                        <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{new Date(e.createdAt).toLocaleString()}</td>
+                        <td className="px-4 py-3 text-xs text-gray-700">{e.admin?.email || e.adminEmail || '—'}</td>
+                        <td className="px-4 py-3 text-xs font-semibold text-gray-800">{describeAudit(e)}</td>
+                        <td className="px-4 py-3 text-xs font-mono text-gray-500 break-all">{e.targetId || '—'}</td>
+                        <td className="px-4 py-3 text-xs">
+                          <span className={e.status >= 200 && e.status < 300 ? 'text-green-700' : 'text-red-700'}>{e.status >= 200 && e.status < 300 ? 'Done' : `Refused or failed (${e.status})`}</span>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-gray-400">{e.ip || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              {!auditLoading && audit.length === 0 && <p className="text-center py-12 text-sm text-gray-400">No activity recorded yet.</p>}
+            </div>
+            {auditPagination && auditPagination.pages > 1 && (
+              <div className="p-4 border-t border-gray-100 flex items-center justify-between text-sm">
+                <p className="text-gray-400 text-xs">{auditPagination.total} entries</p>
+                <div className="flex items-center gap-2">
+                  <button onClick={() => setAuditPage(p => Math.max(1, p - 1))} disabled={auditPage === 1} className="px-3 py-1.5 border border-gray-200 rounded-lg text-xs hover:bg-gray-50 disabled:opacity-40">Prev</button>
+                  <span className="text-xs text-gray-500">Page {auditPage} of {auditPagination.pages}</span>
+                  <button onClick={() => setAuditPage(p => Math.min(auditPagination.pages, p + 1))} disabled={auditPage === auditPagination.pages} className="px-3 py-1.5 border border-gray-200 rounded-lg text-xs hover:bg-gray-50 disabled:opacity-40">Next</button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Shipments Table */}
-        <div className="card overflow-hidden">
+        {tab === 'shipments' && <div className="card overflow-hidden">
           {/* Table Header */}
           <div className="p-5 border-b border-gray-100 flex flex-wrap items-center gap-3">
             <h2 className="font-display font-700 text-brand-navy text-lg flex-1">Shipments</h2>
@@ -202,6 +301,12 @@ export default function AdminDashboard() {
                 className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-orange w-56"
               />
             </div>
+
+            <button
+              onClick={() => { setNeedsAction(v => !v); setPage(1); }}
+              aria-pressed={needsAction}
+              className={`px-3 py-2 rounded-lg text-sm font-semibold border ${needsAction ? 'bg-red-600 border-red-600 text-white' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+            >Needs action{stats ? ` (${stats.needsAction ?? 0})` : ''}</button>
 
             {/* Status Filter */}
             <select
@@ -326,7 +431,7 @@ export default function AdminDashboard() {
               </div>
             </div>
           )}
-        </div>
+        </div>}
       </div>
       {selectedShipment && <ShipmentPanel key={selectedShipment._id} shipment={selectedShipment} onClose={() => setSelectedShipment(null)} onChanged={afterAction} />}
     </div>
