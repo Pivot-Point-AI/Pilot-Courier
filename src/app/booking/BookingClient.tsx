@@ -1,6 +1,6 @@
 'use client';
 import { isPostalFormatValid } from '@/lib/postal';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
@@ -22,6 +22,7 @@ import { normalizeHsCode, requiresTenDigitHts, hasTenDigits } from '@/lib/hs-cod
 import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT, CUSMA_COUNTRIES, isSection232Restricted } from './_lib/constants';
 import { type BookingDraft, type PickupPreference, DRAFT_VERSION, draftKey, pickupPrefKey, readLocal, writeLocal, removeLocal } from './_lib/local-draft';
 import { StepBar } from './_components/StepBar';
+import { useAppliedSettings } from '@/lib/user-settings';
 import { ShipmentModeTabs } from './_components/ShipmentModeTabs';
 import { ShipmentDetailsStep } from './_components/ShipmentDetailsStep';
 import { RateCard } from './_components/RateCard';
@@ -34,6 +35,7 @@ import { guestFlowAvailable, readGuestSession, writeGuestSession, clearGuestSess
 export default function BookingClient() {
   const router = useRouter();
   const { isAuthenticated, user } = useAuthStore();
+  const appliedSettings = useAppliedSettings(); // null until the person has saved System Settings
   const [step, setStep] = useState(0); // 0=details, 1=quote, 2=review, 3=label
 
   // Addresses
@@ -70,6 +72,19 @@ export default function BookingClient() {
   const [saveShipperToBook, setSaveShipperToBook] = useState(false);
   const [saveRecipientToBook, setSaveRecipientToBook] = useState(false);
   const [notifyRecipient, setNotifyRecipient] = useState(true);
+
+  // System Settings: starting values only. Skipped for anyone who never saved the Settings page, and the
+  // units are left alone when the form was filled from a Quick Quote (it carries its own units).
+  const settingsApplied = useRef(false);
+  useEffect(() => {
+    if (settingsApplied.current || !appliedSettings) return;
+    settingsApplied.current = true;
+    setNotifyRecipient(appliedSettings.notifyRecipient);
+    if (!sessionStorage.getItem('pc_quote_form')) {
+      setWeightUnit(appliedSettings.unit === 'imperial' ? 'lbs' : 'kg');
+      setDimUnit(appliedSettings.unit === 'imperial' ? 'in' : 'cm');
+    }
+  }, [appliedSettings]);
 
   // Draft saved in this browser, offered for restore on arrival
   const [pendingDraft, setPendingDraft] = useState<BookingDraft | null>(null);
@@ -703,7 +718,7 @@ export default function BookingClient() {
 
       <div className="pt-24">
         <ShipmentModeTabs mode="single" />
-        <StepBar current={step} />
+        {appliedSettings?.showSteps !== false && <StepBar current={step} />}
 
         <div className="max-w-6xl mx-auto px-4 py-6">
 

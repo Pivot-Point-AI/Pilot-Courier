@@ -19,6 +19,7 @@ import { ProvinceSelect } from './_components/ProvinceSelect';
 import { CityInput } from './_components/CityInput';
 import { PinIcon } from './_components/PinIcon';
 import { PackageDetailsSection } from './_components/PackageDetailsSection';
+import { useAppliedSettings } from '@/lib/user-settings';
 
 // Canada and most countries say "Postal Code"; only the US says "ZIP Code".
 const postalLabel = (country: string) => (country === 'US' ? 'ZIP Code' : 'Postal Code');
@@ -28,6 +29,7 @@ const postalPlaceholder = (country: string) => (country === 'CA' ? 'e.g. L1Z 0R6
 export default function QuoteClient() {
   const router = useRouter();
   const { isAuthenticated } = useAuthStore();
+  const appliedSettings = useAppliedSettings(); // null until the person has saved System Settings
   // Mounted guard (as in Navbar): auth comes from localStorage, so the server render — and the first client
   // render — must be the signed-out form to avoid a hydration mismatch.
   const [mounted, setMounted] = useState(false);
@@ -50,6 +52,16 @@ export default function QuoteClient() {
   const [destProvinces, setDestProvinces] = useState<{ label: string; value: string }[]>([]);
   const [noPrice, setNoPrice] = useState(false);
   const [postalLookingUp, setPostalLookingUp] = useState<'origin' | 'destination' | null>(null);
+
+  // System Settings unit of measurement: a starting value only (not when a saved quote is being resumed).
+  const unitApplied = useRef(false);
+  useEffect(() => {
+    if (unitApplied.current || !appliedSettings) return;
+    unitApplied.current = true;
+    if (sessionStorage.getItem('pc_quote_form')) return;
+    const imperial = appliedSettings.unit === 'imperial';
+    setForm(p => ({ ...p, weightUnit: imperial ? 'lbs' : 'kg', dimensionUnit: imperial ? 'in' : 'cm' }));
+  }, [appliedSettings]);
 
   useEffect(() => {
     const stored = sessionStorage.getItem('pc_quote_form');

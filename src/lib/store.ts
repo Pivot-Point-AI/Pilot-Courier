@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { authApi } from './api';
 import { clearBrowserSession, clearLogin } from './session-cleanup';
+import type { UserSettingsState } from './user-settings';
 
 interface User {
   id: string;
@@ -11,6 +12,8 @@ interface User {
   phone: string;
   role: 'customer' | 'admin';
   savedAddresses?: any[];
+  /** System Settings; absent on older sessions until the next fetchMe. */
+  settings?: UserSettingsState;
 }
 
 interface AuthState {
@@ -26,6 +29,7 @@ interface AuthState {
   /** The server rejected the login (expired or removed): forget it, keep the person's drafts. */
   handleUnauthorized: () => void;
   fetchMe: () => Promise<void>;
+  setSettings: (settings: UserSettingsState) => void;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -69,6 +73,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     clearLogin();
     set({ user: null, token: null, isAuthenticated: false, authReady: true });
   },
+
+  setSettings: (settings) => set(state => (state.user ? { user: { ...state.user, settings } } : {})),
 
   fetchMe: async () => {
     try {

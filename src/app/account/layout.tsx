@@ -5,23 +5,25 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { useAuthStore } from '@/lib/store';
+import { useT, type I18nKey } from '@/lib/i18n';
 
-const SUB_TABS = [
-  { href: '/account/payment',   label: 'Account / Payment' },
-  { href: '/account/addresses', label: 'Address Book' },
-  { href: '/account/invoices',  label: 'Invoices' },
-  { href: '/account/stores',    label: 'Stores' },
-  { href: '/account/carriers',  label: 'Carriers' },
-  { href: '/account/products',  label: 'Products' },
-  { href: '/account/packages',  label: 'Packages' },
-  { href: '/account/quotes',    label: 'Saved Quotes' },
-  { href: '/account/tickets',   label: 'Tickets' },
+const SUB_TABS: { href: string; label: string; key: I18nKey }[] = [
+  { href: '/account/payment',   label: 'Account / Payment', key: 'tabPayment' },
+  { href: '/account/addresses', label: 'Address Book', key: 'tabAddresses' },
+  { href: '/account/invoices',  label: 'Invoices', key: 'tabInvoices' },
+  { href: '/account/stores',    label: 'Stores', key: 'tabStores' },
+  { href: '/account/carriers',  label: 'Carriers', key: 'tabCarriers' },
+  { href: '/account/products',  label: 'Products', key: 'tabProducts' },
+  { href: '/account/packages',  label: 'Packages', key: 'tabPackages' },
+  { href: '/account/quotes',    label: 'Saved Quotes', key: 'tabQuotes' },
+  { href: '/account/tickets',   label: 'Tickets', key: 'tabTickets' },
 ];
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, fetchMe } = useAuthStore();
+  const t = useT();
 
   const isMyAccount = !pathname.startsWith('/account/shipments');
 
@@ -40,7 +42,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         <div className="bg-white border-b border-gray-200 sticky top-20 z-40 shadow-sm">
           <div className="max-w-7xl mx-auto px-6">
             <div className="flex overflow-x-auto -mb-px">
-              {SUB_TABS.map(({ href, label }) => {
+              {SUB_TABS.map(({ href, key }) => {
                 const active = pathname === href || (href === '/account/payment' && pathname === '/account');
                 return (
                   <Link
@@ -52,7 +54,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
                         : 'text-gray-500 border-transparent hover:text-[#1B2B6B] hover:border-gray-300'
                     }`}
                   >
-                    {label}
+                    {t(key)}
                   </Link>
                 );
               })}

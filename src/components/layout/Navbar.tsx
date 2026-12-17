@@ -3,14 +3,16 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Menu, X, ChevronDown, LogOut, LayoutDashboard, Bell, Calculator, User } from 'lucide-react';
+import { Menu, X, ChevronDown, LogOut, LayoutDashboard, Bell, Calculator, User, Settings } from 'lucide-react';
 import { useAuthStore } from '@/lib/store';
+import { useT } from '@/lib/i18n';
 
 // ── Authenticated 4-tab navbar (netParcel style) ──────────────────────────────
 function AuthNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuthStore();
+  const t = useT();
   const [dropOpen, setDropOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropRef = useRef<HTMLDivElement>(null);
@@ -26,13 +28,13 @@ function AuthNavbar() {
   const tabs = [
     {
       href: '/quote',
-      label: 'QUICK QUOTE',
+      label: t('quickQuote').toUpperCase(),
       active: pathname.startsWith('/quote'),
       icon: <Calculator className="w-4 h-4 flex-shrink-0" />,
     },
     {
       href: '/booking',
-      label: 'RATE & SHIP',
+      label: t('rateShip').toUpperCase(),
       active: pathname.startsWith('/booking'),
       icon: (
         <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -43,7 +45,7 @@ function AuthNavbar() {
     },
     {
       href: '/account/shipments',
-      label: 'HISTORY & TRACKING',
+      label: t('history').toUpperCase(),
       active: pathname.startsWith('/account/shipments') || pathname.startsWith('/track'),
       icon: (
         <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -53,7 +55,7 @@ function AuthNavbar() {
     },
     {
       href: '/account/payment',
-      label: 'MY ACCOUNT',
+      label: t('myAccount').toUpperCase(),
       active: pathname.startsWith('/account') && !pathname.startsWith('/account/shipments'),
       icon: (
         <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -110,7 +112,7 @@ function AuthNavbar() {
                 <span className="w-7 h-7 rounded-full bg-[#1B2B6B] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                   {user?.firstName?.[0]?.toUpperCase()}
                 </span>
-                <span className="hidden sm:block font-medium">{user?.firstName}</span>
+                <span className="hidden sm:block font-medium">{t('welcome')}, {user?.firstName}</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform ${dropOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -120,17 +122,21 @@ function AuthNavbar() {
                     <p className="text-sm font-semibold text-gray-800">{user?.firstName} {user?.lastName}</p>
                     <p className="text-xs text-gray-400 truncate mt-0.5">{user?.email}</p>
                   </div>
+                  <Link href="/settings" onClick={() => setDropOpen(false)}
+                    className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50">
+                    <Settings className="w-4 h-4 text-[#1B2B6B]" /> {t('settings')}
+                  </Link>
                   {user?.role === 'admin' && (
                     <Link href="/admin" onClick={() => setDropOpen(false)}
                       className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50">
-                      <LayoutDashboard className="w-4 h-4 text-[#1B2B6B]" /> Admin Dashboard
+                      <LayoutDashboard className="w-4 h-4 text-[#1B2B6B]" /> {t('adminDashboard')}
                     </Link>
                   )}
                   <button
                     onClick={() => { logout(); setDropOpen(false); router.push('/'); }}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50"
                   >
-                    <LogOut className="w-4 h-4" /> Sign Out
+                    <LogOut className="w-4 h-4" /> {t('signOut')}
                   </button>
                 </div>
               )}

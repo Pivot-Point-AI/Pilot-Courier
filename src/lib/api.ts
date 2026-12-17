@@ -46,6 +46,8 @@ export const authApi = {
   resetPassword: (token: string, password: string) => api.post('/auth/reset-password', { token, password }),
   getMe: () => api.get('/auth/me'),
   updateProfile: (data: any) => api.patch('/auth/profile', data),
+  getSettings: () => api.get('/auth/settings'),
+  updateSettings: (data: any) => api.put('/auth/settings', data),
   updateFullProfile: (data: any) => api.patch('/auth/profile/full', data),
   // Addresses
   addAddress: (data: any) => api.post('/auth/addresses', data),
