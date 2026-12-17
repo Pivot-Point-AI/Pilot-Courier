@@ -56,6 +56,7 @@ export default function SettingsPage() {
   };
 
   const save = async () => {
+    if (!useAuthStore.getState().isAuthenticated) { router.replace('/auth/login?next=/settings'); return; }
     setSaving(true);
     try {
       const { data } = await authApi.updateSettings(form);
@@ -108,7 +109,7 @@ export default function SettingsPage() {
 
           <button
             onClick={save}
-            disabled={saving || !isAuthenticated}
+            disabled={saving}
             className="mt-6 inline-flex items-center gap-2 bg-[#0a5f93] hover:bg-[#084c76] text-white text-sm font-bold px-5 py-3 rounded disabled:opacity-60"
           >
             {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('saving')}</> : t('save')}
