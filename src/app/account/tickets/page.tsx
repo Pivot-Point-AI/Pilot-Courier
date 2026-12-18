@@ -33,6 +33,7 @@ export default function TicketsPage() {
   const user = useAuthStore(s => s.user);
   const [tickets, setTickets] = useState<any[]>([]);
   const [searched, setSearched] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ subject?: string; type?: string; message?: string }>({});
   const [showModal, setShowModal] = useState(false);
@@ -76,11 +77,15 @@ export default function TicketsPage() {
       });
       setTickets(data.tickets || []);
       setSearched(true);
-    } catch { toast.error('Could not load your tickets.'); }
+      setLoadFailed(false);
+    } catch { toast.error('Could not load your tickets.'); if (!searched) setLoadFailed(true); }
     finally { setLoading(false); }
   };
 
-  const handleReset = () => { setSf({ ...EMPTY_FILTERS }); setTickets([]); setSearched(false); setFilterError(''); };
+  const handleReset = () => { setSf({ ...EMPTY_FILTERS }); setFilterError(''); runSearch({ ...EMPTY_FILTERS }); };
+
+  // List the customer's tickets as soon as the page opens, so a ticket just submitted is there to see.
+  useEffect(() => { if (user) runSearch({ ...EMPTY_FILTERS }); }, [!!user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openNew = () => { resetForm(); setShowModal(true); };
 
@@ -109,7 +114,7 @@ export default function TicketsPage() {
       else toast.success(`${label} submitted. Our team will respond shortly.`);
       setShowModal(false);
       resetForm();
-      if (searched) await runSearch();
+      await runSearch();
     } catch (err: any) { toast.error(err?.response?.data?.message || 'Failed to submit ticket.'); }
     finally { setSaving(false); }
   };
@@ -125,7 +130,7 @@ export default function TicketsPage() {
       </PageHeader>
 
       <Panel>
-        <MobileFilters defaultOpen count={(Object.keys(EMPTY_FILTERS) as (keyof typeof EMPTY_FILTERS)[]).filter(k => sf[k] !== EMPTY_FILTERS[k]).length}>
+        <MobileFilters count={(Object.keys(EMPTY_FILTERS) as (keyof typeof EMPTY_FILTERS)[]).filter(k => sf[k] !== EMPTY_FILTERS[k]).length}>
         <form onSubmit={e => { e.preventDefault(); runSearch(); }} className="px-5 sm:px-6 py-5 border-b border-slate-200">
           {filterError && <Alert className="mb-4">{filterError}</Alert>}
           <div className="grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-[repeat(6,minmax(0,1fr))_auto] items-end gap-4">
@@ -147,9 +152,10 @@ export default function TicketsPage() {
         </form>
         </MobileFilters>
 
-        {/* Nothing is listed until Search is pressed, like netParcel. */}
-        {loading && !searched ? <LoadingRows rows={4} /> : !searched ? (
-          <EmptyState icon={LifeBuoy} title="Find your tickets">Press Search to see all your tickets, or narrow them down with the filters first.</EmptyState>
+        {loadFailed && !searched ? (
+          <EmptyState icon={LifeBuoy} title="Could not load your tickets" action={<Button onClick={() => runSearch()}>Try again</Button>}>Please check your connection and try again.</EmptyState>
+        ) : !searched ? <LoadingRows rows={4} /> : tickets.length === 0 && JSON.stringify(sf) === JSON.stringify(EMPTY_FILTERS) ? (
+          <EmptyState icon={LifeBuoy} title="No tickets yet">When you open a ticket with New ticket, it shows here with our replies.</EmptyState>
         ) : tickets.length === 0 ? (
           <EmptyState icon={SearchX} title="No tickets found">Try a wider date range, or a different type or status.</EmptyState>
         ) : (
