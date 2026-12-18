@@ -112,7 +112,7 @@ const sections: LegalSection[] = [
     title: 'Cancellations and refunds',
     blocks: [
       p(`The same cancellation and refund rules apply to card and PayPal payments. Refunds are returned through the original payment method.`),
-      p(`If you cancel a shipment on the same day you booked it, before the Carrier has collected the parcel and before the label has been used, we will refund the full shipping charge. If no label was ever produced for the shipment, this refund is paid automatically when you cancel. In every other case our team reviews and processes the refund manually.`),
+      p(`If you cancel a shipment on the same day you booked it, before the Carrier has collected the parcel and before the label has been used, we will refund the full shipping charge. This refund is paid automatically when you cancel and the Carrier confirms the cancellation, or when no label was ever produced. If the Carrier cannot confirm the cancellation, our team reviews and processes the refund manually.`),
       p(`If you cancel on a later day, we first check with the Carrier. If the Carrier returns the shipping cost, we refund the full shipping charge. If the Carrier keeps its cost, we refund our own service charge only (the part of the price that is not the Carrier's cost).`),
       p(`A fee of $25 applies only to a pickup that is cancelled less than 1 hour before the pickup time, or after the driver is already on the way. If you cancel a pickup earlier than that, there is no fee.`),
       p(`After the Carrier has collected the parcel, no refund is made automatically. A person from our team will review the request.`),
