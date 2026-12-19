@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { DropOffLink } from './_components/DropOffLink';
-import { prepareRates, formatDeliveryDate, formatTransit, showableDeliveryDate } from '@/lib/rate-display';
+import { prepareRates, formatTransit } from '@/lib/rate-display';
 import { shipmentApi, paymentApi, authApi, configApi } from '@/lib/api';
 import { torontoDate } from '@/lib/dates';
 import type { Rate, Address } from '@/lib/api';
@@ -868,7 +868,7 @@ export default function BookingClient() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <p className="font-bold text-brand-navy text-lg">{selectedRate.carrierName} — {selectedRate.serviceName}</p>
-                    <p className="text-sm text-gray-500">{[formatTransit(selectedRate.transitDays, selectedRate.serviceName, selectedRate.transitDaysUnit), showableDeliveryDate(selectedRate.estimatedDelivery) ? `Est. ${formatDeliveryDate(selectedRate.estimatedDelivery!)}` : null].filter(Boolean).join(' · ') || 'Delivery time not provided'}</p>
+                    <p className="text-sm text-gray-500">{formatTransit(selectedRate.transitDays, selectedRate.transitDaysUnit) ?? 'Delivery time not provided'}</p>
                   </div>
                   <p className="font-bold text-2xl text-brand-orange">${selectedRate.totalCharge.toFixed(2)} <span className="text-sm text-gray-400 font-normal">{selectedRate.currency}</span></p>
                 </div>

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import { prepareRates, formatDeliveryDate, formatTransit, showableDeliveryDate, retailPriceToShow } from '@/lib/rate-display';
+import { prepareRates, formatTransit, retailPriceToShow } from '@/lib/rate-display';
 import { useAppliedSettings } from '@/lib/user-settings';
 import type { Rate } from '@/lib/api';
 import CarrierLogo from '@/components/CarrierLogo';
@@ -228,13 +228,8 @@ export default function QuoteResultsPage() {
                       <Clock className="w-4 h-4 text-gray-300 shrink-0" />
                       <div>
                         <p className="text-sm font-semibold text-gray-700">
-                          {formatTransit(rate.transitDays, rate.serviceName, rate.transitDaysUnit) ?? (showableDeliveryDate(rate.estimatedDelivery) ? 'Estimated delivery' : 'Delivery time not provided')}
+                          {formatTransit(rate.transitDays, rate.transitDaysUnit) ?? 'Delivery time not provided'}
                         </p>
-                        {showableDeliveryDate(rate.estimatedDelivery) && (
-                          <p className="text-xs text-gray-400">
-                            Est. {formatDeliveryDate(rate.estimatedDelivery!)}
-                          </p>
-                        )}
                       </div>
                     </div>
 

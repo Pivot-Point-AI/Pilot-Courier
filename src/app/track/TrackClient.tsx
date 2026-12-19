@@ -5,9 +5,8 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import CarrierLogo from '@/components/CarrierLogo';
-import { formatDeliveryDate, showableDeliveryDate } from '@/lib/rate-display';
 import { shipmentApi } from '@/lib/api';
-import { Search, Package, Truck, CheckCircle2, MapPin, Clock, Loader2, AlertCircle, Check, Copy, ExternalLink, X, CalendarDays, FileText } from 'lucide-react';
+import { Search, Package, Truck, CheckCircle2, MapPin, Clock, Loader2, AlertCircle, Check, Copy, ExternalLink, X, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const MAX_TRACKING_LENGTH = 60; // real tracking numbers are far shorter; this only stops absurd input
@@ -60,7 +59,7 @@ function TrackInfo() {
   const steps = [
     'Find your tracking number in your booking confirmation email. It is also printed on the shipping label under the bar code.',
     'Enter it in the box above and press Track, or click the tracking number in the email to open the carrier\u2019s live tracking page directly.',
-    'Delivery dates shown are carrier estimates, not guarantees.',
+    'Transit times are carrier estimates in business days, not guarantees.',
   ];
   return (
     <section aria-labelledby="track-help-title" className="mt-12 text-left">
@@ -293,12 +292,6 @@ function TrackPageContent() {
                     <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
                       <Package className="w-5 h-5 text-slate-500 flex-shrink-0" aria-hidden />
                       <div className="min-w-0"><dt className="text-xs text-slate-600">Service</dt><dd className="font-semibold text-slate-900">{trackingData.serviceName}</dd></div>
-                    </div>
-                  )}
-                  {showableDeliveryDate(trackingData.estimatedDelivery) && (
-                    <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
-                      <CalendarDays className="w-5 h-5 text-slate-500 flex-shrink-0" aria-hidden />
-                      <div className="min-w-0"><dt className="text-xs text-slate-600">Est. Delivery</dt><dd className="font-semibold text-slate-900">{formatDeliveryDate(trackingData.estimatedDelivery)}</dd></div>
                     </div>
                   )}
                 </dl>

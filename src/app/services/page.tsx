@@ -44,6 +44,7 @@ const CARRIERS = ['FedEx', 'UPS', 'DHL', 'Purolator', 'Canada Post', 'Canpar', '
 const GROUPS = [
   { id: 'where', label: 'Domestic & international' },
   { id: 'what', label: 'What we ship' },
+  { id: 'how', label: 'Booking, pickup & tracking' },
   { id: 'special', label: 'Same-day & customs' },
 ];
 
@@ -139,35 +140,9 @@ export default function ServicesPage() {
                 { group: 'where', wide: true, node: <ServiceCard s={WHERE[0]} tone="tint" /> },
                 { group: 'where', wide: true, node: <ServiceCard s={WHERE[1]} tone="navy" /> },
                 ...WHAT.map(s => ({ group: 'what', node: <ServiceCard s={s} /> })),
+                ...HOW.map(s => ({ group: 'how', node: <ServiceCard s={s} /> })),
                 ...SPECIAL.map(s => ({ group: 'special', wide: true, node: <ServiceCard s={s} accent="orange" /> })),
               ]} />
-            </Reveal>
-          </div>
-        </section>
-
-        {/* How does it work? */}
-        <section id="how" className="relative isolate overflow-hidden bg-brand-navy scroll-mt-24">
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(0,82,155,0.5),transparent_60%)]" />
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-            <Reveal><h2 className={`${h2} !text-white`}>Booked, picked up and tracked</h2></Reveal>
-            <Reveal delay={100}>
-              <ol className="mt-12 grid md:grid-cols-3 gap-x-10 gap-y-10">
-                {HOW.map(({ icon: Icon, title, text, href, action }, i) => (
-                  <li key={title} className="group relative flex md:block gap-5">
-                    {/* The line joins one step to the next, drawing itself in when the steps scroll into view. */}
-                    {i < HOW.length - 1 && <span aria-hidden style={{ transitionDelay: `${300 + i * 250}ms` }} className="absolute bg-white/25 origin-top md:origin-left scale-0 group-data-[shown=true]/reveal:scale-100 transition-transform duration-700 ease-out motion-reduce:transition-none motion-reduce:scale-100 max-md:left-[27px] max-md:top-16 max-md:-bottom-8 max-md:w-px md:left-[72px] md:-right-6 md:top-7 md:h-px" />}
-                    <span className="relative flex w-14 h-14 rounded-full bg-white/10 ring-1 ring-inset ring-white/20 text-white items-center justify-center flex-shrink-0 transition-[transform,background-color] duration-300 group-hover:scale-105 group-hover:bg-orange-600 group-hover:ring-orange-600 motion-reduce:transition-none">
-                      <Icon className="w-6 h-6" strokeWidth={1.8} aria-hidden />
-                      <span className="absolute -top-1 -right-1 flex w-6 h-6 items-center justify-center rounded-full bg-orange-600 text-white text-xs font-bold ring-2 ring-brand-navy tabular-nums" aria-hidden>{i + 1}</span>
-                    </span>
-                    <div className="md:mt-6">
-                      <h3 className="text-xl font-bold tracking-tight text-white">{title}</h3>
-                      <p className="mt-2 mb-3 text-blue-100 leading-relaxed max-w-[36ch]">{text}</p>
-                      <Action href={href} light>{action}</Action>
-                    </div>
-                  </li>
-                ))}
-              </ol>
             </Reveal>
           </div>
         </section>

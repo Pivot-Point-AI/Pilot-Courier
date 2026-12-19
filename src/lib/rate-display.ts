@@ -25,29 +25,8 @@ export function retailPriceToShow(rate: Pick<Rate, 'totalCharge' | 'tariffPrice'
   return typeof retail === 'number' && Number.isFinite(retail) && retail > 0 && retail > rate.totalCharge ? retail : null;
 }
 
-// "3 business days", or null when the carrier gave no transit time (show nothing rather than a guess).
-// A service name that already promises days ("FedEx 2nd Day", "2Day") would clash with a different count
-// from the carrier ("2nd Day in 1 day"), so for those we show the estimated delivery date only.
-export function formatTransit(days: number | null | undefined, serviceName?: string, unit: 'business' | 'calendar' = 'business'): string | null {
-  if (serviceName && /\b\d\s*(?:st|nd|rd|th)?\s*-?\s*day\b/i.test(serviceName)) return null;
-  return typeof days === 'number' && days > 0 ? `${days} ${unit === 'calendar' ? '' : 'business '}day${days !== 1 ? 's' : ''}` : null;
-}
-
-export function formatDeliveryDate(value: string): string {
-  const day = value.slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return value;
-  const date = new Date(`${day}T12:00:00Z`);
-  if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) return value;
-  return date.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-}
-
-/** The delivery date to show, or undefined for none. A Sunday date is never shown (business days only). */
-export function showableDeliveryDate(value?: string | null): string | undefined {
-  if (!value) return undefined;
-  const day = value.slice(0, 10);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
-    const date = new Date(`${day}T12:00:00Z`);
-    if (!isNaN(date.getTime()) && date.getUTCDay() === 0) return undefined;
-  }
-  return value;
+// Transit is shown in business days only, never as a delivery date. A count worked out from calendar dates
+// ('calendar') is not business days, so nothing is shown for it.
+export function formatTransit(days: number | null | undefined, unit: 'business' | 'calendar' = 'business'): string | null {
+  return unit === 'business' && typeof days === 'number' && days > 0 ? `${days} business day${days !== 1 ? 's' : ''}` : null;
 }
