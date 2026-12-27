@@ -237,7 +237,7 @@ export function ShipmentDetailsStep(props: {
       {/* Package Details */}
       {/* No overflow-hidden here: the header dropdowns open past the card's edge */}
       <div className="bg-white border border-slate-200 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 rounded-t-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-8 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 rounded-t-xl">
           <div className="flex items-center gap-3">
             <span className="w-9 h-9 rounded-lg bg-brand-orange/10 text-orange-700 flex items-center justify-center flex-shrink-0">
               <Package className="w-[18px] h-[18px]" aria-hidden />

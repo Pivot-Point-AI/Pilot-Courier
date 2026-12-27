@@ -496,7 +496,7 @@ export default function BookingClient() {
     };
     if (writeLocal(draftKey(user.id), draft)) {
       setPendingDraft(null);
-      toast.success('Draft saved in this browser. It will be offered when you return to Rate & Ship.');
+      toast.success('Draft saved in this browser. It will be offered when you return to Rates & Ship.');
     } else {
       toast.error('This browser blocked saving the draft.');
     }

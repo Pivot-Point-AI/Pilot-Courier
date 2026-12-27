@@ -19,8 +19,8 @@ export function PackageDetailsSection({
   weightUnit, dimensionUnit, setForm,
   updatePkg, addPkg, sameAsAbove, allTheSame, removePkg, guest,
 }: {
-  // Signed-out visitors get the short public form (as on NetParcel): dimensions + weight per package and an
-  // "Add a Package" link — no quantity, row copy actions, insurance, special handling or description.
+  // Signed-out visitors get the short public form (as on NetParcel): quantity, dimensions + weight per package
+  // and an "Add a Package" link — no row copy actions, insurance, special handling or description.
   guest: boolean;
   packagingType: string; setPackagingType: (v: string) => void;
   packages: PackageRow[]; setPackages: React.Dispatch<React.SetStateAction<PackageRow[]>>;
@@ -78,7 +78,7 @@ export function PackageDetailsSection({
   return (
     // No overflow-hidden: the header dropdowns open past the card's edge
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm mb-5">
-      <div className="flex flex-col md:grid md:grid-cols-[auto_1fr_auto] items-start md:items-center gap-3 md:gap-4 px-6 py-4 border-b border-gray-100">
+      <div className="flex flex-col md:flex-row md:flex-wrap items-start md:items-center gap-3 md:gap-x-6 px-6 py-4 border-b border-gray-100">
         <div className="flex items-center gap-2.5">
           <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-purple-100 text-purple-700 shrink-0">
             <svg className="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -88,9 +88,9 @@ export function PackageDetailsSection({
           </span>
           <span className="font-bold text-[#1B2B6B] text-sm">Package Details</span>
         </div>
-        <div className="flex items-center justify-start md:justify-center gap-4 flex-wrap">
+        <div className="flex items-center gap-x-5 gap-y-3 flex-wrap">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Packaging Type</span>
+            <span className="text-xs text-gray-500 font-medium">Select Packaging Type</span>
             <Dropdown label="Packaging type" className="w-36" options={PACKAGING_OPTIONS} value={packagingType} onChange={val => {
               setPackagingType(val);
               if (val === 'Pak') setPackages([newPkg()]);
@@ -98,26 +98,28 @@ export function PackageDetailsSection({
               if (val === 'Envelope') setPackages([{ ...newPkg(), weight: String(ENVELOPE_MAX_WEIGHT[dimensionUnit]) }]);
             }} />
           </div>
-          <div className="flex items-center bg-gray-100 rounded-full p-0.5">
-            {(['I', 'M'] as const).map(u => (
-              <button key={u} type="button"
-                onClick={() => setForm((p: any) => ({ ...p, weightUnit: u === 'I' ? 'lbs' : 'kg', dimensionUnit: u === 'I' ? 'in' : 'cm' }))}
-                className={`px-4 py-2.5 md:py-1.5 rounded-full text-xs font-bold transition-all ${
-                  (u === 'I' ? weightUnit === 'lbs' : weightUnit === 'kg')
-                    ? 'bg-[#1B2B6B] text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
-                }`}>
-                {u === 'I' ? 'Imperial' : 'Metric'}
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-gray-500 font-medium">Select Unit</span>
+            <div className="flex items-center bg-gray-100 rounded-full p-0.5">
+              {(['I', 'M'] as const).map(u => (
+                <button key={u} type="button"
+                  onClick={() => setForm((p: any) => ({ ...p, weightUnit: u === 'I' ? 'lbs' : 'kg', dimensionUnit: u === 'I' ? 'in' : 'cm' }))}
+                  className={`px-4 py-2.5 md:py-1.5 rounded-full text-xs font-bold transition-all ${
+                    (u === 'I' ? weightUnit === 'lbs' : weightUnit === 'kg')
+                      ? 'bg-[#1B2B6B] text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                  }`}>
+                  {u === 'I' ? 'Imperial' : 'Metric'}
+                </button>
+              ))}
+            </div>
           </div>
-          {!hideDims && !isEnvelope && !guest && (
+          {!hideDims && (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 font-medium">Quantity</span>
+              <span className="text-xs text-gray-500 font-medium">Select Quantity</span>
               <Dropdown label="Quantity" className="w-20" options={QTY_OPTIONS} value={packages.length} onChange={setQuantity} />
             </div>
           )}
         </div>
-        <div className="hidden md:block" />
       </div>
 
       {(isPak || isEnvelope) && (

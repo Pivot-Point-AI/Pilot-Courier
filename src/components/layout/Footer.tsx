@@ -25,7 +25,7 @@ const footerLinks = {
   services: [
     { href: '/services', label: 'Our Services' },
     { href: '/quote', label: 'Get an Instant Quote' },
-    { href: '/booking', label: 'Rate & Ship' },
+    { href: '/booking', label: 'Rates & Ship' },
     { href: '/track', label: 'Track Shipment' },
     { href: '/how-it-works', label: 'How It Works' },
   ],
@@ -49,13 +49,13 @@ const LinkedinIcon = () => (
 
 const CARRIERS = ['FedEx', 'UPS', 'DHL', 'Purolator', 'Canada Post', 'Canpar', 'ICS'];
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00529B] focus-visible:ring-offset-2';
-const linkCls = `inline-block py-2 md:py-0 text-sm text-slate-600 hover:text-[#00529B] hover:underline underline-offset-4 decoration-[#00529B]/40 transition-colors rounded ${FOCUS}`;
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#00529B]';
+const linkCls = `inline-block py-2 md:py-0 text-sm text-blue-50 hover:text-white hover:underline underline-offset-4 decoration-white/60 transition-colors rounded ${FOCUS}`;
 
 function FooterLinks({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <nav aria-label={title}>
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      <h3 className="text-sm font-semibold text-white">{title}</h3>
       <ul className="mt-4 space-y-0 md:space-y-3">
         {links.map(({ href, label }) => (
           <li key={label}><Link href={href} className={linkCls}>{label}</Link></li>
@@ -88,19 +88,19 @@ export default function Footer() {
   };
 
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  const contact = `group flex items-start gap-3 py-1.5 md:py-0 text-sm text-slate-600 hover:text-[#00529B] transition-colors rounded ${FOCUS}`;
-  const icon = 'w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400 group-hover:text-[#00529B] transition-colors';
+  const contact = `group flex items-start gap-3 py-1.5 md:py-0 text-sm text-blue-50 hover:text-white transition-colors rounded ${FOCUS}`;
+  const icon = 'w-4 h-4 mt-0.5 flex-shrink-0 text-blue-200 group-hover:text-white transition-colors';
 
   return (
-    <footer className="bg-slate-50 border-t border-slate-200 font-sans">
+    <footer className="bg-[#00529B] font-sans">
       <div className="max-w-7xl mx-auto px-6">
         {/* Carriers */}
-        <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10 py-7 border-b border-slate-200">
-          <p className="text-sm font-medium text-slate-600 whitespace-nowrap">Carriers you can book with</p>
+        <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10 py-7 border-b border-white/20">
+          <p className="text-sm font-medium text-blue-50 whitespace-nowrap">Carriers you can book with</p>
           <ul className="grid grid-cols-4 sm:grid-cols-7 items-center gap-x-4 gap-y-3 flex-1">
             {CARRIERS.map(c => (
-              <li key={c} className="flex justify-center grayscale opacity-70 transition-[filter,opacity] duration-300 hover:grayscale-0 hover:opacity-100 motion-reduce:transition-none">
-                <CarrierLogo carrier={c} className="w-20 h-9" />
+              <li key={c} className="flex justify-center rounded-lg bg-white px-2 py-1.5">
+                <CarrierLogo carrier={c} className="w-full max-w-20 h-9" />
               </li>
             ))}
           </ul>
@@ -109,22 +109,22 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] gap-x-8 gap-y-10 py-12">
           {/* Brand and newsletter */}
           <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:pr-6">
-            <Link href="/" className={`inline-flex rounded ${FOCUS}`}>
-              <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto mix-blend-multiply" />
+            <Link href="/" className={`inline-flex rounded-xl bg-white p-2 ${FOCUS}`}>
+              <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto" />
             </Link>
-            <p className="mt-4 text-sm text-slate-600 leading-relaxed max-w-[280px]">
+            <p className="mt-4 text-sm text-blue-50 leading-relaxed max-w-[280px]">
               Canadian courier aggregator. Up to 72% off standard rates.
             </p>
-            <h3 className="mt-6 text-sm font-semibold text-slate-900">Stay Updated</h3>
-            <p className="mt-1 text-sm text-slate-600">Get shipping tips, updates, and promotions.</p>
+            <h3 className="mt-6 text-sm font-semibold text-white">Stay Updated</h3>
+            <p className="mt-1 text-sm text-blue-50">Get shipping tips, updates, and promotions.</p>
             <form className="relative mt-3 flex gap-2 max-w-sm" onSubmit={handleSubscribe}>
               <input type="email" placeholder="Your email" value={email} onChange={e => setEmail(e.target.value)} required aria-label="Email address"
-                className="h-10 min-w-0 flex-auto rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:border-[#00529B] focus:ring-2 focus:ring-[#00529B]/20" />
+                className="h-10 min-w-0 flex-auto rounded-lg border border-white bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-white/50" />
               <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
                 <label>Website<input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} /></label>
               </div>
               <button type="submit" disabled={subscribing}
-                className={`inline-flex h-10 items-center justify-center gap-1.5 px-4 rounded-lg font-semibold text-sm text-white whitespace-nowrap transition-colors disabled:opacity-70 ${subscribed ? 'bg-emerald-700' : 'bg-[#00529B] hover:bg-[#00417c]'} ${FOCUS}`}>
+                className={`inline-flex h-10 items-center justify-center gap-1.5 px-4 rounded-lg font-semibold text-sm whitespace-nowrap transition-colors disabled:opacity-70 ${subscribed ? 'bg-emerald-700 text-white' : 'bg-white text-[#00529B] hover:bg-blue-50'} ${FOCUS}`}>
                 {subscribing ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />Subscribing…</>
                   : subscribed ? <><Check className="w-4 h-4" aria-hidden="true" />Subscribed</>
                   : 'Subscribe'}
@@ -152,14 +152,14 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="col-span-2 md:col-span-1">
-            <h3 className="text-sm font-semibold text-slate-900">Contact</h3>
+            <h3 className="text-sm font-semibold text-white">Contact</h3>
             <ul className="mt-4 space-y-0 md:space-y-3">
               {COMPANY.phones.map(p => (
                 <li key={p.tel}><a href={`tel:${p.tel}`} className={contact}><Phone className={icon} aria-hidden="true" /><span>{p.display}</span></a></li>
               ))}
               <li><a href={COMPANY_MAILTO} className={contact}><Mail className={icon} aria-hidden="true" /><span className="break-words min-w-0">{COMPANY.email}</span></a></li>
-              <li className="flex items-start gap-3 py-1.5 md:py-0 text-sm text-slate-600">
-                <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0 text-slate-400" aria-hidden="true" />
+              <li className="flex items-start gap-3 py-1.5 md:py-0 text-sm text-blue-50">
+                <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0 text-blue-200" aria-hidden="true" />
                 <span>{COMPANY_ADDRESS_LINE1}<br />{COMPANY_ADDRESS_LINE2}</span>
               </li>
             </ul>
@@ -167,8 +167,8 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-slate-200 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <p className="text-sm text-slate-500">
+        <div className="border-t border-white/20 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="text-sm text-blue-100">
             © {new Date().getFullYear()} {COMPANY.name} All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
@@ -177,10 +177,10 @@ export default function Footer() {
               { label: 'Terms', href: '/terms' },
               { label: 'Contact', href: '/contact' },
             ].map(({ label, href }) => (
-              <Link key={label} href={href} className={`inline-block py-2 md:py-0 text-sm text-slate-500 hover:text-[#00529B] transition-colors rounded ${FOCUS}`}>{label}</Link>
+              <Link key={label} href={href} className={`inline-block py-2 md:py-0 text-sm text-blue-100 hover:text-white transition-colors rounded ${FOCUS}`}>{label}</Link>
             ))}
             <button type="button" onClick={toTop} aria-label="Back to top"
-              className={`group inline-flex w-9 h-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 hover:border-[#00529B] hover:text-[#00529B] transition-colors ${FOCUS}`}>
+              className={`group inline-flex w-9 h-9 items-center justify-center rounded-full border border-white/50 text-white hover:bg-white hover:text-[#00529B] transition-colors ${FOCUS}`}>
               <ArrowUp className="w-4 h-4 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />
             </button>
           </div>
