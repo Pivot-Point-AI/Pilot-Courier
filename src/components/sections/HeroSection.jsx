@@ -104,7 +104,7 @@ export default function HeroSection() {
         <div className="absolute left-0 top-0 h-[60%] w-[55%] bg-[radial-gradient(ellipse_at_35%_40%,rgba(255,255,255,0.5)_0%,rgba(255,255,255,0)_68%)]" aria-hidden="true" />
 
         {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane */}
-        <div className="absolute top-[7%] right-[9%] w-[130px] h-[130px] lg:w-[170px] lg:h-[170px] xl:w-[210px] xl:h-[210px]">
+        <div className="absolute top-[7%] right-[9%] w-[165px] h-[165px] lg:w-[215px] lg:h-[215px] xl:w-[240px] xl:h-[240px]">
           <Globe className="absolute inset-0 pointer-events-none" />
         </div>
 
