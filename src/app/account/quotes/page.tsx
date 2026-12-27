@@ -65,7 +65,7 @@ export default function SavedQuotesPage() {
   };
 
   const route = (q: SavedQuote) => `${q.formData?.originPostal || '—'} → ${q.formData?.destinationPostal || '—'}`;
-  const kind = (q: SavedQuote) => (q.type === 'detailed' ? <Pill tone="blue">Rate &amp; Ship</Pill> : <Pill tone="orange">Quick Quote</Pill>);
+  const kind = (q: SavedQuote) => (q.type === 'detailed' ? <Pill tone="blue">Rates &amp; Ship</Pill> : <Pill tone="orange">Quick Quote</Pill>);
   const weight = (q: SavedQuote) => [q.formData?.weight, q.formData?.weightUnit].filter(Boolean).join(' ') || '—';
   const saved = (q: SavedQuote) => new Date(q.createdAt).toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
   const expires = (q: SavedQuote) => {
@@ -82,7 +82,7 @@ export default function SavedQuotesPage() {
       <Panel>
         {loading && quotes.length === 0 ? <LoadingRows /> : quotes.length === 0 ? (
           <EmptyState icon={Quote} title="No saved quotes yet">
-            Quotes from Quick Quote are kept for 15 days, and from Rate &amp; Ship for 2 months.
+            Quotes from Quick Quote are kept for 15 days, and from Rates &amp; Ship for 2 months.
           </EmptyState>
         ) : (
           <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>

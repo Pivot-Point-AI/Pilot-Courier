@@ -5,8 +5,6 @@ import Link from 'next/link';
 import Globe from '@/components/sections/Globe';
 import {
   ShieldCheck,
-  Tag,
-  Gauge,
   MapPin,
   Headphones,
   Globe2,
@@ -95,138 +93,71 @@ export const priceCards = [
 export default function HeroSection() {
   return (
     <>
-      <section className="relative overflow-hidden bg-gray-50 mt-16 pt-10 pb-14 md:pt-14 md:pb-20 min-h-[500px] md:min-h-[600px]">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/images/hero.webp"
-            alt="Shipping background"
-            fill
-            sizes="(max-width: 768px) 100vw, 1342px"
-            className="object-cover object-[75%_center] md:object-center"
-            priority
-          />
-        </div>
+      {/* mt-24 clears the fixed navbar. min-h is the photo's 1920x1024 shape, capped so the navbar (96px)
+          and hero fit on one screen.
+          On lg+ the photo is shifted up by at most 9vw (the empty sky above the plane), which leaves the
+          plane, truck and boxes all in view.
+          The heading is set on three short lines to fit left of the plane */}
+      <section className="relative overflow-hidden bg-[#cfe3f5] mt-24 pt-10 [@media(min-width:1024px)_and_(min-height:800px)]:pt-14 pb-6 lg:pb-3 min-h-[53.34vw] lg:min-h-[min(53.34vw,calc(100svh_-_96px))] flex flex-col">
+        <Image src="/images/hero.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_65%] lg:object-[50%_min(0px,max(-9vw,calc(100svh_-_96px_-_53.34vw)))]" priority />
+        {/* Soft light behind the heading only, so navy text stays readable where the sky is darker */}
+        <div className="absolute left-0 top-0 h-[60%] w-[55%] bg-[radial-gradient(ellipse_at_35%_40%,rgba(255,255,255,0.5)_0%,rgba(255,255,255,0)_68%)]" aria-hidden="true" />
 
-        {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane, clear of the background artwork */}
-        <div className="hidden md:block absolute z-[1] top-[8%] right-[9%] w-[190px] h-[190px] lg:w-[250px] lg:h-[250px] xl:w-[270px] xl:h-[270px]">
+        {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane */}
+        <div className="absolute top-[7%] right-[9%] w-[130px] h-[130px] lg:w-[170px] lg:h-[170px] xl:w-[210px] xl:h-[210px]">
           <Globe className="absolute inset-0 pointer-events-none" />
         </div>
 
-        {/* Mobile-only white fade so text stays readable over the image */}
-        <div className="absolute inset-0 z-[1] bg-gradient-to-r from-white/90 via-white/70 to-transparent md:hidden" />
+        <div className="relative w-full max-w-7xl mx-auto px-6 flex-1 flex flex-col">
+          <p className="self-start inline-flex items-center gap-2.5 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-bold text-[#0f1a4a] shadow-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1f45c4] text-white">
+              <ShieldCheck className="h-4 w-4" strokeWidth={2.5} />
+            </span>
+            <span>Trusted Worldwide <span className="text-[#1f45c4]">Since 2007</span></span>
+          </p>
 
-        <div className="relative z-[2] max-w-7xl mx-auto px-4 sm:px-6 md:pr-6 md:pl-2 lg:pl-0">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-3 sm:gap-4 bg-white/90 border border-[#e3e9f5] rounded-full pl-2.5 pr-5 py-2.5 mb-4 md:mb-5 shadow-sm">
-              <span className="flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#2c4bb8] to-[#0f1a4a] text-white shrink-0">
-                <ShieldCheck className="w-5.5 h-5.5 sm:w-6 sm:h-6" strokeWidth={2.5} />
+          <h1 className="mt-4 mb-8 text-[32px] lg:text-[44px] xl:text-[56px] 2xl:text-[54px] font-extrabold leading-[1.1] tracking-tight text-[#0b1540]">
+            <span className="block">Save Big on</span>
+            <span className="block">Shipping with</span>
+            <span className="block">
+              <span className="relative inline-block text-[#1f45c4]">
+                Top Carriers!
+                <svg className="absolute right-0 -bottom-2 xl:-bottom-3 w-[68%] h-2.5 xl:h-3.5 text-[#ff8a00]" viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                  <path d="M3 11C55 3 130 1 197 5" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                </svg>
               </span>
-              <span className="w-px h-8 bg-gray-200 shrink-0" />
-              <div className="flex flex-col gap-0.5">
-                <p className="text-base sm:text-lg font-extrabold text-gray-900 leading-tight whitespace-nowrap">
-                  Trusted Worldwide <span className="text-[#2c4bb8]">Since 2007</span>
-                </p>
-                <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold text-gray-500">
-                  <span className="inline-flex items-center gap-1">
-                    <Tag className="w-3.5 h-3.5 text-[#2c4bb8]" /> Low Rates
-                  </span>
-                  <span className="text-gray-300">|</span>
-                  <span className="inline-flex items-center gap-1">
-                    <Gauge className="w-3.5 h-3.5 text-[#2c4bb8]" /> Speed
-                  </span>
-                  <span className="text-gray-300">|</span>
-                  <span className="inline-flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#2c4bb8]" /> Reliability
-                  </span>
-                </div>
-              </div>
-            </div>
+            </span>
+          </h1>
 
-
-
-            <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold text-gray-900 leading-[1.1] tracking-tight mb-6 md:mb-6 mt-3 md:mt-4">
-              <span className="block">
-                Save Big on{' '}
-                <span
-                  className="text-[#e0a400]"
-                  style={{
-                    WebkitTextStroke: '1.5px #0f1a4a',
-                    textShadow: '0 2px 6px rgba(0,0,0,0.35)',
-                  }}
+          {/* Kept compact so the truck and boxes stay visible above them */}
+          <ul className="mt-auto grid grid-cols-6 gap-2.5 lg:gap-5 xl:gap-8">
+            {priceCards.map((c) => (
+              <li key={c.logo} className="list-none">
+                <Link
+                  href="/quote"
+                  className="flex h-full flex-col items-center rounded-xl bg-white px-2 lg:px-2.5 xl:px-3.5 py-2 text-center shadow-lg shadow-[#0b1540]/25 hover:-translate-y-1 transition-transform motion-reduce:transform-none"
                 >
-                  Shipping
-                </span>
-              </span>
-              <span className="block">
-                with Top <span className="text-[#2c3fd6]">Carriers!</span>
-              </span>
-            </h1>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 max-w-sm sm:max-w-xl mx-0">
-             
-              {priceCards.map((c) => (
-                <div
-                  key={c.name}
-                  className="relative flex flex-col rounded-xl bg-white border border-gray-100 shadow-md overflow-hidden px-2.5 py-2.5 sm:px-3 sm:py-4"
-                >
-                  <span
-                    className="absolute top-0 inset-x-0 h-1 rounded-t-xl"
-                    style={{
-                      background: `linear-gradient(90deg, ${c.accentFrom}, ${c.accentTo})`,
-                    }}
-                  />
-
-                  <div className="flex items-center justify-center gap-1.5 h-5 mb-1">
-                    {c.logo ? (
-                      <img src={c.logo} alt={c.name} width={c.logoW} height={c.logoH} className={`${c.className} object-contain`} />
-                    ) : (
-                      <span
-                        className="flex items-center justify-center w-4 h-4 rounded-full text-white text-[8px] font-bold shrink-0"
-                        style={{ backgroundColor: c.logoColor }}
-                      >
-                        {c.name.charAt(0)}
-                      </span>
-                    )}
-                    {c.showName && (
-                      <span className="text-[11px] font-extrabold text-gray-900 uppercase tracking-tight leading-tight truncate">
+                  <span className="flex h-7 w-full items-center justify-center gap-1.5">
+                    <img src={c.logo} alt={c.name || 'UPS'} width={c.logoW} height={c.logoH} className={`${c.className} max-h-7 min-w-0 max-w-[88%] object-contain`} />
+                    {c.showName && c.name && (
+                      <span className="text-[11px] xl:text-[13px] font-extrabold uppercase leading-tight text-left text-gray-900" aria-hidden="true">
                         {c.name}
                       </span>
                     )}
-                  </div>
-
-                  <div className="border-t border-gray-100 mb-1" />
-
-                  <p className="text-[8px] font-bold text-gray-500 uppercase tracking-wide text-center leading-none">
-                    Original Price
-                  </p>
-                  <p className="text-xs text-gray-500 line-through text-center mb-0.5 leading-none">
-                    ${c.original}
-                  </p>
-
-                  <p className="text-[8px] font-bold text-gray-500 uppercase tracking-wide text-center leading-none">
-                    Our Price
-                  </p>
-                  <p
-                    className="text-lg sm:text-xl font-extrabold text-center mb-1 leading-none"
-                    style={{ color: c.priceColor }}
-                  >
-                    ${c.price}
-                  </p>
-
-                  <Link
-                    href="/quote"
-                    className="flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 shadow-sm cursor-pointer hover:brightness-110 transition-[filter]"
-                    style={{ background: `linear-gradient(135deg, ${c.accentFrom}, ${c.accentTo})` }}
-                  >
-                    <Tag className="w-3 h-3 text-white" strokeWidth={2.5} />
-                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-white">
-                      Save {c.save}
-                    </span>
-                  </Link>
-                </div>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-gray-500">Illustrative example, not a live quote. Get your exact price in the quote tool.</p>
-          </div>
+                  </span>
+                  {/* Two label/amount rows; stacked and centred on tablets, where the cards are too narrow */}
+                  <span className="mt-1.5 flex w-full flex-col items-center text-[11px] xl:text-xs text-gray-600 lg:flex-row lg:justify-between">
+                    <span className="whitespace-nowrap">Original price</span>
+                    <s className="tabular-nums">${c.original}</s>
+                  </span>
+                  <span className="mt-1 lg:mt-0 flex w-full flex-col items-center lg:flex-row lg:items-baseline lg:justify-between">
+                    <span className="whitespace-nowrap text-xs xl:text-[13px] font-semibold text-[#0f1a4a]">Our price</span>
+                    <span className="text-lg xl:text-[22px] font-extrabold leading-tight tracking-tight tabular-nums" style={{ color: c.priceColor }}>${c.price}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

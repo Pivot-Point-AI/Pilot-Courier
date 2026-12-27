@@ -4,7 +4,7 @@ import { useAppliedSettings } from './user-settings';
 // English / French for the signed-in chrome (header, account tabs, Settings page). Pages not listed here stay in English.
 const DICT = {
   quickQuote: { en: 'Quick Quote', fr: 'Soumission rapide' },
-  rateShip: { en: 'Rate & Ship', fr: 'Tarifs et expédition' },
+  rateShip: { en: 'Rates & Ship', fr: 'Tarifs et expédition' },
   history: { en: 'History & Tracking', fr: 'Historique et suivi' },
   myAccount: { en: 'My Account', fr: 'Mon compte' },
   welcome: { en: 'Welcome', fr: 'Bienvenue' },

@@ -242,7 +242,7 @@ export default function QuoteClient() {
               <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Provide Details To Get A Quick Quote</h1>
             </div>
             <Link href="/booking" className="inline-flex items-center gap-1.5 text-sm text-white/90 hover:text-white font-semibold bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg px-3.5 py-2 transition-colors self-start sm:self-auto whitespace-nowrap">
-              Switch to Rate &amp; Ship <ExternalLink className="w-3.5 h-3.5" />
+              Switch to Rates &amp; Ship <ExternalLink className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
@@ -292,7 +292,7 @@ export default function QuoteClient() {
                     <div className="w-full md:flex-1">{(postalChoices.origin?.length || 0) > 1 && <select aria-label="Origin city suggestions" className="w-full border rounded p-2 mb-2 text-sm" value="" onChange={e => setField('originCity', e.target.value)}><option value="">Several towns share this postal area — choose your city</option>{postalChoices.origin.map(city => <option key={city}>{city}</option>)}</select>}<CityInput value={form.originCity} onChange={v => setField('originCity', v)} country={form.originCountry} required /></div>
                   </div>
                   <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-3">
-                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Province / State <span className="text-[#FF6B00]">*</span></label>
+                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Province / State</label>
                     <div className="w-full md:flex-1">
                       <ProvinceSelect
                         value={form.originProvince}
@@ -342,7 +342,7 @@ export default function QuoteClient() {
                     <div className="w-full md:flex-1">{(postalChoices.destination?.length || 0) > 1 && <select aria-label="Destination city suggestions" className="w-full border rounded p-2 mb-2 text-sm" value="" onChange={e => setField('destinationCity', e.target.value)}><option value="">Several towns share this postal area — choose your city</option>{postalChoices.destination.map(city => <option key={city}>{city}</option>)}</select>}<CityInput value={form.destinationCity} onChange={v => setField('destinationCity', v)} country={form.destinationCountry} required /></div>
                   </div>
                   <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-3">
-                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Province / State <span className="text-[#FF6B00]">*</span></label>
+                    <label className="md:w-32 md:flex-shrink-0 text-xs font-medium text-gray-500">Province / State</label>
                     <div className="w-full md:flex-1">
                       <ProvinceSelect
                         value={form.destinationProvince}
