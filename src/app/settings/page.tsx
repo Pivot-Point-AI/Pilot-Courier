@@ -78,8 +78,9 @@ export default function SettingsPage() {
   const changes = ROWS.filter(r => changed(r.key)).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col pt-20">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       <Navbar />
+      <div className="h-20 shrink-0" aria-hidden="true" />{/* clears the navbar */}
 
       {/* Single / Bulk switch, as on netParcel's settings page */}
       <div className="bg-white border-b border-slate-200">

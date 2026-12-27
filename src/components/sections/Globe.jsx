@@ -217,7 +217,7 @@ export default function Globe({ className = '' }) {
       const hx = -(dxl * cr - dyl * sr);
       const hy = -(dxl * sr + dyl * cr);
       const heading = Math.atan2(hy, hx);
-      const size = R * (front ? 0.2 : 0.16);
+      const size = R * (front ? 0.28 : 0.22);
       ctx.save();
       ctx.translate(p[0], p[1]);
       ctx.rotate(heading + Math.PI / 4);

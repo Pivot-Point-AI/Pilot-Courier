@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Globe from '@/components/sections/Globe';
 import {
-  ShieldCheck,
   MapPin,
   Headphones,
   Globe2,
@@ -93,66 +92,74 @@ export const priceCards = [
 export default function HeroSection() {
   return (
     <>
-      {/* mt-24 clears the fixed navbar. min-h is the photo's 1920x1024 shape, capped so the navbar (96px)
-          and hero fit on one screen.
-          On lg+ the photo is shifted up by at most 9vw (the empty sky above the plane), which leaves the
-          plane, truck and boxes all in view.
-          The heading is set on three short lines to fit left of the plane */}
-      <section className="relative overflow-hidden bg-[#cfe3f5] mt-24 pt-10 [@media(min-width:1024px)_and_(min-height:800px)]:pt-14 pb-6 lg:pb-3 min-h-[53.34vw] lg:min-h-[min(53.34vw,calc(100svh_-_96px))] flex flex-col">
-        <Image src="/images/hero.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_65%] lg:object-[50%_min(0px,max(-9vw,calc(100svh_-_96px_-_53.34vw)))]" priority />
-        {/* Soft light behind the heading only, so navy text stays readable where the sky is darker */}
-        <div className="absolute left-0 top-0 h-[60%] w-[55%] bg-[radial-gradient(ellipse_at_35%_40%,rgba(255,255,255,0.5)_0%,rgba(255,255,255,0)_68%)]" aria-hidden="true" />
+      {/* mt-24 clears the navbar. The photo and the price cards sit side by side on lg+ (cards in a 178px column) and
+          stacked on tablets, so the cards never cover the truck or boxes. */}
+      <section className="relative overflow-hidden bg-[#0b2459] mt-24">
+        {/* Photo: its own 1920x1024 shape, capped on lg+ so the stripe + navbar (36 + 96px) and hero fit on one
+            screen. When it has to be cropped, the sky goes first, down to 80px above the plane. */}
+        <div className="relative bg-[#cfe3f5] h-[53.34vw] lg:mr-[178px] lg:h-[max(490px,min(0.5334*(100vw_-_178px),100svh_-_132px))]">
+          <Image src="/images/hero.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_0%] lg:object-[85%_min(0px,max(80px_-_0.0955*(100vw_-_178px),100svh_-_132px_-_0.5334*(100vw_-_178px)))]" priority />
+          {/* The photo continues under the price cards as its own mirror image, so the container stack carries on without a seam */}
+          <div className="hidden lg:block absolute inset-y-0 left-full w-full -scale-x-100" aria-hidden="true">
+            <Image src="/images/hero.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_0%] lg:object-[85%_min(0px,max(80px_-_0.0955*(100vw_-_178px),100svh_-_132px_-_0.5334*(100vw_-_178px)))]" />
+          </div>
+          {/* Soft light behind the heading only, so navy text stays readable where the sky is darker */}
+          <div className="absolute left-0 top-0 h-[60%] w-[55%] bg-[radial-gradient(ellipse_at_35%_40%,rgba(255,255,255,0.5)_0%,rgba(255,255,255,0)_68%)]" aria-hidden="true" />
 
-        {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane */}
-        <div className="absolute top-[7%] right-[9%] w-[165px] h-[165px] lg:w-[215px] lg:h-[215px] xl:w-[240px] xl:h-[240px]">
-          <Globe className="absolute inset-0 pointer-events-none" />
+          {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane */}
+          <div className="absolute top-[7%] lg:top-[5%] right-[10%] lg:right-14 xl:right-[84px] w-[150px] h-[150px] lg:w-[185px] lg:h-[185px] xl:w-[250px] xl:h-[250px] 2xl:w-[260px] 2xl:h-[260px]">
+            <Globe className="absolute inset-0 pointer-events-none" />
+          </div>
+
+          {/* Sits in the clear sky above the plane, whose centre is 48% across the photo */}
+          <p className="absolute top-5 lg:top-6 left-[48%] -translate-x-1/2 flex items-center gap-3 whitespace-nowrap text-xs lg:text-sm xl:text-[15px] font-semibold uppercase leading-6 tracking-[0.12em] xl:tracking-[0.18em] text-[#B4F5F1] [text-shadow:0_1px_2px_rgba(11,21,64,0.45),0_0_12px_rgba(11,21,64,0.25)]">
+            <span className="hidden lg:block h-px w-8 xl:w-10 bg-gradient-to-r from-transparent to-[#B4F5F1]" aria-hidden="true" />
+            Trusted Worldwide Since 2007
+            <span className="hidden lg:block h-px w-8 xl:w-10 bg-gradient-to-l from-transparent to-[#B4F5F1]" aria-hidden="true" />
+          </p>
         </div>
 
-        <div className="relative w-full max-w-7xl mx-auto px-6 flex-1 flex flex-col">
-          <p className="self-start inline-flex items-center gap-2.5 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 text-sm font-bold text-[#0f1a4a] shadow-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1f45c4] text-white">
-              <ShieldCheck className="h-4 w-4" strokeWidth={2.5} />
-            </span>
-            <span>Trusted Worldwide <span className="text-[#1f45c4]">Since 2007</span></span>
-          </p>
-
-          <h1 className="mt-4 mb-8 text-[32px] lg:text-[44px] xl:text-[56px] 2xl:text-[54px] font-extrabold leading-[1.1] tracking-tight text-[#0b1540]">
-            <span className="block">Save Big on</span>
-            <span className="block">Shipping with</span>
-            <span className="block">
-              <span className="relative inline-block text-[#1f45c4]">
-                Top Carriers!
-                <svg className="absolute right-0 -bottom-2 xl:-bottom-3 w-[68%] h-2.5 xl:h-3.5 text-[#ff8a00]" viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                  <path d="M3 11C55 3 130 1 197 5" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-                </svg>
+        <div className="absolute inset-x-0 top-10 pointer-events-none">
+          <div className="max-w-7xl mx-auto px-6">
+            <h1 className="mb-8 text-[28px] lg:text-[34px] xl:text-[46px] font-extrabold leading-[1.1] tracking-tight text-[#0b1540]">
+              <span className="block">Save Big on</span>
+              <span className="block">Shipping with</span>
+              <span className="block">
+                <span className="relative inline-block text-[#1f45c4]">
+                  Top Carriers!
+                  <svg className="absolute right-0 -bottom-2 xl:-bottom-3 w-[68%] h-2.5 xl:h-3.5 text-[#ff8a00]" viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                    <path d="M3 11C55 3 130 1 197 5" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                  </svg>
+                </span>
               </span>
-            </span>
-          </h1>
+            </h1>
+          </div>
+        </div>
 
-          {/* Kept compact so the truck and boxes stay visible above them */}
-          <ul className="mt-auto grid grid-cols-6 gap-2.5 lg:gap-5 xl:gap-8">
+        {/* Price cards: straight on the picture on lg+ (kept low, where they hide the mirrored boxes), on the navy bar on tablets */}
+        <div className="lg:absolute lg:inset-y-0 lg:right-0 lg:w-[178px]">
+          <ul className="grid h-full grid-cols-3 gap-2.5 p-4 lg:flex lg:flex-col lg:justify-end lg:gap-1.5 lg:px-3.5 lg:pt-0 lg:pb-3 lg:[@media(min-height:720px)]:gap-2">
             {priceCards.map((c) => (
               <li key={c.logo} className="list-none">
                 <Link
                   href="/quote"
-                  className="flex h-full flex-col items-center rounded-xl bg-white px-2 lg:px-2.5 xl:px-3.5 py-2 text-center shadow-lg shadow-[#0b1540]/25 hover:-translate-y-1 transition-transform motion-reduce:transform-none"
+                  className="flex h-full flex-col items-center rounded-xl bg-white px-2.5 py-1.5 text-center shadow-lg shadow-[#0b1540]/25 hover:-translate-y-1 transition-transform motion-reduce:transform-none"
                 >
-                  <span className="flex h-7 w-full items-center justify-center gap-1.5">
-                    <img src={c.logo} alt={c.name || 'UPS'} width={c.logoW} height={c.logoH} className={`${c.className} max-h-7 min-w-0 max-w-[88%] object-contain`} />
+                  <span className="flex h-6 w-full items-center justify-center gap-1.5">
+                    <img src={c.logo} alt={c.name || 'UPS'} width={c.logoW} height={c.logoH} className={`${c.className} max-h-6 min-w-0 max-w-[115px] object-contain`} />
                     {c.showName && c.name && (
-                      <span className="text-[11px] xl:text-[13px] font-extrabold uppercase leading-tight text-left text-gray-900" aria-hidden="true">
+                      <span className="text-[11px] font-extrabold uppercase leading-tight text-left text-gray-900" aria-hidden="true">
                         {c.name}
                       </span>
                     )}
                   </span>
-                  {/* Two label/amount rows; stacked and centred on tablets, where the cards are too narrow */}
-                  <span className="mt-1.5 flex w-full flex-col items-center text-[11px] xl:text-xs text-gray-600 lg:flex-row lg:justify-between">
+                  <span className="mt-1 flex w-full items-center justify-between text-[10px] lg:text-[11px] leading-[14px] text-gray-600">
                     <span className="whitespace-nowrap">Original price</span>
                     <s className="tabular-nums">${c.original}</s>
                   </span>
-                  <span className="mt-1 lg:mt-0 flex w-full flex-col items-center lg:flex-row lg:items-baseline lg:justify-between">
-                    <span className="whitespace-nowrap text-xs xl:text-[13px] font-semibold text-[#0f1a4a]">Our price</span>
-                    <span className="text-lg xl:text-[22px] font-extrabold leading-tight tracking-tight tabular-nums" style={{ color: c.priceColor }}>${c.price}</span>
+                  <span className="flex w-full items-baseline justify-between">
+                    <span className="whitespace-nowrap text-[11px] lg:text-xs font-semibold text-[#0f1a4a]">Our price</span>
+                    <span className="text-base lg:text-lg font-extrabold !leading-5 tracking-tight tabular-nums" style={{ color: c.priceColor }}>${c.price}</span>
                   </span>
                 </Link>
               </li>

@@ -43,9 +43,10 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] flex flex-col pt-20">
+    <div className="min-h-screen bg-[#f5f6f8] flex flex-col">
       {/* Navbar auto-shows AuthNavbar since user is logged in */}
       <Navbar />
+      <div className="h-20 shrink-0" aria-hidden="true" />{/* clears the navbar */}
 
       {/* Sub-nav — only for My Account pages, not History & Tracking */}
       {isMyAccount && (
