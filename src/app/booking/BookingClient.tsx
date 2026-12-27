@@ -23,7 +23,7 @@ import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT, CUSMA_COUNTRIES, isSection232Restric
 import { type BookingDraft, type PickupPreference, DRAFT_VERSION, draftKey, pickupPrefKey, readLocal, writeLocal, removeLocal } from './_lib/local-draft';
 import { StepBar } from './_components/StepBar';
 import { useAppliedSettings } from '@/lib/user-settings';
-import { ShipmentModeTabs } from './_components/ShipmentModeTabs';
+// import { ShipmentModeTabs } from './_components/ShipmentModeTabs'; // hidden for now, see below
 import { ShipmentDetailsStep } from './_components/ShipmentDetailsStep';
 import { RateCard } from './_components/RateCard';
 import { StripePaymentForm } from './_components/StripePaymentForm';
@@ -751,7 +751,8 @@ export default function BookingClient() {
       <Navbar />
 
       <div className="pt-24">
-        <ShipmentModeTabs mode="single" />
+        {/* Single Shipment / Bulk Shipping tabs: hidden for now. To restore, uncomment this and the import above.
+        <ShipmentModeTabs mode="single" /> */}
         {appliedSettings?.showSteps !== false && <StepBar current={step} />}
 
         <div className="max-w-6xl mx-auto px-4 py-6">

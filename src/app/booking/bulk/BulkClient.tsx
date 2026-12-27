@@ -4,7 +4,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import toast from 'react-hot-toast';
 import { Upload, RefreshCw } from 'lucide-react';
-import { ShipmentModeTabs } from '../_components/ShipmentModeTabs';
+// import { ShipmentModeTabs } from '../_components/ShipmentModeTabs'; // hidden for now, see below
 import { inp } from '../_components/styles';
 import { ALL_COUNTRIES } from '../_lib/constants';
 import { parseOrdersCsv, type BulkOrder } from './_lib/csv';
@@ -99,7 +99,8 @@ export default function BulkClient() {
     <div className="min-h-screen bg-[#f5f6f8]">
       <Navbar />
       <div className="pt-24">
-        <ShipmentModeTabs mode="bulk" />
+        {/* Single Shipment / Bulk Shipping tabs: hidden for now. To restore, uncomment this and the import above.
+        <ShipmentModeTabs mode="bulk" /> */}
 
         <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
           <h1 className="text-lg font-semibold text-gray-700">Bulk Shipping</h1>
