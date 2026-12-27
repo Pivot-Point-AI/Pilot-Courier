@@ -67,6 +67,8 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
       <div className="p-4 space-y-2.5">
         {softChecks && <p className="text-xs text-gray-500">Postal lookup may suggest a nearby area. Please confirm the city and province.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Shipper / Consignee Type (Consumer | Business): hidden for now, live netParcel quotes were the same either way.
+              The defaults (business shipper, consumer consignee) are still sent. To restore, uncomment this block.
           {typeLabel && (
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500 whitespace-nowrap">{typeLabel}</span>
@@ -87,7 +89,7 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
                 </button>
               </div>
             </div>
-          )}
+          )} */}
           <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
             <input type="checkbox" checked={!!address.isResidential} onChange={e => onChange('isResidential', e.target.checked)} className="accent-brand-navy" />
             Residential
