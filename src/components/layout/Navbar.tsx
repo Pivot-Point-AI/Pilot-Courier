@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Menu, X, ChevronDown, LogOut, LayoutDashboard, Bell, Calculator, User, Settings, Clock } from 'lucide-react';
+import { Menu, X, ChevronDown, LogOut, LayoutDashboard, Bell, Calculator, User, Settings, } from 'lucide-react';
 import { useAuthStore } from '@/lib/store';
 import { useT } from '@/lib/i18n';
 
@@ -261,23 +261,6 @@ function PublicNavbar() {
   );
 }
 
-// ── Thin stripe above the navbar ──────────────────────────────────────────────
-// Says 24/7 about the online tools only: phone and email support is Monday to Friday (COMPANY.hours).
-// 36px tall (h-9) and scrolls away; HeroSection's one-screen height counts it.
-function TopStripe() {
-  return (
-    <div className="flex h-9 shrink-0 items-center justify-center gap-2 bg-[#0b2459] px-4 text-xs sm:text-[13px] font-medium text-white whitespace-nowrap">
-      <Clock className="h-4 w-4 shrink-0 text-[#ff8a00] drop-shadow-[0_0_5px_rgba(255,138,0,0.9)]" aria-hidden="true" />
-      <p className="stripe-glow">
-        <span className="font-bold">Ship online 24/7</span>
-        <span className="mx-2 text-white/50" aria-hidden="true">|</span>
-        <span className="sm:hidden">Quote and book anytime</span>
-        <span className="hidden sm:inline">Get quotes, book and print labels anytime</span>
-      </p>
-    </div>
-  );
-}
-
 // ── Main export: auto-switches based on auth ──────────────────────────────────
 // Uses a mounted guard so server and client render the same thing initially,
 // avoiding the React hydration mismatch caused by localStorage-dependent auth state.
@@ -287,15 +270,12 @@ export default function Navbar() {
 
   useEffect(() => { setMounted(true); }, []);
 
-  // The zero-height sticky wrapper keeps the navbar out of the page flow (pages clear it with their own top
-  // padding), and pins it to the top of the screen once the stripe has scrolled away.
+  // The fixed wrapper keeps the navbar out of the page flow (pages clear it with their own top
+  // padding), and pins it to the top of the screen.
   return (
-    <>
-      <TopStripe />
-      <div className="sticky top-0 z-50 h-0">
-        {/* Before mount, always render the public nav (matches server render) */}
-        {mounted && isAuthenticated ? <AuthNavbar /> : <PublicNavbar />}
-      </div>
-    </>
+    <div className="fixed inset-x-0 top-0 z-50 h-0">
+      {/* Before mount, always render the public nav (matches server render) */}
+      {mounted && isAuthenticated ? <AuthNavbar /> : <PublicNavbar />}
+    </div>
   );
 }

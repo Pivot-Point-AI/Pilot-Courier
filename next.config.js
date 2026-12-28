@@ -40,6 +40,8 @@ const nextConfig = {
   // Keep QA previews separate from an already running development server.
   distDir: process.env.PILOT_BUILD_DIR || '.next',
   images: {
+    // AVIF first (smaller), WebP for browsers without it
+    formats: ['image/avif', 'image/webp'],
     domains: ['ship.netparcel.com', 'api.pilotcourier.com'],
   },
   // The Support page was merged into Contact; keep old links and search results working.

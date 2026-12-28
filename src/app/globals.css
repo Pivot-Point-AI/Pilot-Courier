@@ -221,16 +221,3 @@
   :where(.pcadmin) .td { @apply px-4 py-3 text-[13px] align-middle; }
   :where(.pcadmin) .row-link { @apply cursor-pointer transition-colors hover:bg-orange-50/50 focus-visible:bg-orange-50/50; }
 }
-
-/* Top stripe text: soft glow that slowly brightens and dims (steady when the visitor prefers reduced motion) */
-.stripe-glow {
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6), 0 0 14px rgba(125, 200, 255, 0.7);
-  animation: stripe-glow 2.4s ease-in-out infinite alternate;
-}
-@keyframes stripe-glow {
-  from { text-shadow: 0 0 3px rgba(255, 255, 255, 0.3), 0 0 8px rgba(125, 200, 255, 0.35); }
-  to { text-shadow: 0 0 8px rgba(255, 255, 255, 0.9), 0 0 20px rgba(125, 200, 255, 1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stripe-glow { animation: none; }
-}

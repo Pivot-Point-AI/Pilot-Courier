@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Globe from '@/components/sections/Globe';
 import {
-  MapPin,
+  Clock,
   Headphones,
   Globe2,
   Package,
@@ -100,40 +100,71 @@ function QuoteButton({ className = '' }) {
   );
 }
 
+// "Ship online 24/7" badge with a soft orange glow that slowly brightens and dims (steady with reduced motion)
+export function ShipOnlineBadge({ className = '' }) {
+  return (
+    <div className={className}>
+      {/* Wide, faint halo that breathes slowly, plus a tight steady one that keeps the edge crisp */}
+      <span className="absolute -inset-3 rounded-full bg-gradient-to-r from-[#ff7a1a] via-[#ffb347] to-[#ff7a1a] opacity-60 blur-xl motion-safe:animate-[pulse_3.6s_ease-in-out_infinite]" aria-hidden="true" />
+      <span className="absolute -inset-[3px] rounded-full bg-[#ff9a3c] opacity-60 blur-[5px]" aria-hidden="true" />
+      {/* 1.5px gradient rim */}
+      <span className="absolute -inset-[1.5px] rounded-full bg-gradient-to-r from-[#ff7a1a] via-[#ffe0b0] to-[#ff7a1a]" aria-hidden="true" />
+      <p className="relative flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#143a86] to-[#081c49] py-2 pl-2 pr-5 text-white min-[1800px]:gap-3.5 min-[1800px]:py-2.5 min-[1800px]:pl-2.5 min-[1800px]:pr-7">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff9a3c] to-[#f26a0a] shadow-[0_0_12px_rgba(255,154,60,0.8)] min-[1800px]:h-11 min-[1800px]:w-11" aria-hidden="true">
+          <Clock className="h-5 w-5 min-[1800px]:h-7 min-[1800px]:w-7" strokeWidth={2.2} />
+        </span>
+        <span className="text-[11.5px] leading-snug md:whitespace-nowrap md:text-[13px] xl:text-[15px] min-[1800px]:text-lg">
+          <span className="block text-[14px] font-bold text-[#ffc27a] md:inline md:text-[1.1em]">Ship online 24/7.</span>{' '}
+          Book FedEx, DHL, UPS, etc. anytime, anywhere.
+        </span>
+      </p>
+    </div>
+  );
+}
+
 export default function HeroSection() {
   return (
     <>
       {/* mt-24 clears the navbar. The photo and the price cards sit side by side on lg+ (cards in a --cards wide column) and
           stacked on tablets, so the cards never cover the truck or boxes. */}
       <section className="relative overflow-hidden bg-[#0b2459] mt-24 [--cards:178px] min-[1800px]:[--cards:224px]">
-        {/* Photo: its own 1920x1024 shape, capped on lg+ so the stripe + navbar (36 + 96px) and hero fit on one
-            screen. When it has to be cropped, the sky goes first, down to 80px above the plane. */}
-        <div className="relative bg-[#cfe3f5] h-[53.34vw] lg:mr-[var(--cards)] min-[1800px]:min-h-[600px] lg:h-[max(510px,min(0.5334*(100vw_-_var(--cards)),100svh_-_132px))]">
-          <Image src="/images/hero.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_0%] lg:object-[85%_min(0px,max(80px_-_0.0955*(100vw_-_var(--cards)),100svh_-_132px_-_0.5334*(100vw_-_var(--cards))))]" priority />
-          {/* The photo continues under the price cards as its own mirror image, so the container stack carries on without a seam */}
-          <div className="hidden lg:block absolute inset-y-0 left-full w-full -scale-x-100" aria-hidden="true">
-            <Image src="/images/hero.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_0%] lg:object-[85%_min(0px,max(80px_-_0.0955*(100vw_-_var(--cards)),100svh_-_132px_-_0.5334*(100vw_-_var(--cards))))]" />
+        {/* The whole photo is always shown: on lg+ it fits the hero's height and ends at the price cards, so the boxes and
+            the sky above the plane are never cropped. The hero is at most as tall as the photo is at full width. */}
+        <div className="relative overflow-hidden bg-[#0b2459] h-[56.28vw] lg:h-[max(510px,min(0.5628*(100vw_-_var(--cards)),100svh_-_96px))]">
+          <div className="absolute inset-0 lg:left-auto lg:right-[var(--cards)] lg:aspect-[1672/941]" aria-hidden="true">
+            {/* Wide screens: a sharp mirrored piece of the skyline and water continues the photo to the left screen edge */}
+            <div className="absolute inset-y-0 right-full hidden w-[max(26%,100vw_-_var(--cards)_-_100%)] bg-[url('/images/hero-port-sunset-edge.webp')] bg-[length:100%_100%] lg:block" />
+            {/* Under the price cards: a sharp mirror image, so the container stack carries on without a seam */}
+            <div className="absolute inset-y-0 left-full hidden w-full -scale-x-100 lg:block">
+              <Image src="/images/hero-port-sunset.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" />
+            </div>
+            <Image src="/images/hero-port-sunset.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" priority />
           </div>
-          {/* Soft light behind the heading only, so navy text stays readable where the sky is darker */}
-          <div className="absolute left-0 top-0 h-[60%] w-[55%] bg-[radial-gradient(ellipse_at_35%_40%,rgba(255,255,255,0.5)_0%,rgba(255,255,255,0)_68%)]" aria-hidden="true" />
+          {/* Soft light behind the heading only, so navy text stays readable on the darker sky */}
+          <div className="absolute left-0 top-0 h-[72%] w-[46%] bg-[radial-gradient(ellipse_at_28%_36%,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.6)_35%,rgba(255,255,255,0)_70%)]" aria-hidden="true" />
+
+          {/* Same frame as the photo, centred over the plane (47% across), in the clear sky above it */}
+          <div className="absolute inset-0 lg:left-auto lg:right-[var(--cards)] lg:aspect-[1672/941]">
+            <p className="absolute left-[47%] top-[3.2%] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[11px] font-semibold uppercase leading-6 tracking-[0.12em] text-[#B4F5F1] [text-shadow:0_1px_2px_rgba(11,21,64,0.6),0_0_12px_rgba(11,21,64,0.4)] lg:text-xs xl:text-[15px] xl:tracking-[0.16em] min-[1800px]:text-lg">
+              <span className="hidden h-px w-8 bg-gradient-to-r from-transparent to-[#B4F5F1] xl:block xl:w-10" aria-hidden="true" />
+              Trusted Worldwide Since 2007
+              <span className="hidden h-px w-8 bg-gradient-to-l from-transparent to-[#B4F5F1] xl:block xl:w-10" aria-hidden="true" />
+            </p>
+          </div>
+
+          {/* On the empty ground at the bottom left, clear of the truck and boxes */}
+          <ShipOnlineBadge className="absolute bottom-4 left-6 z-[1] lg:bottom-6 lg:left-[4vw] min-[1800px]:bottom-9" />
 
           {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane */}
-          <div className="absolute top-[7%] lg:top-[5%] right-[10%] lg:right-14 xl:right-[84px] w-[150px] h-[150px] lg:w-[185px] lg:h-[185px] xl:w-[250px] xl:h-[250px] 2xl:w-[260px] 2xl:h-[260px] min-[1800px]:w-[310px] min-[1800px]:h-[310px]">
+          <div className="absolute top-[7%] lg:top-[5%] right-[10%] lg:right-[calc(var(--cards)_+_56px)] xl:right-[calc(var(--cards)_+_84px)] w-[150px] h-[150px] lg:w-[185px] lg:h-[185px] xl:w-[250px] xl:h-[250px] 2xl:w-[260px] 2xl:h-[260px] min-[1800px]:w-[310px] min-[1800px]:h-[310px]">
             <Globe className="absolute inset-0 pointer-events-none" />
           </div>
-
-          {/* Sits in the clear sky above the plane, whose centre is 48% across the photo */}
-          <p className="absolute top-5 lg:top-6 left-[48%] -translate-x-1/2 flex items-center gap-3 whitespace-nowrap text-xs lg:text-sm xl:text-[15px] font-semibold uppercase leading-6 tracking-[0.12em] xl:tracking-[0.18em] text-[#B4F5F1] [text-shadow:0_1px_2px_rgba(11,21,64,0.45),0_0_12px_rgba(11,21,64,0.25)]">
-            <span className="hidden lg:block h-px w-8 xl:w-10 bg-gradient-to-r from-transparent to-[#B4F5F1]" aria-hidden="true" />
-            Trusted Worldwide Since 2007
-            <span className="hidden lg:block h-px w-8 xl:w-10 bg-gradient-to-l from-transparent to-[#B4F5F1]" aria-hidden="true" />
-          </p>
         </div>
 
-        <div className="absolute inset-x-0 top-10 pointer-events-none">
-          {/* From 2xl the left edge follows the photo's width, so the heading stays clear of the plane */}
-          <div className="max-w-7xl mx-auto px-6 2xl:max-w-none 2xl:pl-[9.5vw]">
-            <h1 className="mb-6 text-[30px] lg:text-[34px] xl:text-[46px] min-[1800px]:text-[58px] min-[2400px]:text-[72px] font-extrabold leading-[1.1] tracking-tight text-[#0b1540]">
+        <div className="absolute inset-x-0 top-7 pointer-events-none lg:top-8">
+          {/* Left edge and text size follow the screen width, so the heading stays clear of the plane's wing */}
+          <div className="px-6 lg:px-[4vw]">
+            <h1 className="mb-6 text-[30px] lg:text-[2.65vw] xl:text-[3.05vw] font-extrabold leading-[1.1] tracking-tight text-[#0b1540]">
               <span className="block">Save Big on</span>
               <span className="block">Shipping with</span>
               <span className="block">

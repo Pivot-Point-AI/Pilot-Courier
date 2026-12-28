@@ -52,11 +52,12 @@ const CARRIERS = ['FedEx', 'UPS', 'DHL', 'Purolator', 'Canada Post', 'Canpar', '
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#00529B]';
 const linkCls = `inline-block py-2 md:py-0 text-sm text-blue-50 hover:text-white hover:underline underline-offset-4 decoration-white/60 transition-colors rounded ${FOCUS}`;
 
-function FooterLinks({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+// `wide`: on phones the group takes the full width with its links on one centred line
+function FooterLinks({ title, links, wide = false }: { title: string; links: { href: string; label: string }[]; wide?: boolean }) {
   return (
-    <nav aria-label={title}>
+    <nav aria-label={title} className={`max-sm:text-center ${wide ? 'max-sm:col-span-2' : ''}`}>
       <h3 className="text-sm font-semibold text-white">{title}</h3>
-      <ul className="mt-4 space-y-0 md:space-y-3">
+      <ul className={`mt-4 max-sm:mt-2 space-y-0 md:space-y-3 ${wide ? 'max-sm:flex max-sm:flex-wrap max-sm:justify-center max-sm:gap-x-5' : ''}`}>
         {links.map(({ href, label }) => (
           <li key={label}><Link href={href} className={linkCls}>{label}</Link></li>
         ))}
@@ -88,7 +89,7 @@ export default function Footer() {
   };
 
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  const contact = `group flex items-start gap-3 py-1.5 md:py-0 text-sm text-blue-50 hover:text-white transition-colors rounded ${FOCUS}`;
+  const contact = `group flex items-start gap-3 max-sm:justify-center max-sm:gap-2 py-1.5 md:py-0 text-sm text-blue-50 hover:text-white transition-colors rounded ${FOCUS}`;
   const icon = 'w-4 h-4 mt-0.5 flex-shrink-0 text-blue-200 group-hover:text-white transition-colors';
 
   return (
@@ -96,28 +97,28 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6">
         {/* Carriers */}
         <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-10 py-7 border-b border-white/20">
-          <p className="text-sm font-medium text-blue-50 whitespace-nowrap">Carriers you can book with</p>
-          <ul className="grid grid-cols-4 sm:grid-cols-7 items-center gap-x-4 gap-y-3 flex-1">
+          <p className="text-center text-[15px] font-semibold text-white whitespace-nowrap sm:text-left sm:text-sm sm:font-medium sm:text-blue-50">Carriers you can book with</p>
+          <ul className="flex flex-wrap justify-center gap-2.5 sm:grid sm:grid-cols-7 sm:items-center sm:gap-x-4 sm:gap-y-3 flex-1">
             {CARRIERS.map(c => (
-              <li key={c} className="flex justify-center rounded-lg bg-white px-2 py-1.5">
+              <li key={c} className="flex w-[calc((100%_-_30px)/4)] items-center justify-center rounded-xl bg-white px-2 py-2 shadow-md shadow-[#003a70]/30 sm:w-auto sm:rounded-lg sm:py-1.5 sm:shadow-none">
                 <CarrierLogo carrier={c} className="w-full max-w-20 h-9" />
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] gap-x-8 gap-y-10 py-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr] gap-x-8 gap-y-10 py-12 max-sm:gap-y-7 max-sm:py-8">
           {/* Brand and newsletter */}
-          <div className="col-span-2 md:col-span-4 lg:col-span-1 lg:pr-6">
+          <div className="col-span-2 text-center sm:text-left md:col-span-4 lg:col-span-1 lg:pr-6">
             <Link href="/" className={`inline-flex rounded-xl bg-white p-2 ${FOCUS}`}>
               <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto" />
             </Link>
-            <p className="mt-4 text-sm text-blue-50 leading-relaxed max-w-[280px]">
+            <p className="mx-auto mt-4 text-sm text-blue-50 leading-relaxed max-w-[280px] sm:mx-0">
               Canadian courier aggregator. Up to 72% off standard rates.
             </p>
             <h3 className="mt-6 text-sm font-semibold text-white">Stay Updated</h3>
             <p className="mt-1 text-sm text-blue-50">Get shipping tips, updates, and promotions.</p>
-            <form className="relative mt-3 flex gap-2 max-w-sm" onSubmit={handleSubscribe}>
+            <form className="relative mx-auto mt-3 flex gap-2 max-w-sm sm:mx-0" onSubmit={handleSubscribe}>
               <input type="email" placeholder="Your email" value={email} onChange={e => setEmail(e.target.value)} required aria-label="Email address"
                 className="h-10 min-w-0 flex-auto rounded-lg border border-white bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-white/50" />
               <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
@@ -148,17 +149,17 @@ export default function Footer() {
 
           <FooterLinks title="Company" links={footerLinks.company} />
           <FooterLinks title="Services" links={footerLinks.services} />
-          <FooterLinks title="Support" links={footerLinks.support} />
+          <FooterLinks title="Support" links={footerLinks.support} wide />
 
           {/* Contact */}
-          <div className="col-span-2 md:col-span-1">
+          <div className="col-span-2 max-sm:text-center md:col-span-1">
             <h3 className="text-sm font-semibold text-white">Contact</h3>
-            <ul className="mt-4 space-y-0 md:space-y-3">
+            <ul className="mt-4 max-sm:mt-2 space-y-0 md:space-y-3">
               {COMPANY.phones.map(p => (
                 <li key={p.tel}><a href={`tel:${p.tel}`} className={contact}><Phone className={icon} aria-hidden="true" /><span>{p.display}</span></a></li>
               ))}
               <li><a href={COMPANY_MAILTO} className={contact}><Mail className={icon} aria-hidden="true" /><span className="break-words min-w-0">{COMPANY.email}</span></a></li>
-              <li className="flex items-start gap-3 py-1.5 md:py-0 text-sm text-blue-50">
+              <li className="flex items-start gap-3 max-sm:justify-center max-sm:gap-2 py-1.5 md:py-0 text-sm text-blue-50">
                 <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0 text-blue-200" aria-hidden="true" />
                 <span>{COMPANY_ADDRESS_LINE1}<br />{COMPANY_ADDRESS_LINE2}</span>
               </li>
@@ -167,11 +168,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-white/20 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="border-t border-white/20 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-blue-100">
             © {new Date().getFullYear()} {COMPANY.name} All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <div className="flex flex-wrap items-center max-sm:justify-center gap-x-6 gap-y-1">
             {[
               { label: 'Privacy', href: '/privacy' },
               { label: 'Terms', href: '/terms' },
