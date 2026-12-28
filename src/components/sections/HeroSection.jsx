@@ -100,25 +100,20 @@ function QuoteButton({ className = '' }) {
   );
 }
 
-// "Ship online 24/7" badge with a soft orange glow that slowly brightens and dims (steady with reduced motion)
-export function ShipOnlineBadge({ className = '' }) {
+// "Ship online 24/7" message: a clock and a softly glowing title in a deeper shade of the tagline's aqua, a hairline divider,
+// then white text. No background. One row; phones have their own version in MobileHome.
+function ShipOnlineText({ className = '' }) {
   return (
-    <div className={className}>
-      {/* Wide, faint halo that breathes slowly, plus a tight steady one that keeps the edge crisp */}
-      <span className="absolute -inset-3 rounded-full bg-gradient-to-r from-[#ff7a1a] via-[#ffb347] to-[#ff7a1a] opacity-60 blur-xl motion-safe:animate-[pulse_3.6s_ease-in-out_infinite]" aria-hidden="true" />
-      <span className="absolute -inset-[3px] rounded-full bg-[#ff9a3c] opacity-60 blur-[5px]" aria-hidden="true" />
-      {/* 1.5px gradient rim */}
-      <span className="absolute -inset-[1.5px] rounded-full bg-gradient-to-r from-[#ff7a1a] via-[#ffe0b0] to-[#ff7a1a]" aria-hidden="true" />
-      <p className="relative flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#143a86] to-[#081c49] py-2 pl-2 pr-5 text-white min-[1800px]:gap-3.5 min-[1800px]:py-2.5 min-[1800px]:pl-2.5 min-[1800px]:pr-7">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff9a3c] to-[#f26a0a] shadow-[0_0_12px_rgba(255,154,60,0.8)] min-[1800px]:h-11 min-[1800px]:w-11" aria-hidden="true">
-          <Clock className="h-5 w-5 min-[1800px]:h-7 min-[1800px]:w-7" strokeWidth={2.2} />
+    <p className={`flex items-center gap-x-2.5 text-[11px] leading-none text-white lg:text-xs xl:gap-x-4 xl:text-base min-[1800px]:gap-x-5 min-[1800px]:text-xl ${className}`}>
+      <span className="inline-flex items-center gap-[0.4em] text-[1.2em] font-bold tracking-[-0.01em] text-[#6FF3EA] [text-shadow:0_0_16px_rgba(95,240,230,0.4)] xl:text-[1.3em]">
+        <span className="hidden h-[1.25em] w-[1.25em] shrink-0 items-center justify-center rounded-full bg-[#6FF3EA] text-[#0b2f7a] shadow-[0_0_12px_rgba(95,240,230,0.35)] lg:flex" aria-hidden="true">
+          <Clock className="h-[0.9em] w-[0.9em]" strokeWidth={2.6} />
         </span>
-        <span className="text-[11.5px] leading-snug md:whitespace-nowrap md:text-[13px] xl:text-[15px] min-[1800px]:text-lg">
-          <span className="block text-[14px] font-bold text-[#ffc27a] md:inline md:text-[1.1em]">Ship online 24/7.</span>{' '}
-          Book FedEx, DHL, UPS, etc. anytime, anywhere.
-        </span>
-      </p>
-    </div>
+        Ship online 24/7
+      </span>
+      <span className="h-[1.5em] w-px bg-gradient-to-b from-white/0 via-white/70 to-white/0" aria-hidden="true" />
+      <span className="font-medium leading-tight text-white/95">Book FedEx, DHL, UPS, etc. anytime, anywhere.</span>
+    </p>
   );
 }
 
@@ -135,25 +130,26 @@ export default function HeroSection() {
             {/* Wide screens: a sharp mirrored piece of the skyline and water continues the photo to the left screen edge */}
             <div className="absolute inset-y-0 right-full hidden w-[max(26%,100vw_-_var(--cards)_-_100%)] bg-[url('/images/hero-port-sunset-edge.webp')] bg-[length:100%_100%] lg:block" />
             {/* Under the price cards: a sharp mirror image, so the container stack carries on without a seam */}
-            <div className="absolute inset-y-0 left-full hidden w-full -scale-x-100 lg:block">
-              <Image src="/images/hero-port-sunset.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" />
+            <div className="absolute inset-y-0 left-[calc(100%_-_1px)] hidden w-full -scale-x-100 lg:block">
+              <Image src="/images/hero-port-sunset-v4.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" />
             </div>
-            <Image src="/images/hero-port-sunset.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" priority />
+            <Image src="/images/hero-port-sunset-v4.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" priority />
           </div>
-          {/* Soft light behind the heading only, so navy text stays readable on the darker sky */}
-          <div className="absolute left-0 top-0 h-[72%] w-[46%] bg-[radial-gradient(ellipse_at_28%_36%,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.6)_35%,rgba(255,255,255,0)_70%)]" aria-hidden="true" />
+          {/* Two quiet washes keep the text readable: warm light behind the heading, deeper blue behind the top lines */}
+          <div className="absolute left-0 top-0 h-[60%] w-[38%] bg-[radial-gradient(ellipse_100%_70%_at_0%_40%,rgba(255,247,234,0.85)_0%,rgba(255,247,234,0.55)_45%,rgba(255,247,234,0)_100%)] lg:h-[86%] lg:bg-[radial-gradient(ellipse_100%_46%_at_0%_50%,rgba(255,247,234,0.9)_0%,rgba(255,247,234,0.6)_45%,rgba(255,247,234,0)_100%)]" aria-hidden="true" />
+          <div className="absolute inset-x-0 top-0 hidden h-[24%] bg-gradient-to-b from-[#06245f]/70 to-[#06245f]/0 lg:block" aria-hidden="true" />
 
-          {/* Same frame as the photo, centred over the plane (47% across), in the clear sky above it */}
+          {/* Same frame as the photo, in the clear sky above the plane */}
           <div className="absolute inset-0 lg:left-auto lg:right-[var(--cards)] lg:aspect-[1672/941]">
-            <p className="absolute left-[47%] top-[3.2%] flex -translate-x-1/2 items-center gap-3 whitespace-nowrap text-[11px] font-semibold uppercase leading-6 tracking-[0.12em] text-[#B4F5F1] [text-shadow:0_1px_2px_rgba(11,21,64,0.6),0_0_12px_rgba(11,21,64,0.4)] lg:text-xs xl:text-[15px] xl:tracking-[0.16em] min-[1800px]:text-lg">
-              <span className="hidden h-px w-8 bg-gradient-to-r from-transparent to-[#B4F5F1] xl:block xl:w-10" aria-hidden="true" />
-              Trusted Worldwide Since 2007
-              <span className="hidden h-px w-8 bg-gradient-to-l from-transparent to-[#B4F5F1] xl:block xl:w-10" aria-hidden="true" />
-            </p>
+            <div className="absolute left-[48%] top-[4%] lg:left-[47%] xl:top-[4%] -translate-x-1/2 whitespace-nowrap text-center xl:left-[42%]">
+              <p className="flex items-center justify-center gap-4 text-[9.5px] font-semibold uppercase leading-none tracking-[0.2em] text-[#C9F7F4] lg:text-[10.5px] xl:text-[13px] xl:tracking-[0.26em] min-[1800px]:text-base">
+                <span className="hidden h-px w-14 bg-gradient-to-r from-transparent to-[#C9F7F4]/80 xl:block min-[1800px]:w-20" aria-hidden="true" />
+                Trusted Worldwide Since 2007
+                <span className="hidden h-px w-14 bg-gradient-to-l from-transparent to-[#C9F7F4]/80 xl:block min-[1800px]:w-20" aria-hidden="true" />
+              </p>
+              <ShipOnlineText className="mt-2.5 justify-center xl:mt-4" />
+            </div>
           </div>
-
-          {/* On the empty ground at the bottom left, clear of the truck and boxes */}
-          <ShipOnlineBadge className="absolute bottom-4 left-6 z-[1] lg:bottom-6 lg:left-[4vw] min-[1800px]:bottom-9" />
 
           {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane */}
           <div className="absolute top-[7%] lg:top-[5%] right-[10%] lg:right-[calc(var(--cards)_+_56px)] xl:right-[calc(var(--cards)_+_84px)] w-[150px] h-[150px] lg:w-[185px] lg:h-[185px] xl:w-[250px] xl:h-[250px] 2xl:w-[260px] 2xl:h-[260px] min-[1800px]:w-[310px] min-[1800px]:h-[310px]">
@@ -161,22 +157,15 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div className="absolute inset-x-0 top-7 pointer-events-none lg:top-8">
-          {/* Left edge and text size follow the screen width, so the heading stays clear of the plane's wing */}
+        <div className="absolute inset-x-0 top-6 pointer-events-none lg:top-[35%] xl:top-[33.5%] min-[1440px]:top-[30.5%]">
+          {/* Left edge and text size follow the screen width, so the heading stays clear of the plane. On lg+ it sits in the open sunset sky above the skyline */}
           <div className="px-6 lg:px-[4vw]">
-            <h1 className="mb-6 text-[30px] lg:text-[2.65vw] xl:text-[3.05vw] font-extrabold leading-[1.1] tracking-tight text-[#0b1540]">
-              <span className="block">Save Big on</span>
-              <span className="block">Shipping with</span>
-              <span className="block">
-                <span className="relative inline-block text-[#1f45c4]">
-                  Top Carriers!
-                  <svg className="absolute right-0 -bottom-2 xl:-bottom-3 w-[68%] h-2.5 xl:h-3.5 text-[#ff8a00]" viewBox="0 0 200 14" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                    <path d="M3 11C55 3 130 1 197 5" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-                  </svg>
-                </span>
-              </span>
+            <h1 className="text-[23px] font-extrabold leading-none tracking-[-0.025em] text-[#0b1540] lg:text-[2.1vw] xl:text-[2.45vw] min-[1700px]:text-[2.6vw]">
+              <span className="block text-[1.42em] tracking-[-0.035em]">Save Big</span>{' '}
+              <span className="mt-[0.3em] block text-[0.66em] font-semibold tracking-[-0.005em] text-[#33406f]">by Shipping with</span>{' '}
+              <span className="mt-[0.1em] block bg-gradient-to-r from-[#1d4fd7] to-[#0c2f94] bg-clip-text pb-[0.12em] leading-[1.1] text-transparent">Top Carriers!</span>
+              <span className="mt-[0.22em] block h-[3px] w-[2.4em] rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#ffae4d] xl:h-1" aria-hidden="true" />
             </h1>
-            <QuoteButton className="inline-flex pointer-events-auto lg:hidden" />
           </div>
         </div>
 
@@ -230,7 +219,7 @@ export default function HeroSection() {
               Support Mon–Fri, 9 AM – 6 PM
             </span>
           </div>
-          <QuoteButton className="hidden lg:inline-flex" />
+          <QuoteButton className="inline-flex" />
         </div>
       </section>
 

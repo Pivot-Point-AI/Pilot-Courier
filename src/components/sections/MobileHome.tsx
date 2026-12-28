@@ -23,7 +23,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { priceCards, ShipOnlineBadge } from '@/components/sections/HeroSection';
+import { priceCards } from '@/components/sections/HeroSection';
 import { useAuthStore } from '@/lib/store';
 
 type PriceCard = {
@@ -163,23 +163,32 @@ export default function MobileHome() {
       <section className="relative overflow-hidden bg-[#eef4fc]">
         {/* Deep blue that runs straight into the photo's own sky. Landscape phones: photo on the right, text on the left. */}
         <div className="relative overflow-hidden bg-[linear-gradient(180deg,#0a2a6e_0%,#0b4aa6_42%,#141d3d_88%)] pb-6 text-white sm:min-h-[34vw] sm:bg-[linear-gradient(180deg,#0a2a6e_0%,#0b4aa6_100%)] sm:pb-14">
-          <div className="relative z-[1] px-5 pt-5">
+          <div className="relative z-[1] px-5 pt-3.5">
             <p className="flex items-center gap-1.5 text-[12px] font-semibold tracking-[0.04em] text-[#b9dcff]">
               <ShieldCheck className="h-[18px] w-[18px] text-[#ffb25c]" aria-hidden="true" />
               Trusted Worldwide Since 2007
             </p>
-            <h1 className="mt-2 whitespace-nowrap text-[min(8.7vw,40px)] font-extrabold leading-[1.12] tracking-tight sm:text-[4.3vw]">
-              <span className="block">Save Big on Shipping</span>
+            <h1 className="mt-2 whitespace-nowrap text-[min(8vw,40px)] font-extrabold leading-[1.12] tracking-tight sm:text-[4.3vw]">
+              <span className="block">Save Big by Shipping</span>
               <span className="block">with <span className="text-[#ffa240]">Top Carriers!</span></span>
             </h1>
-            <ShipOnlineBadge className="relative mt-6 hidden w-fit max-w-[42vw] sm:block" />
+            <span className="mt-3.5 block h-px w-full max-w-[340px] bg-gradient-to-r from-white/35 to-white/0" aria-hidden="true" />
+            <div className="mt-3 flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6FF3EA] text-[#0b2f7a] shadow-[0_0_16px_rgba(95,240,230,0.45)]" aria-hidden="true">
+                <Clock className="h-[22px] w-[22px]" strokeWidth={2.3} />
+              </span>
+              <p className="min-w-0 text-[12.5px] font-medium leading-[1.3] text-white/90">
+                <span className="block text-[17px] font-bold leading-tight tracking-[-0.01em] text-[#6FF3EA] [text-shadow:0_0_16px_rgba(95,240,230,0.4)]">Ship online 24/7</span>
+                <span className="mt-0.5 block [text-wrap:balance]">Book FedEx, DHL, UPS, etc. anytime, anywhere.</span>
+              </p>
+            </div>
           </div>
           <div
             className="relative -mt-3 h-[60vw] [mask-image:linear-gradient(to_bottom,transparent_0%,#000_24%,#000_94%,transparent_100%)] sm:absolute sm:inset-y-0 sm:right-0 sm:m-0 sm:h-auto sm:w-[58%] sm:[mask-image:linear-gradient(to_right,transparent_0%,#000_32%)]"
             aria-hidden="true"
           >
             <Image
-              src="/images/hero-port-sunset.webp"
+              src="/images/hero-port-sunset-v4.webp"
               alt=""
               fill
               priority
@@ -221,20 +230,7 @@ export default function MobileHome() {
           ))}
         </ul>
 
-        <div className="relative mt-5 bg-gradient-to-b from-[#12357c] to-[#0a1f4e] text-white">
-          {/* Glowing top edge: a soft halo that breathes slowly behind a thin bright line */}
-          <span className="absolute inset-x-[8%] -top-1.5 h-3 rounded-full bg-[#ff8a1f] opacity-70 blur-md motion-safe:animate-[pulse_3.6s_ease-in-out_infinite] sm:hidden" aria-hidden="true" />
-          <span className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#ff7a1a]/0 via-[#ffb25c] to-[#ff7a1a]/0 sm:hidden" aria-hidden="true" />
-          <div className="relative flex items-center justify-center gap-3 px-4 pb-3 pt-4 sm:hidden">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff9a3c] to-[#f26a0a] shadow-[0_0_14px_rgba(255,154,60,0.75)]" aria-hidden="true">
-              <Clock className="h-6 w-6" strokeWidth={2.1} />
-            </span>
-            <p className="text-[12px] leading-snug text-white/90 min-[360px]:text-[13px]">
-              <span className="block text-[17px] font-bold leading-tight text-white">Ship online 24/7.</span>
-              <span className="block [text-wrap:balance]">Book FedEx, DHL, UPS, etc. anytime, anywhere.</span>
-            </p>
-          </div>
-          <div className="mx-4 h-px bg-white/15 sm:hidden" aria-hidden="true" />
+        <div className="mt-5 bg-gradient-to-b from-[#12357c] to-[#0a1f4e] text-white">
           <ul className="flex items-center justify-center divide-x divide-white/25 whitespace-nowrap px-2 py-3 text-[10px] font-semibold leading-snug text-white min-[360px]:text-[11.5px]">
             <li className="flex items-center gap-1.5 pr-2.5 min-[360px]:gap-2 min-[360px]:pr-3">
               <Globe2 className="h-6 w-6 shrink-0" strokeWidth={1.6} aria-hidden="true" />
