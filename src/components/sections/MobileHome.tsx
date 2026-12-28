@@ -161,7 +161,7 @@ export default function MobileHome() {
       <div className="h-24 bg-white" />
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden rounded-b-[28px] bg-[#0a2250] pb-6 pt-5 text-white">
+      <section className="relative overflow-hidden rounded-b-[28px] bg-[#0a2250] pb-6 pt-5 text-white sm:max-md:pt-3">
         <Image
           src="/images/hero.webp"
           alt=""
@@ -181,17 +181,25 @@ export default function MobileHome() {
             Trusted Worldwide Since 2007
           </p>
 
-          <h1 className="mt-4 max-w-[260px] text-[34px] font-extrabold leading-[1.08] tracking-tight">
+          <h1 className="mt-3 max-w-[7.7em] text-[clamp(32px,9.4vw,40px)] font-extrabold leading-[1.08] tracking-tight sm:mt-2 sm:max-w-none sm:text-[28px]">
             Save Big on <span className="text-[#ff8a1f]">Shipping</span> with Top Carriers!
           </h1>
 
-          <ul className="mt-5 flex items-center justify-between gap-1 text-[12.5px] font-semibold">
-            <li className="flex items-center gap-1.5"><Zap className="h-5 w-5" strokeWidth={1.8} />Low Rates</li>
-            <li className="flex items-center gap-1.5"><Clock className="h-5 w-5" strokeWidth={1.8} />Fast Delivery</li>
-            <li className="flex items-center gap-1.5"><ShieldCheck className="h-5 w-5" strokeWidth={1.8} />Secure &amp; Reliable</li>
+          <Link
+            href="/quote"
+            className="mt-4 flex h-12 w-full items-center justify-center gap-3 rounded-lg bg-[#1d5fe0] text-[16px] font-bold shadow-lg shadow-black/25 active:bg-[#1a54c8] sm:w-auto sm:max-w-[320px]"
+          >
+            Ship Smarter, Save More!
+            <ArrowRight className="h-5 w-5" />
+          </Link>
+
+          <ul className="mt-4 flex items-center justify-between gap-1 text-[11px] min-[360px]:text-[12.5px] font-semibold whitespace-nowrap sm:justify-start sm:gap-6">
+            <li className="flex items-center gap-1 min-[360px]:gap-1.5"><Zap className="h-4 w-4 shrink-0 min-[360px]:h-5 min-[360px]:w-5" strokeWidth={1.8} />Low Rates</li>
+            <li className="flex items-center gap-1 min-[360px]:gap-1.5"><Clock className="h-4 w-4 shrink-0 min-[360px]:h-5 min-[360px]:w-5" strokeWidth={1.8} />Fast Delivery</li>
+            <li className="flex items-center gap-1 min-[360px]:gap-1.5"><ShieldCheck className="h-4 w-4 shrink-0 min-[360px]:h-5 min-[360px]:w-5" strokeWidth={1.8} />Secure &amp; Reliable</li>
           </ul>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
             {cards.map((c) => {
               const dark = c.name === 'DHL';
               return (
@@ -237,17 +245,9 @@ export default function MobileHome() {
             <li className="flex items-center gap-2"><Package className="h-7 w-7 shrink-0" strokeWidth={1.5} />Serving 200+ Countries</li>
             <li className="flex items-center gap-2">
               <Headphones className="h-7 w-7 shrink-0" strokeWidth={1.5} />
-              <span>Support<br /><span className="text-[10.5px] font-medium">Mon–Fri, 9 AM – 6 PM</span></span>
+              <span>Support<br /><span className="text-[11px] font-medium">Mon–Fri<br />9 AM – 6 PM</span></span>
             </li>
           </ul>
-
-          <Link
-            href="/quote"
-            className="mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-lg bg-[#1d5fe0] text-[16px] font-bold shadow-lg shadow-black/25 active:bg-[#1a54c8]"
-          >
-            Ship Smarter, Save More!
-            <ArrowRight className="h-5 w-5" />
-          </Link>
         </div>
       </section>
 

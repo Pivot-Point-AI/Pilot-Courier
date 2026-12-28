@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { LayoutDashboard, Package, ListChecks, Users, Mail, BookOpen, BarChart3, ScrollText, ShieldCheck, LogOut, Loader2, Menu, Search, X, LifeBuoy, Scale } from 'lucide-react';
+import { LayoutDashboard, Package, ListChecks, Users, Mail, BookOpen, BarChart3, ScrollText, ShieldCheck, LogOut, Loader2, Menu, Search, X, LifeBuoy, Scale, KeyRound } from 'lucide-react';
 import { useAuth } from '@/admin-panel/lib/auth';
 import { AttentionProvider, useAttention } from '@/admin-panel/lib/attention';
 import { DialogProvider } from './Dialog';
@@ -24,6 +24,7 @@ const NAV = [
   { group: 'Account', items: [
     { href: '/activity', label: 'Activity log', icon: ScrollText },
     ...(HAS_SECURITY_PAGE ? [{ href: '/security', label: 'Security', icon: ShieldCheck }] : []),
+    { href: '/stripe-key', label: 'Stripe key', icon: KeyRound },
     { href: '/guide', label: 'Staff guide', icon: BookOpen },
   ] },
 ];

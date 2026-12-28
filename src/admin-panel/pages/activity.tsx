@@ -7,6 +7,7 @@ import { Chip, Empty, PageHeader, Pager, Spinner } from '@/admin-panel/component
 const ACTIONS: [RegExp, string][] = [
   [/\/refund$/, 'Refunded a shipment'], [/\/retry-label$/, 'Retried a label'], [/\/release-label$/, 'Sent a guest label'],
   [/\/status$/, 'Changed a status'], [/\/price$/, 'Changed a price'], [/\/cancel$/, 'Cancelled a shipment'],
+  [/\/stripe-key$/, 'Changed the Stripe key'],
 ];
 const describe = (e: any) => {
   if (e.status === 401 || e.status === 403) return 'Refused';
