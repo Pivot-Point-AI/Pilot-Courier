@@ -130,7 +130,8 @@ export default function HeroSection() {
             </div>
             <Image src="/images/hero-port-sunset-v4.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" priority />
           </div>
-          {/* Deeper blue behind the top lines keeps them readable */}
+          {/* Soft blue shade in the photo behind the heading (no visible edge), and behind the top lines */}
+          <div className="absolute bottom-0 left-0 hidden h-[52%] w-[36%] bg-[radial-gradient(ellipse_100%_72%_at_0%_72%,rgba(6,28,80,0.8)_0%,rgba(6,28,80,0.5)_50%,rgba(6,28,80,0)_100%)] lg:block xl:bottom-auto xl:top-0 xl:h-[62%] xl:bg-[radial-gradient(ellipse_100%_60%_at_0%_40%,rgba(6,28,80,0.75)_0%,rgba(6,28,80,0.5)_50%,rgba(6,28,80,0)_100%)]" aria-hidden="true" />
           <div className="absolute inset-x-0 top-0 hidden h-[24%] bg-gradient-to-b from-[#06245f]/70 to-[#06245f]/0 lg:block" aria-hidden="true" />
 
           {/* Same frame as the photo, in the clear sky above the plane */}
@@ -151,9 +152,9 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Heading and main button. On xl+ a navy panel in the open sky left of the plane (bottom left on lg), sized by the screen width so it stays
-            clear of it; the panel is readable even before the photo has loaded. On tablets it sits on the navy bar under the photo. */}
-        <div className="flex items-center justify-between gap-6 px-6 pb-1 pt-6 text-white lg:absolute lg:bottom-3 lg:left-[1.6vw] lg:block lg:w-[17.6vw] lg:rounded-2xl lg:bg-[#0a1f52]/90 lg:p-[1.2vw] lg:shadow-xl lg:shadow-[#0b1540]/30 lg:ring-1 lg:ring-white/15 xl:bottom-auto xl:top-[15.5%]">
+        {/* Heading: plain text. On xl+ in the open sky left of the plane (bottom left on lg), sized by the screen width so it stays
+            clear of it. On tablets it sits on the navy bar under the photo. */}
+        <div className="px-6 pb-1 pt-6 text-white lg:absolute lg:bottom-6 lg:left-[3vw] lg:p-0 lg:[text-shadow:0_1px_10px_rgba(6,28,80,0.5)] xl:bottom-auto xl:top-[16.5%]">
           <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em] lg:text-[2.3vw]">
             <span className="block text-[0.62em] font-semibold leading-[1.3] tracking-[-0.01em] text-white/90">Compare Discounted</span>{' '}
             <span className="block whitespace-nowrap max-lg:inline">Courier Rates</span>{' '}
@@ -162,12 +163,6 @@ export default function HeroSection() {
             <span className="sr-only">— </span>
             <span className="mt-[0.6em] block whitespace-nowrap text-[max(0.42em,11.5px)] font-medium leading-[1.3] tracking-normal text-white/90">Domestic, USA &amp; Worldwide</span>
           </h1>
-          <Link
-            href="/quote"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ff6a00] px-6 py-3 text-base font-bold text-white transition-colors hover:bg-[#e85f00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:mt-[1.1vw] lg:flex lg:px-3 lg:py-[0.8vw] lg:text-[max(13px,1.1vw)] lg:leading-tight"
-          >
-            Get a Quote <ArrowRight className="h-[1.2em] w-[1.2em]" aria-hidden="true" />
-          </Link>
         </div>
 
         {/* Price cards: straight on the picture on lg+ (kept low, where they hide the mirrored boxes), on the navy bar on tablets */}
