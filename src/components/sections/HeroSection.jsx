@@ -130,8 +130,7 @@ export default function HeroSection() {
             </div>
             <Image src="/images/hero-port-sunset-v4.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" priority />
           </div>
-          {/* Two quiet washes keep the text readable: warm light behind the heading, deeper blue behind the top lines */}
-          <div className="absolute left-0 top-0 h-[60%] w-[38%] bg-[radial-gradient(ellipse_100%_70%_at_0%_40%,rgba(255,247,234,0.85)_0%,rgba(255,247,234,0.55)_45%,rgba(255,247,234,0)_100%)] lg:h-[86%] lg:bg-[radial-gradient(ellipse_100%_46%_at_0%_50%,rgba(255,247,234,0.9)_0%,rgba(255,247,234,0.6)_45%,rgba(255,247,234,0)_100%)]" aria-hidden="true" />
+          {/* Deeper blue behind the top lines keeps them readable */}
           <div className="absolute inset-x-0 top-0 hidden h-[24%] bg-gradient-to-b from-[#06245f]/70 to-[#06245f]/0 lg:block" aria-hidden="true" />
 
           {/* Same frame as the photo, in the clear sky above the plane */}
@@ -152,19 +151,23 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div className="absolute inset-x-0 top-6 pointer-events-none lg:top-[35%] xl:top-[33.5%] min-[1440px]:top-[30.5%]">
-          {/* Left edge and text size follow the screen width, so the heading stays clear of the plane. On lg+ it sits in the open sunset sky above the skyline */}
-          <div className="px-6 lg:px-[4vw]">
-            <h1 className="text-[23px] font-extrabold leading-none tracking-[-0.025em] text-[#0b1540] lg:text-[2.1vw] xl:text-[2.45vw] min-[1700px]:text-[2.6vw]">
-              <span className="block text-[0.62em] font-bold tracking-[-0.01em] text-[#24336b]">Compare Discounted</span>{' '}
-              <span className="mt-[0.16em] block tracking-[-0.035em]">Courier Rates</span>{' '}
-              <span className="mt-[0.02em] block bg-gradient-to-r from-[#1d4fd7] to-[#0c2f94] bg-clip-text pb-[0.12em] tracking-[-0.03em] leading-[1.1] text-transparent">from Canada</span>{' '}
-              {/* The orange bar stands in for the dash, which stays in the text for search engines and screen readers */}
-              <span className="sr-only">— </span>
-              <span className="mt-[0.2em] block h-[3px] w-[2.4em] rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#ffae4d] xl:h-1" aria-hidden="true" />
-              <span className="mt-[0.75em] block whitespace-nowrap text-[max(0.45em,11.5px)] font-bold leading-none tracking-[-0.005em] text-[#0b1540]">Domestic, USA &amp; Worldwide</span>
-            </h1>
-          </div>
+        {/* Heading and main button. On xl+ a navy panel in the open sky left of the plane (bottom left on lg), sized by the screen width so it stays
+            clear of it; the panel is readable even before the photo has loaded. On tablets it sits on the navy bar under the photo. */}
+        <div className="flex items-center justify-between gap-6 px-6 pb-1 pt-6 text-white lg:absolute lg:bottom-3 lg:left-[1.6vw] lg:block lg:w-[17.6vw] lg:rounded-2xl lg:bg-[#0a1f52]/90 lg:p-[1.2vw] lg:shadow-xl lg:shadow-[#0b1540]/30 lg:ring-1 lg:ring-white/15 xl:bottom-auto xl:top-[15.5%]">
+          <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em] lg:text-[2.3vw]">
+            <span className="block text-[0.62em] font-semibold leading-[1.3] tracking-[-0.01em] text-white/90">Compare Discounted</span>{' '}
+            <span className="block whitespace-nowrap max-lg:inline">Courier Rates</span>{' '}
+            <span className="block whitespace-nowrap text-[#ffa240] max-lg:inline">from Canada</span>{' '}
+            {/* The dash stays in the text for search engines and screen readers */}
+            <span className="sr-only">— </span>
+            <span className="mt-[0.6em] block whitespace-nowrap text-[max(0.42em,11.5px)] font-medium leading-[1.3] tracking-normal text-white/90">Domestic, USA &amp; Worldwide</span>
+          </h1>
+          <Link
+            href="/quote"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ff6a00] px-6 py-3 text-base font-bold text-white transition-colors hover:bg-[#e85f00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:mt-[1.1vw] lg:flex lg:px-3 lg:py-[0.8vw] lg:text-[max(13px,1.1vw)] lg:leading-tight"
+          >
+            Get a Quote <ArrowRight className="h-[1.2em] w-[1.2em]" aria-hidden="true" />
+          </Link>
         </div>
 
         {/* Price cards: straight on the picture on lg+ (kept low, where they hide the mirrored boxes), on the navy bar on tablets */}
