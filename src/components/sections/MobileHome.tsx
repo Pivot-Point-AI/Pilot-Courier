@@ -24,7 +24,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { priceCards } from '@/components/sections/HeroSection';
+import { LINK_CARDS, priceCards } from '@/components/sections/HeroSection';
 import { HOME_INTRO, HOME_LINKS } from '@/components/sections/HomeSections';
 import { useAuthStore } from '@/lib/store';
 
@@ -179,12 +179,6 @@ export default function MobileHome() {
                 Domestic, USA &amp; Worldwide
               </span>
             </h1>
-            <p className="mt-3 text-[14px] leading-relaxed text-white/90 sm:max-w-[52%]">{HOME_INTRO}</p>
-            <ul className="mt-2 flex flex-wrap gap-x-5">
-              {HOME_LINKS.map((l) => (
-                <li key={l.href}><Link href={l.href} className="inline-block py-1.5 text-[14px] font-bold text-white underline underline-offset-4">{l.label}</Link></li>
-              ))}
-            </ul>
             <span className="mt-3.5 block h-px w-full max-w-[340px] bg-gradient-to-r from-white/35 to-white/0" aria-hidden="true" />
             <div className="mt-3 flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6FF3EA] text-[#0b2f7a] shadow-[0_0_16px_rgba(95,240,230,0.45)]" aria-hidden="true">
@@ -254,6 +248,30 @@ export default function MobileHome() {
             </li>
           </ul>
         </div>
+      </section>
+
+      {/* ── Introduction and the three things visitors come to do ── */}
+      <section className="bg-white px-4 pb-7 pt-6">
+        <p className="mx-auto max-w-xl text-center text-[15px] leading-[1.65] text-[#33406f] [text-wrap:pretty]">{HOME_INTRO}</p>
+        <ul className="mx-auto mt-5 max-w-xl divide-y divide-[#e6ecf7] overflow-hidden rounded-2xl border border-[#dde5f3] shadow-[0_4px_16px_-6px_rgba(11,36,89,0.15)]">
+          {HOME_LINKS.map(({ href, label }) => {
+            const { Icon, text } = LINK_CARDS[href as keyof typeof LINK_CARDS];
+            return (
+              <li key={href}>
+                <Link href={href} className="flex items-center gap-3.5 px-4 py-3 active:bg-[#f3f7fd]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e8effd] text-[#1d4ed8]" aria-hidden="true">
+                    <Icon className="h-5 w-5" strokeWidth={1.9} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-bold leading-snug text-[#0f1a4a]">{label}</span>
+                    <span className="block text-[13px] leading-snug text-[#56617f]">{text}</span>
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#8b97b5]" aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       {/* ── 3 steps ── */}

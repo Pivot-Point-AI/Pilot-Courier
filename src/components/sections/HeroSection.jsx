@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 // Icon and one-line explanation for each HOME_LINKS card
-const LINK_CARDS = {
+export const LINK_CARDS = {
   '/quote': { Icon: Calculator, text: 'Compare courier rates in one place' },
   '/how-it-works': { Icon: ListChecks, text: 'See how to book and print your label' },
   '/track': { Icon: MapPin, text: 'Follow your parcel until delivery' },
