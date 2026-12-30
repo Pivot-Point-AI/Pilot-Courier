@@ -1,50 +1,38 @@
 import React from 'react';
-import { Zap, Globe, Truck, Tag } from 'lucide-react';
+import { Globe, MapPin, Printer, Tag } from 'lucide-react';
 
 // Four short points. They avoid discount percentages and "guaranteed" claims on purpose: the single
 // discount number and any rate guarantee are still to be confirmed by Muhammad.
-const features = [
-  { icon: Zap, title: 'Instant Label Generation', desc: 'Book and download your label in seconds.' },
-  { icon: Globe, title: 'Domestic & International', desc: 'Ship across Canada or around the world.' },
-  { icon: Truck, title: 'Real-Time Tracking', desc: 'Track your shipment from a single dashboard.' },
-  { icon: Tag, title: 'Transparent Pricing', desc: 'Compare carrier rates and see the total before you book.' },
+// `short` is the phone wording where it differs.
+export const FEATURES = [
+  { id: 'label', icon: Printer, title: 'Instant label generation', desc: 'Create and download your shipping label in seconds.', short: 'Create and download your labels in seconds.' },
+  { id: 'world', icon: Globe, title: 'Domestic & international', desc: 'Ship across Canada or around the world.' },
+  { id: 'track', icon: MapPin, title: 'Real-time tracking', desc: 'Track your shipment from pickup to delivery.', short: 'Track your shipments from a single dashboard.' },
+  { id: 'price', icon: Tag, title: 'Transparent pricing', desc: 'Compare carrier rates and see the full cost upfront.', short: 'Compare carrier rates and see the total before you book.' },
 ];
 
 const WhyUsSection = () => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#eaf3fd] to-[#dfeafb] py-14">
-      {/* soft wave accents */}
-      <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-96 rounded-full bg-white/50 blur-2xl" />
-      <div aria-hidden="true" className="absolute -left-24 bottom-0 h-56 w-96 rounded-full bg-blue-200/40 blur-3xl" />
-
-      <div className="relative max-w-6xl mx-auto px-6">
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-4 mb-2">
-            <span className="h-px w-16 bg-[#1d4ed8]/50" />
-            <span className="text-[#ff7a1a] text-xs font-bold tracking-[0.18em] uppercase">Why choose us</span>
-            <span className="h-px w-16 bg-[#1d4ed8]/50" />
-          </div>
-          <h2 className="text-3xl md:text-[38px] font-extrabold text-[#0f1a4a] tracking-tight leading-tight">
-            Smarter Shipping. Better Experience.
+    <section className="bg-gradient-to-b from-[#e3effd] to-[#edf5fe] py-8 lg:py-7">
+      <div className="mx-auto grid max-w-7xl items-center gap-6 px-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-8 xl:gap-11">
+        <div className="lg:border-r lg:border-[#a9bfdf] lg:py-8 lg:pr-8 xl:pr-11">
+          <span className="mb-4 block h-1.5 w-[70px] rounded-full bg-[#ff7a1a]" aria-hidden="true" />
+          <h2 className="text-[34px] font-extrabold leading-[1.18] tracking-tight text-[#0f1a4a] xl:text-[44px]">
+            <span className="lg:block">Smarter shipping.</span> <span className="lg:block">Better experience.</span>
           </h2>
         </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {features.map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="flex items-center gap-3.5 rounded-2xl bg-white/90 p-4 shadow-md shadow-blue-900/10"
-            >
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1d5fe0] to-[#0f2a6b] text-white shadow-lg shadow-blue-900/30">
-                <Icon className="h-6 w-6" strokeWidth={1.9} />
-              </span>
+        <ul className="grid grid-cols-2 gap-3">
+          {FEATURES.map(({ id, icon: Icon, title, desc }) => (
+            <li key={id} className="flex items-center gap-4 rounded-xl bg-white p-4 shadow-md shadow-blue-900/5 xl:gap-5 xl:px-6">
+              <Icon className="h-9 w-9 shrink-0 text-[#1048b8] xl:h-11 xl:w-11" strokeWidth={1.5} aria-hidden="true" />
+              <span className="h-12 w-px shrink-0 bg-[#b9c8e0] lg:max-xl:hidden" aria-hidden="true" />
               <div className="min-w-0">
-                <h3 className="font-extrabold text-[#0f1a4a] text-[17px] leading-tight mb-1">{title}</h3>
-                <p className="text-gray-700 text-[13px] leading-snug">{desc}</p>
+                <h3 className="text-[17px] font-extrabold leading-tight tracking-tight text-[#0f1a4a]">{title}</h3>
+                <p className="mt-1 text-sm leading-snug text-gray-700">{desc}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

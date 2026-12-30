@@ -3,26 +3,30 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { heroImage } from '@/lib/hero-image';
-import Globe from '@/components/sections/Globe';
-import { HOME_INTRO, HOME_LINKS } from '@/components/sections/HomeSections';
+import HeroGlobe from '@/components/sections/Globe';
+import { HOME_LINKS } from '@/components/sections/HomeSections';
 import {
   Clock,
   Headphones,
-  Globe2,
+  Globe,
   Package,
-  ArrowRight,
   ChevronRight,
-  Calculator,
-  ListChecks,
+  FileText,
+  SlidersHorizontal,
   MapPin,
 } from 'lucide-react';
 
-// Icon and one-line explanation for each HOME_LINKS card
-export const LINK_CARDS = {
-  '/quote': { Icon: Calculator, text: 'Compare courier rates in one place' },
-  '/how-it-works': { Icon: ListChecks, text: 'See how to book and print your label' },
-  '/track': { Icon: MapPin, text: 'Follow your parcel until delivery' },
-};
+const LINK_ICONS = { '/quote': FileText, '/how-it-works': SlidersHorizontal, '/track': MapPin };
+
+/** Shown in the navy bar on phones and larger screens. */
+export const LIVE_SUPPORT_HOURS = 'Mon–Fri, 9 AM – 6 PM';
+
+export const CARRIERS = [
+  { name: 'UPS', logo: '/carriers/ups.svg', className: 'h-[60px] w-auto max-lg:h-12', logoW: 120, logoH: 60 },
+  { name: 'FedEx', logo: '/carriers/fedex.svg', className: 'h-9 w-auto max-lg:h-7', logoW: 233, logoH: 64 },
+  { name: 'DHL', logo: '/carriers/dhl.svg', className: 'h-9 w-auto max-lg:h-7', logoW: 196, logoH: 43 },
+  { name: 'Purolator', logo: '/carriers/purolator.svg', className: 'h-8 w-auto max-lg:h-6', logoW: 260, logoH: 45 },
+];
 
 export const priceCards = [
   {
@@ -96,17 +100,6 @@ export const priceCards = [
   },
 ];
 
-function QuoteButton({ className = '' }) {
-  return (
-    <Link
-      href="/quote"
-      className={`items-center justify-center gap-2 rounded-xl bg-[#ff7a1a] hover:bg-[#f06a0a] transition-colors text-white font-bold px-6 py-3 text-base shrink-0 shadow-lg shadow-black/25 ${className}`}
-    >
-      Ship Smarter, Save More! <ArrowRight className="w-5 h-5" />
-    </Link>
-  );
-}
-
 // "Ship online 24/7" message: a clock and a softly glowing title in a deeper shade of the tagline's aqua, a hairline divider,
 // then white text. No background. One row; phones have their own version in MobileHome.
 function ShipOnlineText({ className = '' }) {
@@ -160,7 +153,7 @@ export default function HeroSection() {
 
           {/* Glass globe: dotted continents, shipping routes out of Toronto and an orbiting plane */}
           <div className="absolute top-[7%] lg:top-[5%] right-[10%] lg:right-[calc(var(--cards)_+_56px)] xl:right-[calc(var(--cards)_+_84px)] w-[150px] h-[150px] lg:w-[185px] lg:h-[185px] xl:w-[250px] xl:h-[250px] 2xl:w-[260px] 2xl:h-[260px] min-[1800px]:w-[310px] min-[1800px]:h-[310px]">
-            <Globe className="absolute inset-0 pointer-events-none" />
+            <HeroGlobe className="absolute inset-0 pointer-events-none" />
           </div>
         </div>
 
@@ -210,26 +203,27 @@ export default function HeroSection() {
       </section>
 
       {/* Introduction under the heading (too long to sit on the photo) and the three things visitors come to do */}
-      <section className="bg-[#f4f7fd]">
-        <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:py-11">
-          <p className="mx-auto max-w-3xl text-center text-[17px] leading-[1.7] text-[#33406f] [text-wrap:balance]">{HOME_INTRO}</p>
-          <ul className="mt-7 grid grid-cols-3 gap-4 lg:mt-8 lg:gap-5">
-            {HOME_LINKS.map(({ href, label }) => {
-              const { Icon, text } = LINK_CARDS[href];
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-7">
+          <p className="mx-auto max-w-4xl text-center text-lg leading-[1.5] text-[#1f2a52] [text-wrap:balance]">
+            Pilot Courier helps you compare FedEx, UPS, DHL and Purolator rates in one place, so you can choose the best option, book your shipment, and track it from start to delivery.
+          </p>
+          <ul className="mt-6 grid grid-cols-3 gap-3 lg:gap-6">
+            {HOME_LINKS.map(({ href, label }, i) => {
+              const Icon = LINK_ICONS[href];
+              const main = i === 0;
               return (
                 <li key={href} className="list-none">
                   <Link
                     href={href}
-                    className="group flex h-full flex-col items-center gap-3 rounded-2xl border border-[#dde5f3] bg-white p-4 shadow-[0_2px_8px_rgba(11,36,89,0.05)] transition hover:border-[#1d4ed8]/50 hover:shadow-[0_8px_24px_rgba(11,36,89,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8] max-lg:text-center lg:flex-row lg:gap-4 xl:p-5"
+                    className={`group flex min-h-[76px] items-center gap-3 rounded-xl border px-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8] xl:gap-5 xl:px-7 ${
+                      main ? 'border-[#0b2459] bg-[#0b2459] text-white hover:bg-[#12357c]' : 'border-[#d3deef] bg-white text-[#0f1a4a] shadow-sm hover:border-[#1048b8]/60 hover:shadow-md'
+                    }`}
                   >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e8effd] text-[#1d4ed8]" aria-hidden="true">
-                      <Icon className="h-6 w-6" strokeWidth={1.9} />
-                    </span>
-                    <span className="min-w-0 lg:flex-1">
-                      <span className="block text-[17px] font-bold leading-snug text-[#0f1a4a]">{label}</span>
-                      <span className="mt-0.5 block text-sm leading-snug text-[#56617f]">{text}</span>
-                    </span>
-                    <ChevronRight className="hidden h-5 w-5 shrink-0 lg:block text-[#8b97b5] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1d4ed8] motion-reduce:transform-none" aria-hidden="true" />
+                    <Icon className={`h-8 w-8 shrink-0 xl:h-10 xl:w-10 ${main ? '' : 'text-[#1048b8]'}`} strokeWidth={1.6} aria-hidden="true" />
+                    <span className={`h-9 w-px shrink-0 max-lg:hidden ${main ? 'bg-white/50' : 'bg-[#b9c8e0]'}`} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 text-base font-extrabold leading-snug tracking-tight lg:text-[17px] xl:text-[21px]">{label}</span>
+                    <ChevronRight className={`h-6 w-6 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none ${main ? '' : 'text-[#1048b8]'}`} aria-hidden="true" />
                   </Link>
                 </li>
               );
@@ -239,50 +233,35 @@ export default function HeroSection() {
       </section>
 
       <section className="bg-[#0b2459]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row items-center justify-between gap-5">
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-white">
-            <span className="inline-flex items-center gap-3 text-sm font-semibold leading-tight">
-              <Globe2 className="w-9 h-9 shrink-0" strokeWidth={1.4} />
-              <span>Fast Delivery<br />Worldwide</span>
-            </span>
-            <span className="hidden lg:block w-px h-9 bg-white/25" />
-            <span className="inline-flex items-center gap-3 text-sm font-semibold leading-tight">
-              <Package className="w-9 h-9 shrink-0" strokeWidth={1.4} />
-              <span>Serving 220+ countries<br />and territories</span>
-            </span>
-            <span className="hidden lg:block w-px h-9 bg-white/25" />
-            <span className="inline-flex items-center gap-3 text-sm font-semibold leading-tight">
-              <Headphones className="w-9 h-9 shrink-0" strokeWidth={1.4} />
-              Live support: Mon–Fri, 9 AM – 6 PM
-            </span>
-          </div>
-          <QuoteButton className="inline-flex" />
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-3.5 lg:flex-row">
+          <ul className="flex items-center divide-x divide-white/50 text-[15px] font-semibold leading-snug text-white xl:text-[17px]">
+            <li className="flex items-center gap-3.5 pr-5 xl:gap-5 xl:pr-12">
+              <Globe className="h-10 w-10 shrink-0" strokeWidth={1.4} aria-hidden="true" />
+              <span>Fast delivery<br />worldwide</span>
+            </li>
+            <li className="flex items-center gap-3.5 px-5 xl:gap-5 xl:px-11">
+              <Package className="h-10 w-10 shrink-0" strokeWidth={1.4} aria-hidden="true" />
+              <span>Serving 220+<br />countries and territories</span>
+            </li>
+            <li className="flex items-center gap-3.5 pl-5 xl:gap-5 xl:pl-11">
+              <Headphones className="h-10 w-10 shrink-0" strokeWidth={1.4} aria-hidden="true" />
+              <span>Live support<br />{LIVE_SUPPORT_HOURS}</span>
+            </li>
+          </ul>
+          <Link href="/quote" className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2.5 rounded-xl bg-[#ff7a1a] px-5 text-base font-bold text-white transition-colors hover:bg-[#f06a0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white xl:px-7 xl:text-lg">
+            Ship smarter, save more <ChevronRight className="h-5 w-5" strokeWidth={2.6} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
-      <section className="bg-white py-6 md:py-7 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-center gap-4 mb-5">
-            <span className="hidden sm:block h-px w-24 lg:w-40 bg-gradient-to-r from-transparent to-blue-200" />
-            <p className="text-center text-xs font-semibold tracking-[0.1em] uppercase text-gray-600 leading-[1.4]">
-              Trusted by Shippers. Powered by Leading Carriers.
-            </p>
-            <span className="hidden sm:block h-px w-24 lg:w-40 bg-gradient-to-l from-transparent to-blue-200" />
-          </div>
-          <ul className="flex flex-wrap items-center justify-center gap-6 md:gap-10">
-            {[
-              { name: 'UPS', logo: '/carriers/ups.svg', className: 'h-12 w-auto', logoW: 120, logoH: 60 },
-              { name: 'FedEx', logo: '/carriers/fedex.svg', className: 'h-9 w-auto', logoW: 233, logoH: 64 },
-              { name: 'DHL', logo: '/carriers/dhl.svg', className: 'h-9 w-auto', logoW: 196, logoH: 43 },
-              { name: 'Purolator', logo: '/carriers/purolator.svg', className: 'h-9 w-auto', logoW: 260, logoH: 45 },
-            ].map(({ name, logo, className, logoW, logoH }) => (
-              <li key={name} className="flex items-center justify-center list-none">
-                <img src={logo} alt={name} width={logoW} height={logoH} className={`${className} object-contain block`} />
-              </li>
-            ))}
-            <li className="list-none rounded-lg bg-blue-50 px-4 py-2 text-blue-700 text-sm font-medium shadow-sm">and more...</li>
-          </ul>
-        </div>
+      <section aria-label="Our carriers" className="border-b border-gray-200 bg-white px-6 py-4">
+        <ul className="flex items-center justify-center gap-10 lg:gap-16">
+          {CARRIERS.map(({ name, logo, className, logoW, logoH }) => (
+            <li key={name} className="list-none">
+              <img src={logo} alt={name} width={logoW} height={logoH} className={`${className} block object-contain`} />
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

@@ -1,89 +1,56 @@
 import React from 'react';
-import { ChevronsRight, FileText, Package, Plane, Check, MapPin, Map } from 'lucide-react';
+import StepArt, { StepConnector } from '@/components/sections/StepArt';
 
-// Small illustrated icons built from lucide glyphs on a soft blob, echoing the design comp.
-const StepArt = ({ step }) => {
-  if (step === '1') {
-    return (
-      <span className="relative mx-auto mb-3 block h-16 w-24">
-        <span className="absolute inset-x-1 bottom-1 h-9 rounded-full bg-gradient-to-r from-sky-100 to-blue-200/80" />
-        <FileText className="absolute left-1/2 top-0 h-14 w-14 -translate-x-1/2 text-[#0f2a6b]" strokeWidth={1.5} />
-        <span className="absolute right-[22px] bottom-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#ff7a1a] text-white shadow">
-          <Check className="h-4 w-4" strokeWidth={3} />
+export const STEPS = [
+  { step: '1', title: 'Get a quote', desc: 'Enter your shipment details and compare rates.' },
+  { step: '2', title: 'Choose & book', desc: 'Select the best option for your shipment.' },
+  { step: '3', title: 'Ship & track', desc: 'Print your label and track every step.' },
+];
+
+/** "Shipping in 3 simple steps" with the hand-drawn underline. The caller sets the size. */
+export function StepsHeading({ className = '' }) {
+  return (
+    <h2 className={`font-extrabold leading-tight tracking-tight text-[#0f1a4a] ${className}`}>
+      Shipping in{' '}
+      <span className="whitespace-nowrap text-[#ff7a1a]">
+        3{' '}
+        <span className="relative inline-block">
+          simple steps
+          <svg className="absolute inset-x-0 -bottom-1.5 h-2 w-full" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 6 C 50 1, 140 1, 198 5" fill="none" stroke="#ff7a1a" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
         </span>
       </span>
-    );
-  }
-  if (step === '2') {
-    return (
-      <span className="relative mx-auto mb-3 block h-16 w-24">
-        <span className="absolute inset-x-1 bottom-1 h-9 rounded-full bg-gradient-to-r from-orange-100 to-amber-200/80" />
-        <Package className="absolute left-1/2 top-0 h-14 w-14 -translate-x-1/2 text-[#d98a2b]" strokeWidth={1.4} fill="#f6c27a" />
-        <Plane className="absolute left-1/2 top-[18px] h-5 w-5 -translate-x-1/2 text-[#0f2a6b]" fill="#0f2a6b" />
-      </span>
-    );
-  }
-  return (
-    <span className="relative mx-auto mb-3 block h-16 w-24">
-      <span className="absolute inset-x-1 bottom-1 h-9 rounded-full bg-gradient-to-r from-sky-100 to-blue-200/80" />
-      <Map className="absolute left-1/2 bottom-1 h-10 w-14 -translate-x-1/2 text-[#5b86c9]" strokeWidth={1.4} fill="#dbe8fb" />
-      <MapPin className="absolute left-1/2 top-0 h-11 w-11 -translate-x-1/2 text-[#ff7a1a]" strokeWidth={1.6} fill="#ff7a1a" />
-      <span className="absolute left-1/2 top-[11px] h-3 w-3 -translate-x-1/2 rounded-full bg-white" />
-    </span>
+    </h2>
   );
-};
-
-const howItWorks = [
-  { step: '1', title: 'Get a Quote', desc: 'Enter your shipment details and compare rates.', tab: 'bg-[#1d4ed8]' },
-  { step: '2', title: 'Choose & Book', desc: 'Select the best option for your shipment.', tab: 'bg-[#ff7a1a]', featured: true },
-  { step: '3', title: 'Ship & Track', desc: 'Print your label and track every step.', tab: 'bg-[#1d4ed8]' },
-];
+}
 
 const HowItWorksSection = () => {
   return (
-    <section className="bg-gradient-to-b from-white to-[#f7faff] py-14">
-      <div className="max-w-5xl mx-auto px-6">
-        <div className="text-center mb-9">
-          <span className="inline-block rounded-xl bg-blue-50 text-[#0f2a6b] text-xs font-bold tracking-wider px-4 py-1.5 mb-3 shadow-sm">
-            HOW IT WORKS
-          </span>
-          <h2 className="text-3xl md:text-[40px] leading-tight font-extrabold text-[#0f1a4a] mb-2">
-            Shipping in{' '}
-            <span className="relative inline-block text-[#ff7a1a]">
-              3 Simple Steps
-              <svg className="absolute left-2 right-2 -bottom-1.5 w-[calc(100%-1rem)] h-2" viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 6 C 50 1, 140 1, 198 5" fill="none" stroke="#ff7a1a" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-            </span>
-          </h2>
-          <p className="text-[16px] text-gray-700 mt-3">
-            Get started in minutes and ship with confidence.
-          </p>
+    <section className="bg-white py-9 lg:py-10">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="text-center">
+          <StepsHeading className="text-[40px] xl:text-[46px]" />
+          <p className="mt-3 text-lg text-gray-700">Get carrier rates, book your shipment, and ship with confidence.</p>
         </div>
-
-        <ol className="flex items-stretch justify-center">
-          {howItWorks.map(({ step, title, desc, tab, featured }, i) => (
-            <React.Fragment key={step}>
-              <li
-                className={`relative flex-1 max-w-[320px] overflow-hidden rounded-2xl border bg-white px-6 pt-6 pb-6 text-center ${
-                  featured
-                    ? 'border-orange-300 bg-gradient-to-b from-white to-orange-50/60 shadow-lg shadow-orange-500/10'
-                    : 'border-blue-100 shadow-md shadow-blue-900/5'
-                }`}
-              >
-                <span className={`absolute left-0 top-0 flex h-11 w-12 items-start justify-start rounded-br-[28px] pl-3.5 pt-1.5 text-xl font-extrabold text-white ${tab}`}>
-                  {step}
-                </span>
-                <StepArt step={step} />
-                <h3 className="text-[22px] font-extrabold text-[#0f1a4a] leading-tight mb-1.5">{title}</h3>
-                <p className="text-[15px] text-gray-700 leading-snug max-w-[220px] mx-auto">{desc}</p>
-              </li>
-              {i < howItWorks.length - 1 && (
-                <li aria-hidden="true" className="flex items-center px-3 lg:px-6 text-[#1d4ed8]">
-                  <ChevronsRight className="h-7 w-7" strokeWidth={2.4} />
-                </li>
+        <ol className="mt-5 grid grid-cols-3">
+          {STEPS.map(({ step, title, desc }, i) => (
+            <li key={step} className="relative">
+              <div className="mx-auto w-[208px] lg:w-[240px] xl:w-[290px]">
+                <StepArt step={step} className="h-auto w-full" />
+                <div className="mt-2 flex items-start gap-3 lg:gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ff7a1a] text-xl font-extrabold text-white">{step}</span>
+                  <span className="mt-1.5 h-7 w-px shrink-0 bg-[#b9c8e0]" aria-hidden="true" />
+                  <div className="min-w-0 pt-1">
+                    <h3 className="text-xl font-extrabold leading-tight tracking-tight text-[#0f1a4a] xl:text-2xl">{title}</h3>
+                    <p className="mt-1.5 text-[15px] leading-snug text-gray-700">{desc}</p>
+                  </div>
+                </div>
+              </div>
+              {i < STEPS.length - 1 && (
+                <StepConnector className="absolute left-full top-[60px] hidden w-24 -translate-x-1/2 lg:block xl:top-[72px] xl:w-40" />
               )}
-            </React.Fragment>
+            </li>
           ))}
         </ol>
       </div>

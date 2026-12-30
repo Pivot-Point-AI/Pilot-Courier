@@ -10,22 +10,20 @@ import {
   Calculator,
   ChevronRight,
   Clock,
-  FileText,
   Globe,
-  Globe2,
   Headphones,
   Home,
   MapPin,
+  MessageSquareQuote,
   MoreHorizontal,
   Package,
   ShieldCheck,
-  Tag,
-  Truck,
   X,
-  Zap,
 } from 'lucide-react';
-import { LINK_CARDS, priceCards } from '@/components/sections/HeroSection';
-import { HOME_INTRO, HOME_LINKS } from '@/components/sections/HomeSections';
+import { CARRIERS, LIVE_SUPPORT_HOURS, priceCards } from '@/components/sections/HeroSection';
+import { STEPS, StepsHeading } from '@/components/sections/howItWorks';
+import StepArt from '@/components/sections/StepArt';
+import { FEATURES } from '@/components/sections/whyus';
 import { useAuthStore } from '@/lib/store';
 
 type PriceCard = {
@@ -39,28 +37,36 @@ type PriceCard = {
   priceColor: string;
 };
 
-const steps = [
-  { n: '1', title: 'Get a Quote', desc: 'Enter your shipment details and compare rates.', icon: FileText },
-  { n: '2', title: 'Choose & Book', desc: 'Select the best option for your shipment.', icon: Package },
-  { n: '3', title: 'Ship & Track', desc: 'Print your label and track every step.', icon: MapPin },
-];
-
-const features = [
-  { icon: Zap, title: 'Instant Label Generation', desc: 'Book and download your label in seconds.' },
-  { icon: Globe, title: 'Domestic & International', desc: 'Ship across Canada or around the world.' },
-  { icon: Truck, title: 'Real-Time Tracking', desc: 'Track your shipment from a single dashboard.' },
-  { icon: Tag, title: 'Transparent Pricing', desc: 'Compare carrier rates and see the total before you book.' },
-];
-
-function SectionTitle({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <div className="text-center">
-      <h2 className="text-[22px] font-extrabold leading-tight tracking-tight text-[#0f1a4a]">{title}</h2>
-      <div className="mx-auto mt-2 h-[3px] w-9 rounded-full bg-[#FF6B00]" aria-hidden="true" />
-      {sub && <p className="mt-3 text-[13px] leading-snug text-gray-600">{sub}</p>}
-    </div>
-  );
-}
+// Two-tone line icons for the "Smarter shipping" cards, keyed by FEATURES id.
+const FEATURE_ART: Record<string, React.ReactNode> = {
+  label: (
+    <>
+      <path d="M9 12V4h14v8M8 24H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-2M24 16.5h.01" />
+      <path d="M8.5 20h15v9h-15zM12 23.5h8M12 26h5" stroke="#ff7a1a" />
+    </>
+  ),
+  world: (
+    <>
+      <circle cx="16" cy="16" r="13" />
+      <ellipse cx="16" cy="16" rx="6" ry="13" />
+      <path d="M3 16h26M5 9.5h22M5 22.5h22" />
+    </>
+  ),
+  track: (
+    <>
+      <path d="M11 22C6 16.5 3 13 3 9.5a8 8 0 0 1 16 0c0 3.5-3 7-8 12.5z" />
+      <circle cx="11" cy="9.5" r="2.5" />
+      <path d="M14 28h11a3.5 3.5 0 0 0 0-8h-3" stroke="#ff7a1a" strokeDasharray="3 3.5" />
+      <circle cx="10.5" cy="28" r="1.5" stroke="#ff7a1a" />
+    </>
+  ),
+  price: (
+    <>
+      <path d="M17 4h9a2.5 2.5 0 0 1 2.5 2.5V15a3 3 0 0 1-.9 2.1L16.6 28a3 3 0 0 1-4.2 0L4 19.6a3 3 0 0 1 0-4.2L14.9 4.9A3 3 0 0 1 17 4z" />
+      <circle cx="22.5" cy="10" r="2" fill="#ff7a1a" stroke="none" />
+    </>
+  ),
+};
 
 function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -162,7 +168,7 @@ export default function MobileHome() {
       <div className="h-24 bg-white" />
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-[#eef4fc]">
+      <section className="relative overflow-hidden bg-[#eef4fc] pb-5">
         {/* Deep blue that runs straight into the photo's own sky. Landscape phones: photo on the right, text on the left. */}
         <div className="relative overflow-hidden bg-[linear-gradient(180deg,#0a2a6e_0%,#0b4aa6_42%,#141d3d_88%)] pb-6 text-white sm:min-h-[34vw] sm:bg-[linear-gradient(180deg,#0a2a6e_0%,#0b4aa6_100%)] sm:pb-14">
           <div className="relative z-[1] px-5 pt-3.5">
@@ -236,85 +242,120 @@ export default function MobileHome() {
           ))}
         </ul>
 
-        <div className="mt-5 bg-gradient-to-b from-[#12357c] to-[#0a1f4e] text-white">
-          <ul className="flex items-center justify-center divide-x divide-white/25 whitespace-nowrap px-2 py-3 text-[10px] font-semibold leading-snug text-white min-[360px]:text-[11.5px]">
-            <li className="flex items-center gap-1.5 pr-2.5 min-[360px]:gap-2 min-[360px]:pr-3">
-              <Globe2 className="h-6 w-6 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-              <span>Fast Delivery Worldwide<br />Serving 220+ countries<br />and territories</span>
-            </li>
-            <li className="flex items-center gap-1.5 pl-2.5 min-[360px]:gap-2 min-[360px]:pl-3">
-              <Headphones className="h-6 w-6 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-              <span>Live support: Mon–Fri,<br />9 AM – 6 PM</span>
-            </li>
+      </section>
+
+      {/* ── Introduction and the three things visitors come to do ── */}
+      <section className="bg-white px-4 pb-5 pt-6">
+        <p className="mx-auto max-w-xl text-center text-[15px] leading-[1.6] text-[#1f2a52] [text-wrap:balance]">
+          Pilot Courier helps you compare FedEx, UPS, DHL and Purolator rates in one place, so you can ship smarter and save on trusted, global carriers.
+        </p>
+        <div className="mx-auto mt-5 max-w-xl">
+          <Link href="/quote" className="flex items-center gap-3 rounded-xl bg-[#0b55c4] px-4 py-3 text-white active:bg-[#0a47a4]">
+            <MessageSquareQuote className="h-8 w-8 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+            <span className="h-10 w-px shrink-0 bg-white/60" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-extrabold leading-snug tracking-tight">Get a quote</span>
+              <span className="block text-[13px] leading-snug">Compare carrier rates and save today</span>
+            </span>
+            <ArrowRight className="h-6 w-6 shrink-0" aria-hidden="true" />
+          </Link>
+          <ul className="mt-2.5 grid grid-cols-2 gap-2.5">
+            {[
+              { href: '/how-it-works', Icon: Package, label: 'How it works', text: 'See how to book and print your label' },
+              { href: '/track', Icon: MapPin, label: 'Track your shipment', text: 'Follow your parcel until delivery' },
+            ].map(({ href, Icon, label, text }) => (
+              <li key={href}>
+                <Link href={href} className="flex h-full items-start gap-2 rounded-xl border border-[#c5d3ea] bg-white px-2.5 py-3 active:bg-[#f3f7fd]">
+                  <Icon className="h-6 w-6 shrink-0 text-[#1048b8]" strokeWidth={1.7} aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-extrabold leading-tight tracking-tight text-[#0f1a4a]">{label}</span>
+                    <span className="mt-1 block text-xs leading-snug text-[#3c4768]">{text}</span>
+                  </span>
+                  <ChevronRight className="-mr-1.5 h-4 w-4 shrink-0 self-center text-[#0f1a4a] max-[359px]:hidden" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
 
-      {/* ── Introduction and the three things visitors come to do ── */}
-      <section className="bg-white px-4 pb-7 pt-6">
-        <p className="mx-auto max-w-xl text-center text-[15px] leading-[1.65] text-[#33406f] [text-wrap:pretty]">{HOME_INTRO}</p>
-        <ul className="mx-auto mt-5 max-w-xl divide-y divide-[#e6ecf7] overflow-hidden rounded-2xl border border-[#dde5f3] shadow-[0_4px_16px_-6px_rgba(11,36,89,0.15)]">
-          {HOME_LINKS.map(({ href, label }) => {
-            const { Icon, text } = LINK_CARDS[href as keyof typeof LINK_CARDS];
-            return (
-              <li key={href}>
-                <Link href={href} className="flex items-center gap-3.5 px-4 py-3 active:bg-[#f3f7fd]">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e8effd] text-[#1d4ed8]" aria-hidden="true">
-                    <Icon className="h-5 w-5" strokeWidth={1.9} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-bold leading-snug text-[#0f1a4a]">{label}</span>
-                    <span className="block text-[13px] leading-snug text-[#56617f]">{text}</span>
-                  </span>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-[#8b97b5]" aria-hidden="true" />
-                </Link>
-              </li>
-            );
-          })}
+      {/* ── Navy bar ── */}
+      <section className="bg-[#0b2459] px-4 pb-4 pt-3 text-white">
+        <ul className="mx-auto grid max-w-xl grid-cols-2 gap-x-4 text-sm font-semibold leading-tight">
+          <li className="flex items-center gap-3 border-b border-white/35 pb-3 pl-1">
+            <Globe className="h-7 w-7 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>Fast delivery worldwide</span>
+          </li>
+          <li className="mb-3 flex items-center gap-3 border-l border-white/35 pl-4">
+            <Package className="h-7 w-7 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>Serving 220+ countries and territories</span>
+          </li>
+          <li className="col-span-2 flex items-center gap-3 pl-1 pt-3">
+            <Headphones className="h-7 w-7 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>Live support<span className="mt-0.5 block text-[13px] font-normal">{LIVE_SUPPORT_HOURS}</span></span>
+          </li>
+        </ul>
+        <Link href="/quote" className="mx-auto mt-3.5 flex h-12 max-w-xl items-center justify-center gap-3 rounded-xl bg-[#ff7a1a] text-[17px] font-bold active:bg-[#e86a0f]">
+          Ship smarter, save more <ArrowRight className="h-5 w-5" aria-hidden="true" />
+        </Link>
+      </section>
+
+      {/* ── Carriers ── */}
+      <section className="bg-white px-4 pt-4">
+        <p className="flex items-center justify-center gap-3 text-center text-[11px] font-bold uppercase tracking-[0.1em] text-[#3c4768]">
+          <span className="h-px max-w-10 flex-1 bg-[#7fa6dc]" aria-hidden="true" />
+          <span className="whitespace-nowrap">Trusted by leading carriers</span>
+          <span className="h-px max-w-10 flex-1 bg-[#7fa6dc]" aria-hidden="true" />
+        </p>
+        <ul className="mx-auto mt-3 grid max-w-sm grid-cols-2 items-center gap-x-6 gap-y-3">
+          {CARRIERS.map(({ name, logo, logoW, logoH }) => (
+            <li key={name} className="flex justify-center">
+              <img src={logo} alt={name} width={logoW} height={logoH} className={`w-auto max-w-full object-contain ${name === 'UPS' ? 'h-12' : 'h-7'}`} />
+            </li>
+          ))}
         </ul>
       </section>
 
       {/* ── 3 steps ── */}
-      <section className="px-3 pb-5 pt-6">
-        <SectionTitle title="Shipping in 3 Simple Steps" sub="Get started in minutes and ship with confidence." />
-        {/* Equal columns and heights; the arrows sit in the gaps so they never push a card out of line */}
-        <ol className="mt-6 grid grid-cols-3 gap-3.5">
-          {steps.map(({ n, title, desc, icon: Icon }, i) => (
-            <li
-              key={n}
-              className="relative flex flex-col items-center rounded-xl bg-white px-1 pb-2.5 pt-4 text-center shadow-[0_8px_24px_-8px_rgba(11,36,89,0.22)] ring-1 ring-[#0b2459]/5"
-            >
-              <span className="absolute -top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#ff7a1a] text-[11px] font-bold text-white ring-[3px] ring-[#f6f8fd]">
-                {n}
-              </span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#0b4aa6] to-[#0a2a6e] text-white">
-                <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-              </span>
-              <h3 className="mt-1.5 flex min-h-[32px] items-center text-[13px] font-bold leading-4 min-[375px]:min-h-0 text-[#0b2459] [text-wrap:balance]">{title}</h3>
-              <p className="mt-1 text-[11px] leading-[14px] text-[#5b6785] [text-wrap:balance]">{desc}</p>
-              {i < steps.length - 1 && (
-                <ChevronRight className="absolute -right-[15px] top-1/2 h-4 w-4 -translate-y-1/2 text-[#ff7a1a]" strokeWidth={2.6} aria-hidden="true" />
+      <section className="bg-white px-4 pb-7 pt-8">
+        <div className="text-center">
+          <StepsHeading className="text-[min(7vw,30px)]" />
+          <p className="mt-3 text-sm text-gray-700 [text-wrap:balance]">Get carrier rates in minutes and ship with confidence.</p>
+        </div>
+        <ol className="mx-auto mt-5 max-w-md">
+          {STEPS.map(({ step, title, desc }, i) => (
+            <li key={step} className="relative flex items-start gap-3 pb-5 last:pb-0 min-[375px]:gap-4">
+              {i < STEPS.length - 1 && (
+                <span className="absolute bottom-0 left-[14px] top-10 border-l-[3px] border-dotted border-[#1048b8]" aria-hidden="true" />
               )}
+              <span className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base font-extrabold text-white ${step === '2' ? 'bg-[#ff7a1a]' : 'bg-[#1048b8]'}`}>{step}</span>
+              <StepArt step={step} phone className="h-auto w-[36%] max-w-[150px] shrink-0" />
+              <div className="min-w-0 flex-1 pt-1.5">
+                <h3 className="text-lg font-extrabold leading-tight tracking-tight text-[#0f1a4a]">{title}</h3>
+                <p className="mt-1 text-sm leading-snug text-gray-700">{desc}</p>
+              </div>
             </li>
           ))}
         </ol>
       </section>
 
       {/* ── Why us ── */}
-      <section className="bg-white px-3 pb-8 pt-7">
-        <SectionTitle title="Smarter Shipping. Better Experience." />
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
-          {features.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="flex items-start gap-2.5 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2c4bb8] to-[#0f1a4a] text-white">
-                <Icon className="h-5 w-5" strokeWidth={1.9} />
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-[13px] font-bold leading-tight text-gray-900">{title}</h3>
-                <p className="mt-1 text-[11px] leading-snug text-gray-600">{desc}</p>
-              </div>
-            </div>
-          ))}
+      <section className="bg-white px-2 pb-3">
+        <div className="rounded-2xl bg-[#deebfd] px-2.5 pb-3 pt-5">
+          <h2 className="whitespace-nowrap text-center text-[min(5vw,24px)] font-extrabold leading-tight tracking-tight text-[#0f1a4a]">Smarter shipping. Better experience.</h2>
+          <ul className="mx-auto mt-4 grid max-w-xl grid-cols-2 gap-2.5">
+            {FEATURES.map(({ id, title, desc, short }) => (
+              <li key={id} className="flex items-start gap-2.5 rounded-xl bg-white p-3 shadow-md shadow-blue-900/5 max-[374px]:flex-col">
+                <svg viewBox="0 0 32 32" fill="none" stroke="#1048b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-9 w-9 shrink-0" aria-hidden="true">
+                  {FEATURE_ART[id]}
+                </svg>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-extrabold leading-tight tracking-tight text-[#0f1a4a]">{title}</h3>
+                  <p className="mt-1 text-xs leading-snug text-gray-700">{short ?? desc}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
