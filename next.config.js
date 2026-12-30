@@ -42,12 +42,16 @@ const nextConfig = {
   images: {
     // AVIF first (smaller), WebP for browsers without it
     formats: ['image/avif', 'image/webp'],
+    // Keep compressed copies for a week (the default is 60 seconds, which made the server redo them constantly)
+    minimumCacheTTL: 604800,
     domains: ['ship.netparcel.com', 'api.pilotcourier.com'],
   },
   // The Support page was merged into Contact; keep old links and search results working.
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // Versioned file names, so browsers can keep them (see src/lib/hero-image.ts)
+      { source: '/images/hero/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       // Signed-in areas are client-rendered layouts that cannot export page metadata, so keep them out of
       // search results with a header. (They are also disallowed in robots.txt.)
       { source: '/account/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },

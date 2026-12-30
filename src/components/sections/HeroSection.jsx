@@ -2,6 +2,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
+import { heroImage } from '@/lib/hero-image';
 import Globe from '@/components/sections/Globe';
 import { HOME_INTRO, HOME_LINKS } from '@/components/sections/HomeSections';
 import {
@@ -10,12 +11,18 @@ import {
   Globe2,
   Package,
   ArrowRight,
+  ChevronRight,
   Calculator,
   ListChecks,
   MapPin,
 } from 'lucide-react';
 
-const LINK_ICONS = { '/quote': Calculator, '/how-it-works': ListChecks, '/track': MapPin };
+// Icon and one-line explanation for each HOME_LINKS card
+const LINK_CARDS = {
+  '/quote': { Icon: Calculator, text: 'Compare courier rates in one place' },
+  '/how-it-works': { Icon: ListChecks, text: 'See how to book and print your label' },
+  '/track': { Icon: MapPin, text: 'Follow your parcel until delivery' },
+};
 
 export const priceCards = [
   {
@@ -131,9 +138,9 @@ export default function HeroSection() {
             <div className="absolute inset-y-0 right-full hidden w-[max(26%,100vw_-_var(--cards)_-_100%)] bg-[url('/images/hero-port-sunset-edge.webp')] bg-[length:100%_100%] lg:block" />
             {/* Under the price cards: a sharp mirror image, so the container stack carries on without a seam */}
             <div className="absolute inset-y-0 left-[calc(100%_-_1px)] hidden w-full -scale-x-100 lg:block">
-              <Image src="/images/hero-port-sunset-v4.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" />
+              <Image {...heroImage} alt="" fill className="object-cover" />
             </div>
-            <Image src="/images/hero-port-sunset-v4.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" priority />
+            <Image {...heroImage} alt="" fill className="object-cover" priority />
           </div>
           {/* Soft blue shade in the photo behind the heading (no visible edge), and behind the top lines */}
           <div className="absolute bottom-0 left-0 hidden h-[52%] w-[36%] bg-[radial-gradient(ellipse_100%_72%_at_0%_72%,rgba(6,28,80,0.8)_0%,rgba(6,28,80,0.5)_50%,rgba(6,28,80,0)_100%)] lg:block xl:bottom-auto xl:top-0 xl:h-[62%] xl:bg-[radial-gradient(ellipse_100%_60%_at_0%_40%,rgba(6,28,80,0.75)_0%,rgba(6,28,80,0.5)_50%,rgba(6,28,80,0)_100%)]" aria-hidden="true" />
@@ -202,21 +209,27 @@ export default function HeroSection() {
         </div>
       </section>
 
-      {/* Introduction under the heading: too long to sit on the photo without covering the plane */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-4xl px-6 py-9 text-center lg:py-10">
-          <p className="text-[17px] leading-[1.7] text-[#33406f] [text-wrap:balance]">{HOME_INTRO}</p>
-          <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {HOME_LINKS.map((l, i) => {
-              const Icon = LINK_ICONS[l.href] || ArrowRight;
+      {/* Introduction under the heading (too long to sit on the photo) and the three things visitors come to do */}
+      <section className="bg-[#f4f7fd]">
+        <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:py-11">
+          <p className="mx-auto max-w-3xl text-center text-[17px] leading-[1.7] text-[#33406f] [text-wrap:balance]">{HOME_INTRO}</p>
+          <ul className="mt-7 grid grid-cols-3 gap-4 lg:mt-8 lg:gap-5">
+            {HOME_LINKS.map(({ href, label }) => {
+              const { Icon, text } = LINK_CARDS[href];
               return (
-                <li key={l.href}>
+                <li key={href} className="list-none">
                   <Link
-                    href={l.href}
-                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl border px-5 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8] ${i === 0 ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white hover:border-[#1a43bd] hover:bg-[#1a43bd]' : 'border-[#cfd8ec] bg-white text-[#0f1a4a] hover:border-[#1d4ed8] hover:text-[#1d4ed8]'}`}
+                    href={href}
+                    className="group flex h-full flex-col items-center gap-3 rounded-2xl border border-[#dde5f3] bg-white p-4 shadow-[0_2px_8px_rgba(11,36,89,0.05)] transition hover:border-[#1d4ed8]/50 hover:shadow-[0_8px_24px_rgba(11,36,89,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8] max-lg:text-center lg:flex-row lg:gap-4 xl:p-5"
                   >
-                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                    {l.label}
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e8effd] text-[#1d4ed8]" aria-hidden="true">
+                      <Icon className="h-6 w-6" strokeWidth={1.9} />
+                    </span>
+                    <span className="min-w-0 lg:flex-1">
+                      <span className="block text-[17px] font-bold leading-snug text-[#0f1a4a]">{label}</span>
+                      <span className="mt-0.5 block text-sm leading-snug text-[#56617f]">{text}</span>
+                    </span>
+                    <ChevronRight className="hidden h-5 w-5 shrink-0 lg:block text-[#8b97b5] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1d4ed8] motion-reduce:transform-none" aria-hidden="true" />
                   </Link>
                 </li>
               );

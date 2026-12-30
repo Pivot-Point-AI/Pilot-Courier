@@ -3,6 +3,7 @@
 // The site logo lives in the shared Navbar and is intentionally not touched here.
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { heroImage } from '@/lib/hero-image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -200,12 +201,11 @@ export default function MobileHome() {
             aria-hidden="true"
           >
             <Image
-              src="/images/hero-port-sunset-v4.webp"
+              {...heroImage}
+              placeholder="empty" // no blurred preview on phones
               alt=""
               fill
               priority
-              // Same value as in HeroSection: both heroes are in the page, so matching sizes means one download
-              sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw"
               className="object-cover object-[85%_center]"
             />
           </div>
