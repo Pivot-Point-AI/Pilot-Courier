@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { prepareRates, formatTransit, retailPriceToShow } from '@/lib/rate-display';
+import { PICKUP_NOTE } from '@/lib/company';
 import { useAppliedSettings } from '@/lib/user-settings';
 import type { Rate } from '@/lib/api';
 import CarrierLogo from '@/components/CarrierLogo';
@@ -98,8 +99,8 @@ export default function QuoteResultsPage() {
             <p className="relative text-sm text-blue-100/70 mt-1.5">Compare rates and transit times below, then select a service to continue.</p>
             <p className="relative text-xs text-blue-100/60 mt-1">
               {quoteForm?.pickupMethod === 'schedule_pickup'
-                ? 'Prices include a carrier pickup.'
-                : 'Prices are for dropping your parcel off at the carrier. Some carriers charge more for a pickup, and you can choose it when you book.'}
+                ? `Prices are for a carrier pickup. ${PICKUP_NOTE}`
+                : `Prices are for dropping off your parcel at the carrier. You can choose pickup when you book. ${PICKUP_NOTE}`}
             </p>
           </div>
 
@@ -211,7 +212,7 @@ export default function QuoteResultsPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {rate.isCheapest && (
                             <span className="bg-green-50 text-green-700 ring-1 ring-inset ring-green-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                              Best Value · Cheapest{rate.currency ? ` in ${rate.currency}` : ''}
+                              Best Value · Lowest price{rate.currency ? ` in ${rate.currency}` : ''}
                             </span>
                           )}
                           {rate.isFastest && (

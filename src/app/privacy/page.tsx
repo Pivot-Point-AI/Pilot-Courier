@@ -2,7 +2,7 @@ import LegalDocument, { type LegalBlock, type LegalSection } from '@/components/
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Privacy Policy',
+  title: 'Privacy Policy | Pilot Courier Canada',
   description: 'How Pilot Courier Ltd. collects, uses, shares and protects your personal information, in line with PIPEDA.',
   path: '/privacy',
   noindex: true,

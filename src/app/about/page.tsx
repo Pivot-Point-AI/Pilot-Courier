@@ -5,8 +5,8 @@ import { ArrowRight, MapPin, Gift, Package, Tag, Globe, Star, Compass } from 'lu
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-const TITLE = 'About Us: A Canadian Courier Since 2007';
-const DESCRIPTION = 'Pilot Courier is a Canadian courier company in Mississauga, Ontario. Learn how it started in 2007 and how it connects you to global carriers.';
+const TITLE = 'About Pilot Courier | Canadian Courier Since 2007';
+const DESCRIPTION = 'Pilot Courier, founded in Canada in 2007 and based in Mississauga, helps individuals and businesses compare carrier rates and ship to 220+ countries at lower cost.';
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/about' });
 
@@ -55,7 +55,7 @@ export default function AboutPage() {
             A Promise Born from Loss
           </h1>
           <p className="text-gray-600 text-base max-w-xl mx-auto leading-relaxed">
-            Founded on the conviction that no one should ever have to wonder where — and why —<br className="hidden sm:block" /> their shipments are lost.
+            Founded on the conviction that no one should ever have to wonder where their shipment is, or why it was lost.
           </p>
         </div>
       </section>
@@ -91,7 +91,7 @@ export default function AboutPage() {
                 Decades later, upon retirement, that same officer turned disappointment into purpose. In{' '}
                 <strong className="text-brand-navy">June 2007</strong>, Pilot Courier was founded on a single, unwavering conviction:{' '}
                 <em className="text-brand-orange font-semibold not-italic">
-                  no one should ever have to wonder where and why the shipments are lost.
+                  no one should ever have to wonder where their shipment is, or why it was lost.
                 </em>
               </p>
             </div>
@@ -111,7 +111,7 @@ export default function AboutPage() {
               <div className="space-y-4 text-gray-600 leading-relaxed">
                 <p>
                   We are a Canadian courier aggregator connecting individuals and businesses to a trusted network of global carriers — offering{' '}
-                  <strong className="text-brand-navy">up to 72% off standard shipping rates</strong>{' '}
+                  <strong className="text-brand-navy">discounted shipping rates</strong>{' '}
                   without compromising on quality or reliability.
                 </p>
                 <p>
@@ -120,7 +120,11 @@ export default function AboutPage() {
                   worldwide, via FedEx, UPS, DHL and other carriers.
                 </p>
                 <p>
-                  We don&apos;t just compete with FedEx, UPS, DHL, and Purolator — we outperform them where it matters most. Same reliability, same service standards, same speed — at a fraction of the cost.
+                  You ship via FedEx, UPS, DHL and Purolator — the same carriers and the same service, at lower rates.
+                </p>
+                <p>
+                  Ready to ship? You can{' '}
+                  <Link href="/quote" className="font-semibold text-brand-navy underline underline-offset-2 hover:text-brand-orange">compare courier rates from Canada</Link> online.
                 </p>
               </div>
               <div className="flex items-center gap-2 mt-5 text-sm text-gray-400">
@@ -132,9 +136,9 @@ export default function AboutPage() {
             {/* Stats */}
             <div className="grid grid-cols-2 gap-4">
               {[
-                { stat: '72%', label: 'Maximum savings vs standard rates', Icon: Tag },
+                { stat: '24/7', label: 'Online quotes and discounted rates', Icon: Tag },
                 { stat: '220+', label: 'Countries and territories', Icon: Globe },
-                { stat: '4.99', label: 'Customer satisfaction',     Icon: Star },
+                { stat: '4.99/5', label: 'Customer satisfaction',     Icon: Star },
                 { stat: '2007', label: 'Founded in Canada',         Icon: Compass },
               ].map(({ stat, label, Icon }) => (
                 <div key={label} className="bg-gray-50 border border-gray-100 rounded-2xl p-6 text-center hover:border-brand-orange hover:shadow-sm transition-all">

@@ -12,7 +12,7 @@ import { isPostalLookupReady, isPostalFormatValid } from '@/lib/postal';
 import { fetchProvinces, lookupPostal } from './_lib/geo';
 import { type PackageRow, newPkg } from './_lib/types';
 import { tidyNumber } from '@/lib/number';
-import { COMPANY, COMPANY_MAILTO } from '@/lib/company';
+import { COMPANY, COMPANY_MAILTO, PICKUP_NOTE } from '@/lib/company';
 import { MAX_PACKAGES, ENVELOPE_MAX_WEIGHT } from '../booking/_lib/constants';
 import { CountrySelect } from './_components/CountrySelect';
 import { ProvinceSelect } from './_components/ProvinceSelect';
@@ -239,7 +239,8 @@ export default function QuoteClient() {
           <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <p className="text-[#FFB27A] text-xs font-semibold uppercase tracking-wider mb-1.5">Get Started</p>
-              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Provide Details To Get A Quick Quote</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Compare Courier Rates and Get an Instant Quote</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100">Enter the pickup and delivery addresses, weight and size. We show carrier options by price and transit time in working days, so you can choose the best value for your document or parcel.</p>
             </div>
             <Link href="/booking" className="inline-flex items-center gap-1.5 text-sm text-white/90 hover:text-white font-semibold bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg px-3.5 py-2 transition-colors self-start sm:self-auto whitespace-nowrap">
               Switch to Rates &amp; Ship <ExternalLink className="w-3.5 h-3.5" />
@@ -362,7 +363,7 @@ export default function QuoteClient() {
             <div className="flex flex-col sm:flex-row gap-3">
               {([
                 { val: 'drop_off', label: 'I will drop off at the carrier', hint: 'Lowest price' },
-                { val: 'schedule_pickup', label: 'Pick up from my address', hint: 'The carrier collects from you. Some carriers charge more for pickup, so the prices below can change' },
+                { val: 'schedule_pickup', label: 'Pick up from my address', hint: `The carrier collects from you, so the prices below may change. ${PICKUP_NOTE}` },
               ] as const).map(({ val, label, hint }) => (
                 <label key={val} className={`flex-1 flex items-start gap-2.5 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${form.pickupMethod === val ? 'border-[#1B2B6B] bg-blue-50/50' : 'border-gray-200 hover:border-gray-300'}`}>
                   <input type="radio" name="pickupMethod" checked={form.pickupMethod === val}

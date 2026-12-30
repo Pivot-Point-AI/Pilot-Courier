@@ -25,8 +25,8 @@ export function retailPriceToShow(rate: Pick<Rate, 'totalCharge' | 'tariffPrice'
   return typeof retail === 'number' && Number.isFinite(retail) && retail > 0 && retail > rate.totalCharge ? retail : null;
 }
 
-// Transit is shown in business days only, never as a delivery date. A count worked out from calendar dates
-// ('calendar') is not business days, so nothing is shown for it.
+// Transit is shown in working days only, never as a delivery date. A count worked out from calendar dates
+// ('calendar') is not working days, so nothing is shown for it.
 export function formatTransit(days: number | null | undefined, unit: 'business' | 'calendar' = 'business'): string | null {
-  return unit === 'business' && typeof days === 'number' && days > 0 ? `${days} business day${days !== 1 ? 's' : ''}` : null;
+  return unit === 'business' && typeof days === 'number' && days > 0 ? `${days} working day${days !== 1 ? 's' : ''}` : null;
 }

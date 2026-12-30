@@ -2,11 +2,12 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import Link from 'next/link';
 import { Package, CreditCard, Truck, ArrowRight } from 'lucide-react';
+import { PICKUP_NOTE } from '@/lib/company';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, howToSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-const TITLE = 'How It Works: Quote, Book, Track';
-const DESCRIPTION = 'Three steps to ship with Pilot Courier: compare live carrier rates, book and print your label, then track the parcel to delivery.';
+const TITLE = 'How to Ship from Canada Online | Quote, Book, Track | Pilot Courier';
+const DESCRIPTION = 'See how Pilot Courier works: get an instant quote, compare FedEx, UPS, DHL and Purolator rates, book online 24/7, print your label and track door to door.';
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/how-it-works' });
 
@@ -21,7 +22,7 @@ export default function HowItWorksPage() {
             description: DESCRIPTION,
             steps: [
               { name: 'Get an instant quote', text: 'Enter the origin, destination and package weight (dimensions are needed for an accurate rate) and compare live rates from several carriers by price, speed or best value.', path: '/quote' },
-              { name: 'Book and ship', text: 'Choose a service, enter the sender and recipient details, pay securely online and print the shipping label with its tracking number. Arrange a carrier pickup or drop the parcel off yourself.', path: '/booking' },
+              { name: 'Book and ship', text: 'Choose a service, enter the sender and recipient details, pay securely online and print the shipping label with its tracking number. Choose carrier pickup or drop off the parcel yourself.', path: '/booking' },
               { name: 'Track your shipment', text: 'Use the tracking number in your confirmation email or on the track page to follow the parcel on the carrier\'s live tracking page.', path: '/track' },
             ],
           }),
@@ -35,7 +36,7 @@ export default function HowItWorksPage() {
         <div className="max-w-3xl mx-auto text-center">
           <span className="text-brand-orange text-xs font-bold tracking-widest uppercase mb-3 block">SIMPLE PROCESS</span>
           <h1 className="font-display font-800 text-4xl sm:text-5xl text-white mb-4">
-            Shipping Made Simple
+            How to Ship Documents and Parcels from Canada
           </h1>
           <p className="text-white/70 text-lg">
             No phone tag. No guesswork. Just fast, affordable courier service at your fingertips — in three easy steps.
@@ -64,10 +65,10 @@ export default function HowItWorksPage() {
                 Just click <strong>Get Quote</strong>. Tell us about your shipment and we&apos;ll do the heavy lifting.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Enter your origin and destination, and package weight (dimensions are optional for an estimate only but <strong>MUST</strong> for 100% correct rates) and within seconds, our platform pulls live rates from multiple top carriers including FedEx, UPS, DHL, and Purolator. Compare options by price, speed, or best value, and choose the service that works best for you.
+                Enter your origin and destination, and package weight (dimensions are optional for an estimate only, but they are a must for accurate rates) and within seconds, our platform pulls live rates from multiple top carriers including FedEx, UPS, DHL, and Purolator. Compare options by price, speed, or best value, and choose the service that works best for you.
               </p>
               <p className="text-gray-500 text-sm bg-blue-50 rounded-xl px-4 py-3">
-                No commitments. No hidden fees. Just transparent, real-time pricing — up to <strong>72% less</strong> than standard carrier rates.
+                No commitments. No hidden fees. Just transparent, real-time pricing, at discounted rates.
               </p>
             </div>
           </div>
@@ -89,10 +90,10 @@ export default function HowItWorksPage() {
                 Once you&apos;ve selected your preferred option, booking takes just minutes.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Enter your sender and recipient details, confirm your parcel information, and complete your payment securely. Our system instantly creates your shipment with the selected carrier and generates a ready-to-print shipping label with tracking number, also called <strong>AWB</strong> (airway bill or way bill).
+                Enter your sender and recipient details, confirm your parcel information, and complete your payment securely. Our system instantly creates your shipment with the selected carrier and generates a ready-to-print shipping label with tracking number, also called <strong>AWB</strong> (air waybill).
               </p>
               <p className="text-gray-500 text-sm bg-green-50 rounded-xl px-4 py-3">
-                Your shipment is booked — print the label/shipping documents and make it ready to go. Need a pickup? Select the timings when prompted — <strong>We&apos;ll arrange it for free.</strong>
+                Your shipment is booked — print the label/shipping documents and make it ready to go. Need a pickup? Select the timings when prompted. {PICKUP_NOTE}
               </p>
             </div>
           </div>
@@ -113,7 +114,7 @@ export default function HowItWorksPage() {
                 Staying informed is effortless.
               </p>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Once your shipment is booked, you&apos;ll receive a confirmation email with your tracking number (written on each address label under the bar code). Simply click on it and you&apos;ll be taken directly to your carrier&apos;s live tracking page — no searching, no copy-pasting. Real-time updates, right where you need them.
+                Once your shipment is booked, you&apos;ll receive a confirmation email with your tracking number (printed on the shipping label under the barcode). Simply click on it and you&apos;ll be taken directly to your carrier&apos;s live tracking page — no searching, no copy-pasting. Real-time updates, right where you need them.
               </p>
               <p className="text-gray-500 text-sm bg-orange-50 rounded-xl px-4 py-3 font-medium">
                 One click. Full visibility. Every step of the way.
@@ -138,6 +139,13 @@ export default function HowItWorksPage() {
               Contact Us
             </Link>
           </div>
+          <p className="mt-6 text-sm text-gray-600">
+            <Link href="/quote" className="font-semibold text-brand-navy underline underline-offset-2 hover:text-brand-orange">Get a quote</Link>
+            {' · '}
+            <Link href="/track" className="font-semibold text-brand-navy underline underline-offset-2 hover:text-brand-orange">Track your shipment</Link>
+            {' · '}
+            <Link href="/contact" className="font-semibold text-brand-navy underline underline-offset-2 hover:text-brand-orange">Contact</Link>
+          </p>
         </div>
       </section>
 

@@ -5,7 +5,7 @@
 // Content rule: only state what the site itself already says (Terms, Contact, How It Works). No
 // prices, no discount percentages and no "guaranteed" claims, because those are still being confirmed.
 import type { Metadata } from 'next';
-import { COMPANY } from '@/lib/company';
+import { COMPANY, PICKUP_NOTE } from '@/lib/company';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://pilotcourier.com').replace(/\/+$/, '');
 export const SITE_NAME = 'Pilot Courier';
@@ -19,17 +19,14 @@ export const abs = (path: string) => `${SITE_URL}${path === '/' ? '' : path}`;
 // A page-level `openGraph` replaces the root one instead of merging with it, so every page builds
 // its full set here. That keeps siteName, locale and the share image identical everywhere.
 export function pageMetadata(opts: {
-  /** Page title WITHOUT the brand; the root template appends " | Pilot Courier". */
+  /** The full page title, exactly as search results should show it (nothing is appended). */
   title: string;
   description: string;
   path: string;
-  /** Use the title exactly as given (home page). */
-  absoluteTitle?: boolean;
   noindex?: boolean;
 }): Metadata {
-  const fullTitle = opts.absoluteTitle ? opts.title : `${opts.title} | ${SITE_NAME}`;
   return {
-    title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
+    title: { absolute: opts.title },
     description: opts.description,
     alternates: { canonical: opts.path },
     ...(opts.noindex ? { robots: { index: false, follow: true } } : {}),
@@ -38,13 +35,13 @@ export function pageMetadata(opts: {
       siteName: SITE_NAME,
       locale: 'en_CA',
       url: opts.path,
-      title: fullTitle,
+      title: opts.title,
       description: opts.description,
       images: [OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
-      title: fullTitle,
+      title: opts.title,
       description: opts.description,
       images: [OG_IMAGE.url],
     },
@@ -93,7 +90,7 @@ export const organizationSchema = () => ({
       availableLanguage: ['en'],
       hoursAvailable: {
         '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
         opens: '09:00',
         closes: '18:00',
       },
@@ -129,6 +126,18 @@ export const serviceSchema = () => ({
   provider: { '@id': ORG_ID },
   areaServed: [{ '@type': 'Country', name: 'Canada' }, { '@type': 'Place', name: 'Worldwide' }],
   url: abs('/quote'),
+});
+
+/** One service per route page, so search and answer engines can tell the three routes apart. */
+export const routeServiceSchema = (r: { path: string; label: string; description: string; area: { '@type': string; name: string } }) => ({
+  '@type': 'Service',
+  '@id': `${abs(r.path)}#service`,
+  name: r.label,
+  serviceType: 'Courier and parcel shipping',
+  description: r.description,
+  provider: { '@id': ORG_ID },
+  areaServed: r.area,
+  url: abs(r.path),
 });
 
 export const breadcrumbSchema = (trail: { name: string; path: string }[]) => ({
@@ -204,7 +213,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: 'Where does Pilot Courier ship to?',
-        a: 'We arrange shipments within Canada and to destinations around the world, by air and ocean, from envelopes to larger parcels. The quote tool shows what is available for your exact origin and destination.',
+        a: 'We arrange shipments within Canada and to more than 220 countries and territories, from envelopes to larger parcels. The quote tool shows what is available for your exact origin and destination. Sea shipments are by inquiry only.',
       },
     ],
   },
@@ -212,6 +221,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
     id: 'quotes',
     title: 'Quotes and prices',
     items: [
+      {
+        q: 'How much does it cost to send a parcel from Canada to another country?',
+        a: 'There is no single price. The cost depends on the destination, the weight and size of the parcel, the carrier and the speed you choose. Enter your details on the quote page to compare current prices from several carriers in Canadian dollars. Customs duties and taxes are separate unless you choose a service that includes them.',
+      },
       {
         q: 'How do I get a shipping quote?',
         a: 'Open the quote page, enter the origin and destination, the weight and, ideally, the package dimensions, then compare the options by price, speed or best value. Dimensions are optional for a rough estimate but are needed for an accurate rate.',
@@ -223,6 +236,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         q: 'What currency are the prices in, and are duties included?',
         a: 'Prices are in Canadian dollars (CAD) and include applicable taxes unless stated otherwise. Customs duties and taxes on international shipments are not included unless you choose a service that includes them, such as DDP.',
+      },
+      {
+        q: 'How long does international delivery take?',
+        a: 'It depends on the destination and the service you choose. Your quote shows the transit time in working days for each option when the carrier provides it, so you can compare speed and price. Customs clearance can add working days.',
       },
       {
         q: 'Are the delivery times guaranteed?',
@@ -243,8 +260,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: 'Payment is due when you book. Website checkout offers card payments through Stripe or PayPal when available. The same cancellation and refund rules apply to both payment methods under our Terms and Conditions.',
       },
       {
-        q: 'Can the carrier pick up my parcel?',
-        a: 'Yes. You can have the carrier collect the parcel from your address, or drop it off yourself at a carrier location. Some carriers charge more for pickup, and the price shown in your quote already includes it. Our Mississauga office is for staff only and does not accept parcels.',
+        q: 'Can I ship documents internationally from all the cities of Canada?',
+        a: 'Yes. You can book online from any city in Canada that the carriers serve. Enter your postal code on the quote page to see the document services available from your address, then choose carrier pickup where it is offered or drop-off at a carrier location.',
+      },
+      {
+        q: 'Can the carrier pick up from my home?',
+        a: `Yes, on services that offer pickup. The carrier can collect from your home or business address, or you can drop off your parcel yourself at a carrier location. Some services are drop-off only, and your quote shows which ones. ${PICKUP_NOTE} Our Mississauga office is for administration only and does not accept parcels.`,
       },
       {
         q: 'How do I track my shipment?',
@@ -258,19 +279,19 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: 'Can I cancel a shipment and get a refund?',
-        a: 'If you cancel on the same day the label was created and the label has not been used, the full shipping charge is refunded. After the carrier has collected the parcel, or the label has been used, the shipping charge is not refundable.',
+        a: 'You can ask for a full refund if you cancel on the same day you booked and the label has not been used. The refund is paid only after the carrier confirms the label was never scanned or used. After the carrier has collected the parcel, or the label has been used, the shipping charge is not refundable.',
       },
       {
         q: 'What if my parcel is lost or damaged?',
         a: 'Tell us within 7 days of delivery for damage, or within 30 days of the ship date for a lost parcel, and send photos, the label, the invoice for the goods and the packing list. We file the claim with the carrier on your behalf and the carrier\'s terms decide the outcome. We do not offer insurance of our own; insurance bought through the carrier follows the carrier\'s terms.',
       },
       {
-        q: 'Who pays customs duties and taxes on international shipments?',
-        a: 'You or the receiver, as agreed, pay customs duties, taxes and brokerage fees. Customs may inspect, hold or return a shipment, and we cannot guarantee that a shipment will clear customs.',
+        q: 'Do I pay customs duty?',
+        a: 'Customs duty may apply to international shipments, depending on the goods, their value and the destination country. You or the receiver, as agreed, pay customs duties, taxes and brokerage fees. Customs may inspect, hold or return a shipment, and we cannot guarantee that a shipment will clear customs.',
       },
       {
         q: 'How do I contact Pilot Courier?',
-        a: `Call ${COMPANY.phones[0].display} or ${COMPANY.phones[1].display}, or email ${COMPANY.email}. Support hours are ${COMPANY.hours}. Messages sent through the contact form are answered within 24 business hours.`,
+        a: `Call ${COMPANY.phones[0].display} or ${COMPANY.phones[1].display}, or email ${COMPANY.email}. Live support hours are ${COMPANY.supportHours}. Messages sent through the contact form are answered within one business day.`,
       },
     ],
   },

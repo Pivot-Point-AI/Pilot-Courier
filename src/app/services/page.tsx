@@ -9,10 +9,11 @@ import {
 import CarrierLogo from '@/components/CarrierLogo';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, pageMetadata, webPageSchema } from '@/lib/seo';
+import { PICKUP_NOTE } from '@/lib/company';
 import { Reveal, ServiceGrid, TrackBox } from './_interactive';
 
-const TITLE = 'Courier Services: Domestic, International, Same-Day and Freight';
-const DESCRIPTION = 'Pilot Courier services: documents and parcels, domestic and international shipping, pickup, online booking, tracking, same-day and rush, air cargo and sea freight, and customs clearance.';
+const TITLE = 'Courier Services from Canada | Documents, Parcels, International | Pilot Courier';
+const DESCRIPTION = 'Pilot Courier services from Mississauga and across Canada: document and parcel delivery, international shipping to 220+ countries, pickup, online booking 24/7 and tracking.';
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/services' });
 
@@ -22,16 +23,16 @@ type Service = { icon: LucideIcon; title: string; text: string; href: string; ac
 
 const WHERE: Service[] = [
   { icon: MapPin, title: 'Domestic shipping', text: 'Ship across Canada, province to province, at discounted carrier rates.', href: '/quote', action: 'Get a domestic quote' },
-  { icon: Globe2, title: 'International shipping', text: 'Ship from Canada to 200+ countries via FedEx, UPS, DHL and Purolator.', href: '/quote', action: 'Get an international quote' },
+  { icon: Globe2, title: 'International shipping', text: 'Ship from Canada to 220+ countries and territories via FedEx, UPS, DHL and Purolator.', href: '/quote', action: 'Get an international quote' },
 ];
 const WHAT: Service[] = [
   { icon: FileText, title: 'Documents & letters', text: 'Envelopes and document shipments within Canada and worldwide.', href: '/quote', action: 'Get a quote' },
   { icon: Package, title: 'Parcels & cartons', text: 'Boxes of all sizes, domestic and international, with door-to-door delivery.', href: '/quote', action: 'Get a quote' },
-  { icon: Plane, title: 'Air cargo & sea freight', text: 'We offer special rates for air cargo and sea freight worldwide.', href: '/contact', action: 'Ask for a cargo rate' },
+  { icon: Plane, title: 'Air cargo & sea freight', text: 'We offer special rates for air cargo and sea freight worldwide. Sea shipments are by inquiry only.', href: '/contact', action: 'Ask for a cargo rate' },
 ];
 const HOW: Service[] = [
   { icon: MonitorSmartphone, title: 'Online booking', text: 'Get a quote, book and pay online, and print your label right away.', href: '/booking', action: 'Start a booking' },
-  { icon: CalendarClock, title: 'Pickup', text: 'Pickup available on eligible services; drop-off also available.', href: '/booking', action: 'Book with pickup' },
+  { icon: CalendarClock, title: 'Pickup', text: `Pickup available on eligible services; drop-off also available. ${PICKUP_NOTE}`, href: '/booking', action: 'Book with pickup' },
   { icon: Search, title: 'Tracking', text: 'Track your shipment with the carrier tracking number we provide.', href: '/track', action: 'Track a shipment' },
 ];
 const SPECIAL: Service[] = [
@@ -110,8 +111,8 @@ export default function ServicesPage() {
           <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,27,74,0.95)_0%,rgba(9,27,74,0.86)_38%,rgba(9,27,74,0.25)_75%,rgba(9,27,74,0.1)_100%)] max-md:bg-[rgba(9,27,74,0.84)]" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
             <div className="max-w-xl">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-white text-balance">What We Ship, and How</h1>
-              <p className="mt-5 text-lg sm:text-xl leading-relaxed text-blue-50 max-w-[34ch]">From a single envelope to cargo worldwide, everything is booked online in minutes.</p>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] text-white text-balance">Courier Services Across Canada and Worldwide</h1>
+              <p className="mt-5 text-lg sm:text-xl leading-relaxed text-blue-50 max-w-[46ch]">From a document envelope to a parcel for family, business or e-commerce, compare carrier services in one quote and choose by price or speed in working days.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/quote" className={primary}>Get a Quote <ArrowRight className="w-5 h-5" aria-hidden /></Link>
                 <Link href="/booking" className={onPhoto}>Start a booking</Link>

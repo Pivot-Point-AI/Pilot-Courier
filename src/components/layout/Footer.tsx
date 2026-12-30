@@ -24,6 +24,9 @@ const footerLinks = {
   ],
   services: [
     { href: '/services', label: 'Our Services' },
+    { href: '/domestic-shipping-canada', label: 'Shipping Across Canada' },
+    { href: '/shipping-canada-to-usa', label: 'Canada to USA' },
+    { href: '/international-shipping-canada', label: 'International Shipping' },
     { href: '/quote', label: 'Get an Instant Quote' },
     { href: '/booking', label: 'Rates & Ship' },
     { href: '/track', label: 'Track Shipment' },
@@ -114,7 +117,7 @@ export default function Footer() {
               <Image src="/images/logo.png" alt="Pilot Courier" width={542} height={622} sizes="56px" className="h-16 w-auto" />
             </Link>
             <p className="mx-auto mt-4 text-sm text-blue-50 leading-relaxed max-w-[280px] sm:mx-0">
-              Canadian courier aggregator. Up to 72% off standard rates.
+              Canadian courier aggregator. Discounted rates from leading carriers.
             </p>
             <h3 className="mt-6 text-sm font-semibold text-white">Stay Updated</h3>
             <p className="mt-1 text-sm text-blue-50">Get shipping tips, updates, and promotions.</p>

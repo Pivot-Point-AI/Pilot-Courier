@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: 'Pilot Courier — Compare & Book Shipping Rates Across Canada',
+    default: SITE_NAME, // fallback for pages without their own title, so none repeats the home title
     template: '%s | Pilot Courier',
   },
   description:
@@ -44,19 +44,19 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: 'en_CA',
     url: '/',
-    title: 'Pilot Courier — Compare & Book Shipping Rates Across Canada',
-    description: 'Compare shipping rates from top carriers, book, print your label and track your parcel.',
+    title: SITE_NAME,
+    description: 'Compare discounted courier rates from Canada, book online, print your label and track your parcel.',
     images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Pilot Courier — Compare & Book Shipping Rates Across Canada',
-    description: 'Compare shipping rates from top carriers, book, print your label and track your parcel.',
+    title: SITE_NAME,
+    description: 'Compare discounted courier rates from Canada, book online, print your label and track your parcel.',
     images: [OG_IMAGE.url],
   },
   icons: {
-    icon: '/images/logo.webp',
-    apple: '/images/logo.png',
+    icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/images/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: '/images/icon-192.png',
   },
 };
 

@@ -2,10 +2,9 @@ import HomeClient from './HomeClient';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Pilot Courier: Compare & Book Shipping Rates in Canada',
-  description: 'Compare shipping rates from UPS, FedEx, DHL, Purolator and more. Book shipments, print labels and track parcels in Canada and worldwide with Pilot Courier.',
+  title: 'Discounted Courier from Canada | Compare FedEx, UPS & DHL',
+  description: 'Compare discounted courier rates from Canada with Pilot Courier. Ship documents and parcels across Canada, to the USA and to 220+ countries via FedEx, UPS, DHL and Purolator etc. Quote and book online 24/7.',
   path: '/',
-  absoluteTitle: true,
 });
 
 export default function HomePage() {

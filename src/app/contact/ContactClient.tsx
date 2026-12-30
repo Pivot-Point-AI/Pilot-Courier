@@ -6,7 +6,7 @@ import Footer from '@/components/layout/Footer';
 import { Mail, Phone, MapPin, Send, Loader2, Clock, AlertCircle, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formsApi } from '@/lib/api';
-import { COMPANY, COMPANY_ADDRESS_LINE1, COMPANY_MAILTO } from '@/lib/company';
+import { COMPANY, COMPANY_ADDRESS_LINE1, COMPANY_MAILTO, PICKUP_NOTE } from '@/lib/company';
 
 export default function ContactClient() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
@@ -17,7 +17,7 @@ export default function ContactClient() {
     setLoading(true);
     try {
       await formsApi.contact(form);
-      toast.success('Message sent! We\'ll get back to you within 24 business hours.');
+      toast.success('Message sent! We\'ll get back to you within one business day.');
       setForm({ name: '', email: '', subject: '', message: '', website: '' });
     } catch (err: any) {
       toast.error(err?.response?.data?.message || 'Your message could not be sent. Please try again or email ' + COMPANY.email + '.');
@@ -35,7 +35,8 @@ export default function ContactClient() {
           <span className="text-brand-orange text-xs font-bold tracking-widest uppercase mb-3 block">GET IN TOUCH</span>
           <h1 className="font-display font-800 text-4xl text-white mb-4">We&apos;re Here to Help</h1>
           <p className="text-white/70">
-            We&apos;re here to help with any shipping inquiries, quotes, or support you need.
+            We&apos;re here to help with any shipping inquiries, quotes, or support you need. You can also{' '}
+            <Link href="/quote" className="font-semibold text-white underline underline-offset-2 hover:text-brand-orange">compare courier rates from Canada</Link> online.
           </p>
         </div>
       </section>
@@ -95,8 +96,13 @@ export default function ContactClient() {
                     content: <a href={COMPANY_MAILTO} className="inline-block py-1.5 md:py-0 font-semibold text-brand-navy hover:text-brand-orange transition-colors">{COMPANY.email}</a>,
                   },
                   {
-                    icon: Clock, label: 'Office Hours',
-                    content: <p className="font-semibold text-brand-navy">Monday – Friday, 9:00 AM – 6:00 PM</p>,
+                    icon: Clock, label: 'Hours',
+                    content: (
+                      <div className="space-y-1 text-brand-navy">
+                        <p><strong className="font-semibold">Office hours:</strong> {COMPANY.officeHours.join('. ')}.</p>
+                        <p><strong className="font-semibold">Live support:</strong> {COMPANY.supportHours}.</p>
+                      </div>
+                    ),
                   },
                   {
                     icon: MapPin, label: 'Administrative Head Office',
@@ -126,8 +132,8 @@ export default function ContactClient() {
                   <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
                   <div className="text-sm text-amber-800 space-y-1.5">
                     <p className="font-semibold">Please Note:</p>
-                    <p>1. This is our Canadian administrative head office for staff only. <strong>Parcels are not accepted at this location.</strong></p>
-                    <p>2. You can have the carrier pick up from your address, or drop your parcel off yourself at a carrier location. Some carriers charge more for pickup, and the price shown when you get a quote already includes it. Not sure which suits you? Give us a call — we&apos;re always happy to help.</p>
+                    <p>1. Our Mississauga office is for administration only and <strong>does not accept parcels.</strong> Please book online for carrier pickup or drop-off.</p>
+                    <p>2. You can have the carrier pick up from your address, or drop off your parcel yourself at a carrier location. {PICKUP_NOTE} Not sure which suits you? Give us a call — we&apos;re always happy to help.</p>
                   </div>
                 </div>
               </div>

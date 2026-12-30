@@ -57,9 +57,9 @@ const card = 'bg-white border border-slate-200 rounded-2xl shadow-[0_1px_2px_rgb
 /** Plain-text explanation of tracking. Shown on the live page and, server-rendered, as the loading shell. */
 function TrackInfo() {
   const steps = [
-    'Find your tracking number in your booking confirmation email. It is also printed on the shipping label under the bar code.',
+    'Find your tracking number in your booking confirmation email. It is also printed on the shipping label under the barcode.',
     'Enter it in the box above and press Track, or click the tracking number in the email to open the carrier\u2019s live tracking page directly.',
-    'Transit times are carrier estimates in business days, not guarantees.',
+    'Transit times are carrier estimates in working days, not guarantees.',
   ];
   return (
     <section aria-labelledby="track-help-title" className="mt-12 text-left">
@@ -85,7 +85,7 @@ function Hero({ children }: { children: React.ReactNode }) {
     <div className="relative isolate overflow-hidden bg-brand-navy pt-32 sm:pt-36 pb-14 sm:pb-16 px-4">
       <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(0,82,155,0.55),transparent_60%)]" />
       <div className="max-w-2xl mx-auto text-center">
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">Where&apos;s My Package?</h1>
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">Track Your Shipment</h1>
         <p className="mt-4 text-base sm:text-lg text-blue-100">Enter your tracking number to get real-time updates. You can find it in your booking email.</p>
         {children}
       </div>

@@ -15,8 +15,12 @@ export const COMPANY = {
     postal: 'L5R 3E7',
     country: 'Canada',
   },
-  hours: 'Monday to Friday, 9:00 AM – 6:00 PM',
+  officeHours: ['Monday to Friday, 9:00 AM – 7:00 PM', 'Saturday, 10:00 AM – 6:00 PM'],
+  supportHours: 'Monday to Saturday, 9:00 AM – 6:00 PM',
 } as const;
+
+/** The one pickup sentence, word for word the same on every page. */
+export const PICKUP_NOTE = 'Some carriers charge extra for pickup. Please check the final price in your quote before you book.';
 
 export const COMPANY_ADDRESS_LINE1 = COMPANY.address.street;
 export const COMPANY_ADDRESS_LINE2 = `${COMPANY.address.city}, ${COMPANY.address.region} ${COMPANY.address.postal}, ${COMPANY.address.country}`;

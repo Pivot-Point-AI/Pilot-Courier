@@ -2,7 +2,7 @@ import LegalDocument, { type LegalBlock, type LegalSection } from '@/components/
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
-  title: 'Terms and Conditions',
+  title: 'Terms and Conditions | Pilot Courier Canada',
   description: 'The terms and conditions for using pilotcourier.com and booking courier and shipping services with Pilot Courier Ltd.',
   path: '/terms',
   noindex: true,
@@ -112,7 +112,7 @@ const sections: LegalSection[] = [
     title: 'Cancellations and refunds',
     blocks: [
       p(`The same cancellation and refund rules apply to card and PayPal payments. Refunds are returned through the original payment method.`),
-      p(`If you cancel a shipment on the same day you booked it, before the Carrier has collected the parcel and before the label has been used, we will refund the full shipping charge. This refund is paid automatically when you cancel and the Carrier confirms the cancellation, or when no label was ever produced. If the Carrier cannot confirm the cancellation, our team reviews and processes the refund manually.`),
+      p(`If you cancel a shipment on the same day you booked it, before the Carrier has collected the parcel and before the label has been used, we will refund the full shipping charge. The refund is paid after the carrier confirms the label was never scanned or used. If the Carrier cannot confirm this, our team reviews the request.`),
       p(`If you cancel on a later day, we first check with the Carrier. If the Carrier returns the shipping cost, we refund the full shipping charge. If the Carrier keeps its cost, we refund our own service charge only (the part of the price that is not the Carrier's cost).`),
       p(`A fee of $25 applies only to a pickup that is cancelled less than 1 hour before the pickup time, or after the driver is already on the way. If you cancel a pickup earlier than that, there is no fee.`),
       p(`After the Carrier has collected the parcel, no refund is made automatically. A person from our team will review the request.`),
@@ -183,7 +183,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms and Conditions"
-      lastUpdated="December 15, 2026"
+      lastUpdated="December 30, 2026"
       intro={intro}
       sections={sections}
     />

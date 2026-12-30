@@ -24,6 +24,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { priceCards } from '@/components/sections/HeroSection';
+import { HOME_INTRO, HOME_LINKS } from '@/components/sections/HomeSections';
 import { useAuthStore } from '@/lib/store';
 
 type PriceCard = {
@@ -168,10 +169,15 @@ export default function MobileHome() {
               <ShieldCheck className="h-[18px] w-[18px] text-[#ffb25c]" aria-hidden="true" />
               Trusted Worldwide Since 2007
             </p>
-            <h1 className="mt-2 whitespace-nowrap text-[min(8vw,40px)] font-extrabold leading-[1.12] tracking-tight sm:text-[4.3vw]">
-              <span className="block">Save Big by Shipping</span>
-              <span className="block">with <span className="text-[#ffa240]">Top Carriers!</span></span>
+            <h1 className="mt-2 text-[min(7.4vw,38px)] font-extrabold leading-[1.12] tracking-tight sm:max-w-[52%] sm:text-[3.6vw]">
+              Compare Discounted Courier Rates from Canada <span className="text-[#ffa240]">— Domestic, USA &amp; Worldwide</span>
             </h1>
+            <p className="mt-3 text-[14px] leading-relaxed text-white/90 sm:max-w-[52%]">{HOME_INTRO}</p>
+            <ul className="mt-2 flex flex-wrap gap-x-5">
+              {HOME_LINKS.map((l) => (
+                <li key={l.href}><Link href={l.href} className="inline-block py-1.5 text-[14px] font-bold text-white underline underline-offset-4">{l.label}</Link></li>
+              ))}
+            </ul>
             <span className="mt-3.5 block h-px w-full max-w-[340px] bg-gradient-to-r from-white/35 to-white/0" aria-hidden="true" />
             <div className="mt-3 flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#6FF3EA] text-[#0b2f7a] shadow-[0_0_16px_rgba(95,240,230,0.45)]" aria-hidden="true">
@@ -234,11 +240,11 @@ export default function MobileHome() {
           <ul className="flex items-center justify-center divide-x divide-white/25 whitespace-nowrap px-2 py-3 text-[10px] font-semibold leading-snug text-white min-[360px]:text-[11.5px]">
             <li className="flex items-center gap-1.5 pr-2.5 min-[360px]:gap-2 min-[360px]:pr-3">
               <Globe2 className="h-6 w-6 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-              <span>Fast Delivery Worldwide<br />Serving 200+ Countries</span>
+              <span>Fast Delivery Worldwide<br />Serving 220+ countries<br />and territories</span>
             </li>
             <li className="flex items-center gap-1.5 pl-2.5 min-[360px]:gap-2 min-[360px]:pl-3">
               <Headphones className="h-6 w-6 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-              <span>Support Mon–Fri<br />9 AM – 6 PM</span>
+              <span>Live support: Mon–Fri,<br />9 AM – 6 PM</span>
             </li>
           </ul>
         </div>
@@ -288,8 +294,15 @@ export default function MobileHome() {
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section className="px-3 pb-5 pt-1">
+      <BottomNav />
+    </div>
+  );
+}
+
+/** Phone version of the "Ready to Save on Shipping?" panel. Placed by HomeClient after the shared sections. */
+export function MobileCta() {
+  return (
+      <section className="px-3 pb-5 pt-5">
         <div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#102f79_0%,#13439a_60%,#0f2f78_100%)] px-4 pb-5 pt-5 text-white">
           <div className="relative z-[1] max-w-[62%]">
             <h2 className="text-[24px] font-extrabold leading-[1.1]">Ready to Save on Shipping?</h2>
@@ -314,8 +327,5 @@ export default function MobileHome() {
           </div>
         </div>
       </section>
-
-      <BottomNav />
-    </div>
   );
 }

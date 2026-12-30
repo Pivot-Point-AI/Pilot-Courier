@@ -2,8 +2,8 @@ import BookingClient from './BookingClient';
 import JsonLd from '@/components/seo/JsonLd';
 import { breadcrumbSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-const TITLE = 'Book a Shipment: Rates, Labels, Pickup';
-const DESCRIPTION = 'Choose a carrier rate, pay securely online and print your shipping label. Arrange a carrier pickup or drop your parcel off yourself.';
+const TITLE = 'Book a Courier Shipment Online | Pilot Courier Canada';
+const DESCRIPTION = 'Book your courier shipment online with Pilot Courier. Enter sender and receiver details, choose pickup or drop-off, pay securely and print your shipping label.';
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/booking' });
 

@@ -140,7 +140,7 @@ export function PackageDetailsSection({
           {!hideDims && <span className="text-xs font-semibold text-gray-500 text-center">W ({dimensionUnit})</span>}
           {!hideDims && <span className="text-xs font-semibold text-gray-500 text-center">H ({dimensionUnit})</span>}
           <span className="text-xs font-semibold text-gray-500 text-center">Weight ({weightUnit})</span>
-          {!hideDims && !guest && <span className="text-xs font-semibold text-gray-500 text-center">Vol. Weight ({weightUnit})</span>}
+          {!hideDims && !guest && <span className="text-xs font-semibold text-gray-500 text-center">Volumetric weight ({weightUnit})</span>}
           {isPallet && <span className="text-xs font-semibold text-gray-500 text-center">Freight Class</span>}
           {!guest && <>
             <span className="text-xs font-semibold text-gray-500 text-center">Insurance ($)</span>
@@ -225,7 +225,7 @@ export function PackageDetailsSection({
               </div>
               {!hideDims && !guest && (
                 <div>
-                  <label className="text-[11px] text-gray-400 block mb-0.5">Vol. Weight ({weightUnit})</label>
+                  <label className="text-[11px] text-gray-400 block mb-0.5">Volumetric weight ({weightUnit})</label>
                   <div className="border border-gray-200 rounded px-2 py-1.5 text-sm w-full text-center text-gray-500 bg-white">{volWeight > 0 ? volWeight.toFixed(2) : '—'}</div>
                 </div>
               )}

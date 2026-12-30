@@ -17,7 +17,7 @@ export function RateCard({ rate, selected, onSelect }: { rate: Rate; selected: b
       </div>
       <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap flex-shrink-0 w-full sm:w-auto justify-between sm:justify-end">
         <div className="flex items-center gap-2">
-          {rate.isCheapest && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Best Value · Cheapest{rate.currency ? ` in ${rate.currency}` : ''}</span>}
+          {rate.isCheapest && <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Best Value · Lowest price{rate.currency ? ` in ${rate.currency}` : ''}</span>}
           {rate.isFastest && <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">Fastest</span>}
         </div>
         <div className="text-right">

@@ -152,7 +152,7 @@ export function AddressPanel({ title, color, address, onChange, saveToBook, onSa
           {onConfirmEmailChange && (
             <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
               <input type="checkbox" checked={!!confirmEmail} onChange={e => onConfirmEmailChange(e.target.checked)} className="accent-brand-navy" />
-              Send Shipping Confirmation E-mail
+              Send shipping confirmation email
             </label>
           )}
         </div>

@@ -6,7 +6,8 @@ import HeroSection from '@/components/sections/HeroSection';
 import WhyUsSection from '@/components/sections/whyus';
 import HowItWorksSection from '@/components/sections/howItWorks';
 import CtaSection from '@/components/sections/Cta';
-import MobileHome from '@/components/sections/MobileHome';
+import HomeSections from '@/components/sections/HomeSections';
+import MobileHome, { MobileCta } from '@/components/sections/MobileHome';
 
 
 export default function HomeClient() {
@@ -18,13 +19,15 @@ export default function HomeClient() {
         <div className="md:hidden">
           <MobileHome />
         </div>
-        {/* Tablet / desktop: unchanged */}
+        {/* Tablet / desktop */}
         <div className="hidden md:block">
           <HeroSection />
           <HowItWorksSection />
           <WhyUsSection />
-          <CtaSection />
         </div>
+        <HomeSections />
+        <div className="md:hidden"><MobileCta /></div>
+        <div className="hidden md:block"><CtaSection /></div>
       </main>
       <Footer />
     </div>

@@ -5,9 +5,8 @@ import Footer from '@/components/layout/Footer';
 import JsonLd from '@/components/seo/JsonLd';
 import { ALL_FAQS, FAQ_GROUPS, breadcrumbSchema, faqSchema, pageMetadata, webPageSchema } from '@/lib/seo';
 
-const TITLE = 'Shipping FAQ: Pickup, Payment, Claims';
-const DESCRIPTION =
-  'Answers on shipping with Pilot Courier: how quotes are priced, pickup, payment, tracking, cancellations, lost or damaged parcels and customs.';
+const TITLE = 'Courier FAQ Canada | Pickup, Prices, Tracking, Refunds | Pilot Courier';
+const DESCRIPTION = 'Answers about shipping from Canada with Pilot Courier: quotes, pickup charges, customs duties, tracking, cancellations and refunds.';
 
 export const metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: '/faq' });
 
@@ -83,6 +82,13 @@ export default function FaqPage() {
               </Link>
               <Link href="/contact" className="btn-secondary py-4 px-8 text-base">Contact Us</Link>
             </div>
+            <p className="mt-6 text-sm text-gray-600">
+              <Link href="/quote" className="font-semibold text-brand-navy underline underline-offset-2 hover:text-brand-orange">Get a quote</Link>
+              {' · '}
+              <Link href="/track" className="font-semibold text-brand-navy underline underline-offset-2 hover:text-brand-orange">Track your shipment</Link>
+              {' · '}
+              <Link href="/contact" className="font-semibold text-brand-navy underline underline-offset-2 hover:text-brand-orange">Contact</Link>
+            </p>
           </div>
         </section>
       </main>

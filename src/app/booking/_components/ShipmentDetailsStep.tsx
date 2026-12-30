@@ -7,6 +7,7 @@ import { FREIGHT_CLASSES } from '../../quote/_lib/constants';
 import { PACKAGING_TYPES, MAX_PACKAGES, TAX_TYPES, HOURS, MINS, PICKUP_LOCS, CUSMA_COUNTRIES, isSection232Restricted, METAL_PERCENT_OPTIONS } from '../_lib/constants';
 import { cleanSku, type PkgRow, type ProductRow } from '../_lib/types';
 import { volumetricWeight } from '@/lib/dim-weight';
+import { PICKUP_NOTE } from '@/lib/company';
 import { torontoDate } from '@/lib/dates';
 import { inp, lbl, req } from './styles';
 import { AddressPanel } from './AddressPanel';
@@ -209,7 +210,7 @@ export function ShipmentDetailsStep(props: {
     <div className="space-y-4">
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-        <h1 className="text-lg font-semibold text-gray-700">Provide Complete Details To Get A Quote</h1>
+        <h1 className="text-lg font-semibold text-gray-700">Book Your Shipment Online</h1>
         <button onClick={() => router.push('/quote')} className="py-2 text-xs text-brand-navy hover:underline self-start sm:self-auto">Switch to Quick Quote ↗</button>
       </div>
 
@@ -283,7 +284,7 @@ export function ShipmentDetailsStep(props: {
             {/* Units are shown inside each box, so the headings stay on one line. */}
             <span className={colLbl}>Dimensions L × W × H ({dimUnit})</span>
             <span className={colLbl}>Weight</span>
-            <span className={colLbl}>Vol. Weight</span>
+            <span className={`${colLbl} !whitespace-normal leading-tight`}>Volumetric weight ({weightUnit})</span>
             <span className={colLbl}>Insurance</span>
             <span className={colLbl}>Special Handling</span>
             <span className={colLbl}>Description</span>
@@ -356,7 +357,7 @@ export function ShipmentDetailsStep(props: {
                     <UnitInput suffix={weightUnit} type="number" value={pkg.weight} onChange={e => updatePkg(pkg.id, 'weight', e.target.value)} min="0.01" step="0.01" required={idx === 0} />
                   </label>
                   <div>
-                    <span className={`${colLbl} block mb-1`}>Vol. Weight ({weightUnit})</span>
+                    <span className={`${colLbl} block mb-1`}>Volumetric weight ({weightUnit})</span>
                     <VolWeight value={volWeight} unit={weightUnit} />
                   </div>
                   <label className="block">
@@ -636,6 +637,7 @@ export function ShipmentDetailsStep(props: {
                     </label>
                   ))}
                 </div>
+                <p className="mt-2 text-xs text-gray-500">{PICKUP_NOTE}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -743,7 +745,7 @@ export function ShipmentDetailsStep(props: {
                 </label>
                 <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer select-none">
                   <input type="checkbox" checked={holdForPickup} onChange={e => setHoldForPickup(e.target.checked)} className="accent-brand-navy" />
-                  Hold For Pickup
+                  Hold for pickup
                 </label>
               </div>
             </div>
@@ -754,7 +756,7 @@ export function ShipmentDetailsStep(props: {
       {/* Bottom action bar */}
       <div className="bg-white border border-gray-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-xs text-gray-500">
-          Select <button onClick={handleGetQuote} className="text-brand-orange font-semibold hover:underline">Get Quote</button> to view available pricing and carrier options for the route selected
+          Select an option to view pricing and carrier options for your route.
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
           <button
