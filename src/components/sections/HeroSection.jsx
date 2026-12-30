@@ -10,7 +10,12 @@ import {
   Globe2,
   Package,
   ArrowRight,
+  Calculator,
+  ListChecks,
+  MapPin,
 } from 'lucide-react';
+
+const LINK_ICONS = { '/quote': Calculator, '/how-it-works': ListChecks, '/track': MapPin };
 
 export const priceCards = [
   {
@@ -199,12 +204,23 @@ export default function HeroSection() {
 
       {/* Introduction under the heading: too long to sit on the photo without covering the plane */}
       <section className="bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 py-7 sm:px-6 lg:flex-row lg:justify-between lg:gap-12">
-          <p className="max-w-3xl text-base leading-relaxed text-gray-700 max-lg:text-center">{HOME_INTRO}</p>
-          <ul className="flex shrink-0 flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            {HOME_LINKS.map((l) => (
-              <li key={l.href}><Link href={l.href} className="text-[15px] font-bold text-[#1d4ed8] underline underline-offset-4 hover:text-[#c2410c]">{l.label}</Link></li>
-            ))}
+        <div className="mx-auto max-w-4xl px-6 py-9 text-center lg:py-10">
+          <p className="text-[17px] leading-[1.7] text-[#33406f] [text-wrap:balance]">{HOME_INTRO}</p>
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {HOME_LINKS.map((l, i) => {
+              const Icon = LINK_ICONS[l.href] || ArrowRight;
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl border px-5 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8] ${i === 0 ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white hover:border-[#1a43bd] hover:bg-[#1a43bd]' : 'border-[#cfd8ec] bg-white text-[#0f1a4a] hover:border-[#1d4ed8] hover:text-[#1d4ed8]'}`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    {l.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
