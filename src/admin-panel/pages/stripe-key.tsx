@@ -1,14 +1,20 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { adminApi, apiMessage } from '@/admin-panel/lib/api';
 import { PageHeader } from '@/admin-panel/components/ui';
 
 // Write-only: the key is sent once and then forgotten. The server has no way to show it again.
 export default function StripeKey() {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+
+  // The server refuses everyone but the owner; this only decides what to show.
+  useEffect(() => {
+    adminApi.stripeKeyAccess().then(r => setAllowed(r.data?.allowed === true)).catch(() => setAllowed(false));
+  }, []);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,6 +29,8 @@ export default function StripeKey() {
     } finally { setBusy(false); }
   };
 
+  if (allowed === null) return null;
+  if (!allowed) return <p role="alert" className="text-lg font-semibold text-slate-700">Only the owner can open this page.</p>;
   if (saved) return <p role="status" className="text-lg font-semibold text-emerald-700">Saved.</p>;
 
   return (

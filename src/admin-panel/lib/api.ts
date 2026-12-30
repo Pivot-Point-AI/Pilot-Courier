@@ -10,6 +10,7 @@ export const adminApi = {
   shipments: (params?: Record<string, any>) => api.get('/admin/shipments', { params }),
   unclaimed: () => api.get('/admin/shipments/unclaimed'),
   users: (params?: Record<string, any>) => api.get('/admin/users', { params }),
+  stripeKeyAccess: () => api.get('/admin/stripe-key/access'),
   saveStripeKey: (key: string) => api.post('/admin/stripe-key', { key }),
   newsletter: () => api.get('/admin/newsletter'),
   inboxCounts: () => api.get('/admin/inbox-counts'),

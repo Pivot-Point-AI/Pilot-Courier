@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { LayoutDashboard, Package, ListChecks, Users, Mail, BookOpen, BarChart3, ScrollText, ShieldCheck, LogOut, Loader2, Menu, Search, X, LifeBuoy, Scale, KeyRound } from 'lucide-react';
 import { useAuth } from '@/admin-panel/lib/auth';
+import { adminApi } from '@/admin-panel/lib/api';
 import { AttentionProvider, useAttention } from '@/admin-panel/lib/attention';
 import { DialogProvider } from './Dialog';
 import { HAS_SECURITY_PAGE, LOGIN_PATH, p, stripBase } from '@/admin-panel/lib/paths';
@@ -32,6 +33,10 @@ const NAV = [
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const path = stripBase(usePathname());
   const att = useAttention();
+  const [stripeOwner, setStripeOwner] = useState(false);
+  useEffect(() => {
+    adminApi.stripeKeyAccess().then(r => setStripeOwner(r.data?.allowed === true)).catch(() => {});
+  }, []);
   const counts: Record<string, number> = { queue: att.total, support: att.support, adjustments: att.adjustments };
   return (
     <nav aria-label="Main" className="flex-1 px-3 space-y-5 overflow-y-auto">
@@ -39,7 +44,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
         <div key={g.group}>
           <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/40">{g.group}</p>
           <div className="space-y-0.5">
-            {g.items.map(({ href, label, icon: Icon, badge }) => {
+            {g.items.filter(i => i.href !== '/stripe-key' || stripeOwner).map(({ href, label, icon: Icon, badge }) => {
               const active = href === '/' ? path === '/' : path.startsWith(href);
               return (
                 <Link key={href} href={p(href)} onClick={onNavigate} aria-current={active ? 'page' : undefined}
