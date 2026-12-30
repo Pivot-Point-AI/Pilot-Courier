@@ -95,20 +95,20 @@ function QuoteButton({ className = '' }) {
   );
 }
 
-// "Ship online 24/7" message under the heading: a softly glowing clock with both lines beside it, no background.
-// Phones have their own version in MobileHome.
+// "Ship online 24/7" message: a clock and a softly glowing title in a deeper shade of the tagline's aqua, a hairline divider,
+// then white text. No background. One row; phones have their own version in MobileHome.
 function ShipOnlineText({ className = '' }) {
   return (
-    <div className={`flex items-center gap-2 text-[11px] xl:gap-3 xl:text-[max(13px,0.95vw)] ${className}`}>
-      <span className="hidden h-[2.6em] w-[2.6em] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2560e6] to-[#0c2f94] text-white shadow-[0_0_16px_rgba(37,96,230,0.5)] xl:flex" aria-hidden="true">
-        <Clock className="h-[1.6em] w-[1.6em]" strokeWidth={2.2} />
+    <p className={`flex items-center gap-x-2.5 text-[11px] leading-none text-white lg:text-xs xl:gap-x-4 xl:text-base min-[1800px]:gap-x-5 min-[1800px]:text-xl ${className}`}>
+      <span className="inline-flex items-center gap-[0.4em] text-[1.2em] font-bold tracking-[-0.01em] text-[#6FF3EA] [text-shadow:0_0_16px_rgba(95,240,230,0.4)] xl:text-[1.3em]">
+        <span className="hidden h-[1.25em] w-[1.25em] shrink-0 items-center justify-center rounded-full bg-[#6FF3EA] text-[#0b2f7a] shadow-[0_0_12px_rgba(95,240,230,0.35)] lg:flex" aria-hidden="true">
+          <Clock className="h-[0.9em] w-[0.9em]" strokeWidth={2.6} />
+        </span>
+        Ship online 24/7
       </span>
-      <p className="whitespace-nowrap font-semibold leading-[1.3] text-[#1f2b57]">
-        <span className="block text-[1.35em] font-extrabold leading-[1.2] tracking-[-0.015em] text-[#0b1540]">Ship online 24/7</span>
-        <span className="block">Book FedEx, DHL, UPS, etc.</span>
-        <span className="block">anytime, anywhere.</span>
-      </p>
-    </div>
+      <span className="h-[1.5em] w-px bg-gradient-to-b from-white/0 via-white/70 to-white/0" aria-hidden="true" />
+      <span className="font-medium leading-tight text-white/95">Book FedEx, DHL, UPS, etc. anytime, anywhere.</span>
+    </p>
   );
 }
 
@@ -131,17 +131,18 @@ export default function HeroSection() {
             <Image src="/images/hero-port-sunset-v4.webp" alt="" fill sizes="(min-width: 768px) 100vw, (min-width: 640px) 62vw, 100vw" className="object-cover" priority />
           </div>
           {/* Two quiet washes keep the text readable: warm light behind the heading, deeper blue behind the top lines */}
-          <div className="absolute left-0 top-0 h-[60%] w-[38%] bg-[radial-gradient(ellipse_100%_70%_at_0%_40%,rgba(255,247,234,0.85)_0%,rgba(255,247,234,0.55)_45%,rgba(255,247,234,0)_100%)] lg:h-[86%] lg:bg-[radial-gradient(ellipse_100%_46%_at_0%_52%,rgba(255,247,234,0.94)_0%,rgba(255,247,234,0.68)_50%,rgba(255,247,234,0)_100%)]" aria-hidden="true" />
+          <div className="absolute left-0 top-0 h-[60%] w-[38%] bg-[radial-gradient(ellipse_100%_70%_at_0%_40%,rgba(255,247,234,0.85)_0%,rgba(255,247,234,0.55)_45%,rgba(255,247,234,0)_100%)] lg:h-[86%] lg:bg-[radial-gradient(ellipse_100%_46%_at_0%_50%,rgba(255,247,234,0.9)_0%,rgba(255,247,234,0.6)_45%,rgba(255,247,234,0)_100%)]" aria-hidden="true" />
           <div className="absolute inset-x-0 top-0 hidden h-[24%] bg-gradient-to-b from-[#06245f]/70 to-[#06245f]/0 lg:block" aria-hidden="true" />
 
           {/* Same frame as the photo, in the clear sky above the plane */}
           <div className="absolute inset-0 lg:left-auto lg:right-[var(--cards)] lg:aspect-[1672/941]">
-            <div className="absolute left-[48%] top-[5%] lg:left-[44%] xl:top-[6%] -translate-x-1/2 whitespace-nowrap text-center xl:left-[40%]">
+            <div className="absolute left-[48%] top-[4%] lg:left-[47%] xl:top-[4%] -translate-x-1/2 whitespace-nowrap text-center xl:left-[42%]">
               <p className="flex items-center justify-center gap-4 text-[9.5px] font-semibold uppercase leading-none tracking-[0.2em] text-[#C9F7F4] lg:text-[10.5px] xl:text-[13px] xl:tracking-[0.26em] min-[1800px]:text-base">
                 <span className="hidden h-px w-14 bg-gradient-to-r from-transparent to-[#C9F7F4]/80 xl:block min-[1800px]:w-20" aria-hidden="true" />
                 Trusted Worldwide Since 2007
                 <span className="hidden h-px w-14 bg-gradient-to-l from-transparent to-[#C9F7F4]/80 xl:block min-[1800px]:w-20" aria-hidden="true" />
               </p>
+              <ShipOnlineText className="mt-2.5 justify-center xl:mt-4" />
             </div>
           </div>
 
@@ -151,17 +152,18 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div className="absolute inset-x-0 top-6 pointer-events-none lg:top-[34.5%] xl:top-[24.5%] min-[1440px]:top-[26%]">
+        <div className="absolute inset-x-0 top-6 pointer-events-none lg:top-[35%] xl:top-[33.5%] min-[1440px]:top-[30.5%]">
           {/* Left edge and text size follow the screen width, so the heading stays clear of the plane. On lg+ it sits in the open sunset sky above the skyline */}
           <div className="px-6 lg:px-[4vw]">
             <h1 className="text-[23px] font-extrabold leading-none tracking-[-0.025em] text-[#0b1540] lg:text-[2.1vw] xl:text-[2.45vw] min-[1700px]:text-[2.6vw]">
-              <span className="block text-[0.62em] font-semibold tracking-[-0.005em] text-[#33406f]">Compare Discounted</span>{' '}
-              <span className="mt-[0.14em] block tracking-[-0.035em]">Courier Rates</span>{' '}
-              <span className="mt-[0.06em] block bg-gradient-to-r from-[#1d4fd7] to-[#0c2f94] bg-clip-text pb-[0.12em] leading-[1.1] text-transparent">from Canada</span>{' '}
-              <span className="mt-[0.2em] block text-[0.5em] font-bold leading-[1.25] tracking-[-0.005em] text-[#1f2b57]">— Domestic, USA<br />&amp; Worldwide</span>
-              <span className="mt-[0.22em] block h-[3px] w-[2.4em] rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#ffae4d] xl:h-1" aria-hidden="true" />
+              <span className="block text-[0.62em] font-bold tracking-[-0.01em] text-[#24336b]">Compare Discounted</span>{' '}
+              <span className="mt-[0.16em] block tracking-[-0.035em]">Courier Rates</span>{' '}
+              <span className="mt-[0.02em] block bg-gradient-to-r from-[#1d4fd7] to-[#0c2f94] bg-clip-text pb-[0.12em] tracking-[-0.03em] leading-[1.1] text-transparent">from Canada</span>{' '}
+              {/* The orange bar stands in for the dash, which stays in the text for search engines and screen readers */}
+              <span className="sr-only">— </span>
+              <span className="mt-[0.2em] block h-[3px] w-[2.4em] rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#ffae4d] xl:h-1" aria-hidden="true" />
+              <span className="mt-[0.75em] block whitespace-nowrap text-[max(0.45em,11.5px)] font-bold leading-none tracking-[-0.005em] text-[#0b1540]">Domestic, USA &amp; Worldwide</span>
             </h1>
-            <ShipOnlineText className="mt-6 lg:mt-2.5 xl:mt-[1.2vw]" />
           </div>
         </div>
 

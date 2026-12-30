@@ -169,8 +169,14 @@ export default function MobileHome() {
               <ShieldCheck className="h-[18px] w-[18px] text-[#ffb25c]" aria-hidden="true" />
               Trusted Worldwide Since 2007
             </p>
-            <h1 className="mt-2 text-[min(7.4vw,38px)] font-extrabold leading-[1.12] tracking-tight sm:max-w-[52%] sm:text-[3.6vw]">
-              Compare Discounted Courier Rates from Canada <span className="text-[#ffa240]">— Domestic, USA &amp; Worldwide</span>
+            <h1 className="mt-2 whitespace-nowrap text-[min(7vw,38px)] font-extrabold leading-[1.14] tracking-tight sm:text-[3.4vw]">
+              <span className="block">Compare Discounted</span>{' '}
+              <span className="block">Courier Rates <span className="text-[#ffa240]">from Canada</span></span>{' '}
+              <span className="sr-only">— </span>
+              <span className="mt-[0.45em] flex items-center gap-[0.6em] text-[0.62em] font-semibold tracking-normal text-[#dcecff]">
+                <span className="h-[3px] w-7 shrink-0 rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#ffae4d]" aria-hidden="true" />
+                Domestic, USA &amp; Worldwide
+              </span>
             </h1>
             <p className="mt-3 text-[14px] leading-relaxed text-white/90 sm:max-w-[52%]">{HOME_INTRO}</p>
             <ul className="mt-2 flex flex-wrap gap-x-5">
